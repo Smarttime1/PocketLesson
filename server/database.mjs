@@ -38,6 +38,7 @@ export function createSchool(path = ':memory:') {
     }
   }
   const repo = {
+    unique,
     get(code) {
       const row = sql('SELECT body FROM rooms WHERE code=?').get(code ?? '');
       return row ? JSON.parse(row.body) : null;
@@ -93,9 +94,9 @@ export function createSchool(path = ':memory:') {
       }
       return tx(() => {
         check(!sql('SELECT 1 FROM accounts WHERE login=?').get(login), 'taken');
-        const { room, me } = account(p, randomUUID(), unique());
+        const { me } = account(p, randomUUID());
         sql('INSERT INTO accounts VALUES (?,?,?,?)').run(login, JSON.stringify(me), salt, key);
-        if (room) repo.put(room);
+
         return start(me);
       });
     }

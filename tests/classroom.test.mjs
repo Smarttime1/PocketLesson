@@ -15,8 +15,16 @@ const profile = (name, role = 'student') => ({
   role,
   password: 'not-a-real-password',
   subject: 'Physics',
-  grade: '11A',
+  school: 'Horizon School',
+  kind: 'public',
 });
+const group = {
+  school: 'Horizon School',
+  kind: 'public',
+  grade: 'Grade 11',
+  section: 'A',
+  subject: 'Physics',
+};
 const lesson = {
   title: 'Invisible forces',
   media: 'force',
@@ -91,7 +99,8 @@ test('Portable teacher and student can register, sign in, join, and submit', asy
   const store = memoryStore(),
     call = portable(store);
   const instructor = await call('register', profile('teach', 'teacher'));
-  const code = instructor.room.code;
+  assert.equal(instructor.room, null);
+  const code = (await call('createRoom', group)).room.code;
   const id = (await call('publish', lesson)).room.lessons[0].id;
   await call('logout');
   await call('register', profile('sam'));
@@ -132,7 +141,8 @@ test('Two student sessions and teacher session share a card but never see each o
     const owner = await s.act('register', profile('t1', 'teacher'));
     const sam = await s.act('register', profile('Sami'));
     const bob = await s.act('register', profile('Bob'));
-    const code = owner.value.room.code;
+    assert.equal(owner.value.room, null);
+    const code = (await s.act('createRoom', group, owner.token)).value.room.code;
     const first = (await s.act('publish', lesson, owner.token)).value.room.lessons[0];
     const ctx = { code, lesson: first.id };
     await assert.rejects(s.act('state', ctx, sam.token), { code: 'access' });

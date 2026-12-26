@@ -34,6 +34,7 @@ export function portable(storage, webCrypto = globalThis.crypto, clips = null) {
     if (!volatile) saved = storage.getItem(key) || '';
     const db = saved ? JSON.parse(saved) : { accounts: [], rooms: [], me: null, pair: null };
     const repo = {
+      unique: () => unique(),
       list(id) {
         return db.rooms.filter((r) => r.owner === id || Object.hasOwn(r.members, id));
       },
@@ -66,12 +67,11 @@ export function portable(storage, webCrypto = globalThis.crypto, clips = null) {
       const old = db.accounts.find((a) => a.login === login);
       if (op === 'register') {
         check(!old, 'taken');
-        const { me, room } = account(p, uid(), unique());
+        const { me } = account(p, uid());
         const salt = hex(random(16));
         const proof = await digest(p.password, salt);
         db.accounts.push({ login, me, salt, proof });
         db.me = me;
-        if (room) repo.put(room);
       } else {
         check(old && old.proof === (await digest(p.password, old.salt)), 'login');
         db.me = old.me;

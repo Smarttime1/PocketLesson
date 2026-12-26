@@ -56,28 +56,43 @@ export function randomCode(bytes) {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   return Array.from(bytes, (v) => chars[v % 32]).join('');
 }
-export function account(p, uid, code) {
+export function schoolDetails(p) {
+  const school = field(p.school, 80).replace(/\s+/g, ' ');
+  check(['public', 'private'].includes(p.kind), 'school');
+  return { school, kind: p.kind };
+}
+export function account(p, uid) {
   check(['student', 'teacher'].includes(p.role));
   const me = { id: uid, name: field(p.name, 48), role: p.role, demo: false };
-  if (me.role === 'teacher') {
-    me.code = code;
-    const room = {
-      code,
-      owner: me.id,
-      teacher: me.name,
-      subject: field(p.subject, 54),
-      grade: field(p.grade, 42),
-      demo: false,
-      members: {},
-      lessons: [],
-    };
-    return { me, room };
-  }
+  if (me.role === 'teacher') Object.assign(me, schoolDetails(p));
   return { me };
+}
+export function roomKey(r) {
+  return JSON.stringify(
+    [r.school, r.kind, r.grade, r.section, r.subject].map((x) =>
+      String(x ?? '')
+        .normalize('NFKC')
+        .trim()
+        .toLowerCase()
+        .replace(/[\u0640\u064B-\u065F]/gu, '')
+        .replace(/\s+/gu, ' '),
+    ),
+  );
+}
+function classDetails(p) {
+  return {
+    ...schoolDetails(p),
+    grade: field(p.grade, 42),
+    section: field(p.section, 24),
+    subject: field(p.subject, 54),
+  };
 }
 export function demoClass(code, uid, now) {
   const teacher = { id: uid(), role: 'teacher', demo: true, name: 'Mariam Hassan', code };
   const student = { id: uid(), role: 'student', demo: true, name: 'Omar Ali' };
+  teacher.school = 'مدرسة الأفق';
+  teacher.kind = 'public';
+  teacher.peer = student.id;
   const lessons = ['force', 'speed'].map((media, i) => ({
     id: uid(),
     media,
@@ -93,6 +108,9 @@ export function demoClass(code, uid, now) {
     teacher: teacher.name,
     subject: ['Physics', 'الفيزياء'],
     grade: ['Grade 11', 'الخامس العلمي'],
+    school: ['Horizon School', 'مدرسة الأفق'],
+    kind: 'public',
+    section: ['A', 'أ'],
     demo: true,
     members: { [student.id]: student.name },
     lessons,
@@ -124,8 +142,29 @@ function validateDate(day) {
   );
   return day;
 }
-function summary(r) {
-  return { code: r.code, teacher: r.teacher, grade: r.grade, subject: r.subject, demo: r.demo };
+function summary(r, report = false) {
+  const basic = {
+    code: r.code,
+    teacher: r.teacher,
+    school: r.school || '',
+    kind: r.kind || '',
+    grade: r.grade,
+    section: r.section || '',
+    subject: r.subject,
+    demo: r.demo,
+  };
+  if (report) {
+    basic.size = Object.keys(r.members).length;
+    basic.total = r.lessons.length;
+    basic.waiting = r.lessons.reduce(
+      (n, l) =>
+        n +
+        l.questions.filter((q) => !q.reply).length +
+        Object.values(l.work).filter((w) => w.state === 'sent').length,
+      0,
+    );
+  }
+  return basic;
 }
 function view(me, room, rooms) {
   if (!room) return { me, room: null, rooms };
@@ -154,16 +193,44 @@ export function classroom(
 ) {
   check(me, 'auth');
   const teacher = me.role === 'teacher';
-  const rooms = repo.list(me.id).map(summary);
-  const target = teacher ? me.code : p.code ? cleanCode(p.code) : rooms[0]?.code;
+  if (['publish', 'review', 'reply', 'editRoom', 'createRoom'].includes(op)) check(teacher, 'access');
+  if (['join', 'submit', 'ask'].includes(op)) check(!teacher, 'access');
+  const assigned = repo.list(me.id);
+  const rooms = assigned.map((item) => summary(item, teacher));
+  if (op === 'createRoom' || op === 'editRoom') {
+    check(teacher, 'access');
+    const fresh = op === 'createRoom';
+    const old = fresh ? null : repo.get(cleanCode(p.code));
+    if (!fresh) check(old && old.owner === me.id, 'access');
+    check(!fresh || assigned.length < 40, 'limit');
+    const details = classDetails(p);
+    check(
+      !assigned.some((item) => item.code !== old?.code && roomKey(item) === roomKey(details)),
+      'duplicate',
+    );
+    const r = old || {
+      code: repo.unique(),
+      owner: me.id,
+      teacher: me.name,
+      demo: !!me.demo,
+      members: me.demo && me.peer ? { [me.peer]: 'Omar Ali' } : {},
+      lessons: [],
+    };
+    Object.assign(r, details);
+    repo.put(r);
+    return view(me, r, [summary(r, true), ...rooms.filter((i) => i.code !== r.code)]);
+  }
+  const target = p.code ? cleanCode(p.code) : rooms[0]?.code;
   if (!target && op === 'state') return view(me, null, rooms);
+  if (!target) check(false, 'classFirst');
+  if (op !== 'state' && op !== 'join' && rooms.length > 1) check(p.code, 'classFirst');
   const r = repo.get(target);
   check(r, 'code');
   if (op === 'join') {
     check(!teacher, 'access');
     check(!me.demo || r.demo, 'registered');
     if (!Object.hasOwn(r.members, me.id)) {
-      check(Object.keys(r.members).length < 120, 'limit');
+      check(Object.keys(r.members).length < 120 && rooms.length < 60, 'limit');
       r.members[me.id] = me.name;
       repo.put(r);
       rooms.unshift(summary(r));
@@ -237,5 +304,9 @@ export function classroom(
     } else throw new ClassroomError('invalid');
   }
   repo.put(r);
-  return view(me, r, rooms);
+  return view(
+    me,
+    r,
+    rooms.map((item) => (item.code === r.code ? summary(r, teacher) : item)),
+  );
 }
