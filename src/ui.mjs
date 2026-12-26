@@ -232,8 +232,8 @@ export function screens(s, assets, qr) {
       ? '<div class="callout">' +
         icon('qr') +
         t(
-          'Your invite is ready. Sign in as a student or try the student demo.',
-          'دعوة الصف جاهزة. سجّل دخولك كطالب أو جرّب حساب الطالب.',
+          'Class invitation. Sign in or create a student account to join.',
+          'دعوة الصف جاهزة. سجّل دخولك كطالب أو أنشئ حساب طالب حتى تنضم.',
         ) +
         ' <bdi>' +
         e(s.pending) +
@@ -246,7 +246,7 @@ export function screens(s, assets, qr) {
       icon('book') +
       t('A classroom in your pocket', 'صفّك بجيبك') +
       '</div><h1>' +
-      t('Missed class?<br><span>Catch up here.</span>', 'غبت عن الحصة؟<br><span>درسَك ينتظرك.</span>') +
+      t('Missed class?<br><span>Catch up here.</span>', 'غبت عن الحصة؟<br><span>درسك ينتظرك.</span>') +
       '</h1><p>' +
       t(
         'One teacher card keeps every lesson and assignment together. Replay a class, ask at the exact second you got stuck and send your work back.',

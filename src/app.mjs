@@ -157,7 +157,7 @@ export function init(assets, shared) {
     const v = id('video');
     if (v) {
       const unavailable = () => {
-        id('mediaerr').hidden = false;
+        if (id('video') === v) id('mediaerr').hidden = false;
       };
       v.addEventListener('error', unavailable);
       if (v.error) unavailable();

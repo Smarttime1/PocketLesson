@@ -307,3 +307,32 @@ test('Local video adapter stores a clip separately, rejects unsupported clips an
   await assert.rejects(call('publish', lesson, new Blob(['invalid content'])), { code: 'clip' });
   assert.equal((await call('state')).room.lessons.length, 3);
 });
+
+test('Questions after the first 14 seconds work on teacher uploads and direct recordings', () => {
+  // The domain layer checks the source category. Playback time comes from the browser.
+  const { pair, room } = demoClass('COURSE22', () => crypto.randomUUID(), Date.now());
+  const repo = { get: () => room, list: () => [room], put() {} };
+  for (const upload of [true, false]) {
+    const media = upload ? 'file' : 'https://example.org/class.mp4';
+    const result = classroom(
+      repo,
+      pair.teacher,
+      'publish',
+      { ...lesson, media },
+      undefined,
+      Date.now(),
+      upload,
+    );
+    const id = result.room.lessons[0].id;
+    const ask = (second) =>
+      classroom(repo, pair.student, 'ask', {
+        code: room.code,
+        lesson: id,
+        second,
+        text: 'Which time belongs to the second cart?',
+      });
+    assert.equal(ask(83).room.lessons[0].questions[0].second, 83);
+    assert.throws(() => ask(-1), { code: 'invalid' });
+    assert.throws(() => ask(43201), { code: 'invalid' });
+  }
+});

@@ -217,7 +217,7 @@ export function classroom(
       check(
         Number.isInteger(second) &&
           second >= 0 &&
-          second <= (lesson.media.startsWith('https:') ? 43200 : 14),
+          second <= (Object.hasOwn(units, lesson.media) ? 14 : 43200),
       );
       check(lesson.questions.filter((q) => q.from === me.id).length < 10, 'limit');
       lesson.questions.push({
