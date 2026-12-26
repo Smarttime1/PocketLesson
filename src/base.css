@@ -205,3 +205,5 @@ footer.wrap{color:#526a63;font-size:.87rem;font-weight:530;gap:12px;flex-wrap:wr
  .pass{width:85mm;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
  .pass .qr{width:46mm}
 }
+#clipbox input[type=file]{padding:13px;border:1px dashed #7ca99b;border-radius:12px;background:var(--bg);width:100%;font-size:1rem}
+#clipbox input::file-selector-button{border:0;border-radius:8px;background:var(--p);color:white;padding:9px 13px;font:inherit;cursor:pointer;margin-inline-end:10px}

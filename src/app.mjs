@@ -1,3 +1,4 @@
+import {clipStore,clipType,clipLimit} from './media.mjs';
 import {portable} from './local.mjs';
 import {screens,inviteTarget,inviteCode,stamp,qrImage} from './ui.mjs';
 
@@ -11,7 +12,9 @@ export function init(assets,shared){
  if(['en','ar'].includes(params.get('lang')))lang=params.get('lang');
  const s={lang,shared,me:null,room:null,rooms:[],lesson:'',filter:false,modal:'',pending:inviteCode(params.get('join')||'').slice(0,40)};
  const t=(a,b)=>s.lang==='ar'?b:a;
- const local=shared?null:portable(memory);
+ let clipURL,store;
+ try{store=clipStore(globalThis.indexedDB)}catch{}
+ const local=shared?null:portable(memory,globalThis.crypto,store);
  const qr=(code,art)=>qrImage(art&&shared?location.origin+'/?sample=1':shared?inviteTarget(location.href,code):'PocketLesson:'+code,window.qrcode);
  let busy=false,notifyTimer=0;
  const setLang=()=>{
@@ -38,7 +41,8 @@ export function init(assets,shared){
      video:['Use a direct HTTPS link ending in .mp4 or .webm, or select an included video.','استخدم رابط HTTPS مباشر ينتهي بـ .mp4 أو .webm أو اختَر فيديو مرفقاً.'],
      date:['Choose a valid date.','اختَر تاريخاً صحيحاً.'],
      stale:['This changed elsewhere. Refresh to see the latest version.','صار تحديث بصفحة ثانية. اضغط تحديث حتى تشوف آخر نسخة.'],
-     space:['Storage full. Your change was not saved.','ذاكرة المتصفّح ممتلئة. التغيير ما انحفظ.'],
+     space:['Storage unavailable or full. Open in a regular browser or choose an included clip.','التخزين غير متاح أو ممتلئ. افتح بمتصفّح عادي أو اختَر فيديو مرفقاً.'],
+     clip:['Choose a playable MP4 or WebM, up to 12 MiB.','اختَر فيديو MP4 أو WebM يشتغل على جهازك بحجم أقصى ١٢ ميغابايت.'],
      crypto:['This viewer cannot create accounts. Use the demo roles or open in a full browser.','العارض ما يدعم إنشاء حساب. جرّب الدورين التجريبيين أو افتح بمتصفّح كامل.'],
      submitted:['Already submitted. Refresh to see its status.','هذا الواجب تسلّم سابقاً. اضغط تحديث.'],
      limit:['The prototype limit was reached.','وصلت لحد النسخة التجريبية.'],
@@ -48,9 +52,17 @@ export function init(assets,shared){
    };
    return t(...(messages[err?.code]||['Could not complete the action. Please retry.','تعذّر إكمال العملية. جرّب مرة ثانية.']));
  }
- async function request(op,data={}){
-   if(!shared)return local(op,data);
-   const response=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-PocketLesson':'1'},body:JSON.stringify({op,data}),cache:'no-store'});
+ async function request(op,data={},clip=null){
+   if(!shared)return local(op,data,clip);
+   const headers={'X-PocketLesson':'1'};
+   let body;
+   if(clip){
+     body=new FormData();
+     body.set('data',JSON.stringify(data));body.set('clip',clip);
+   }else{
+     headers['Content-Type']='application/json';body=JSON.stringify({op,data});
+   }
+   const response=await fetch('/api',{method:'POST',headers,body,cache:'no-store'});
    const reply=await response.json();
    if(!response.ok)throw {code:reply.error};
    return reply;
@@ -58,12 +70,21 @@ export function init(assets,shared){
  const current=()=>s.room?.lessons.find(v=>v.id===s.lesson);
  function draw(at=0){
    const y=window.scrollY,old=id('video'),pos=old?.currentTime||0;
+   if(clipURL){URL.revokeObjectURL(clipURL);clipURL=null}
    setLang();root.innerHTML=screens(s,assets,qr).screen();
    const v=id('video');
    if(v){
      const unavailable=()=>{id('mediaerr').hidden=false};
      v.addEventListener('error',unavailable);
      if(v.error)unavailable();
+     if(!shared&&current()?.media==='file'){
+       Promise.resolve().then(()=>store.get(current().id)).then(blob=>{
+         if(id('video')!==v)return;
+         if(!blob){unavailable();return}
+         clipURL=URL.createObjectURL(blob);v.src=clipURL;
+         if(at==='keep'&&pos>0)v.currentTime=pos;
+       }).catch(()=>{if(id('video')===v)unavailable()});
+     }
      if(at==='keep'&&pos>0){try{v.currentTime=pos}catch{}}
    }
    window.scrollTo(0,at==='keep'?y:0);
@@ -170,11 +191,30 @@ export function init(assets,shared){
      if(!s.me){s.pending=code;draw();open('login');return}
      apply(await request('join',{code}));s.pending='';s.filter=false;s.lesson='';cleanLocation();close();draw();toast(t('Class opened','انفتح الصف'));return;
    }
-   if(op==='publish'){if(d.media==='url')d.media=d.url;delete d.url}
+   let clip=null;
+   if(op==='publish'){
+     if(d.media==='url')d.media=d.url;
+     if(d.media==='file'){
+       clip=d.recording;
+       if(!clip?.size||clip.size>clipLimit)throw {code:'clip'};
+       clipType(new Uint8Array(await clip.slice(0,16).arrayBuffer()));
+       const source=URL.createObjectURL(clip);
+       try{
+         await new Promise((resolve,reject)=>{
+           const test=document.createElement('video');
+           const timer=setTimeout(()=>reject({code:'clip'}),12000);
+           test.onloadedmetadata=()=>{clearTimeout(timer);if(test.videoWidth)resolve();else reject({code:'clip'})};
+           test.onerror=()=>{clearTimeout(timer);reject({code:'clip'})};
+           test.preload='metadata';test.src=source;
+         });
+       }finally{URL.revokeObjectURL(source)}
+     }
+     delete d.recording;delete d.url;
+   }
    if(op==='ask')d.second=Number(form.dataset.second);
    if(op==='review'){d.attempt=Number(form.dataset.attempt);d.student=form.dataset.student}
    if(op==='reply')d.question=form.dataset.question;
-   apply(await request(op,{...d,code:s.room.code,lesson:s.lesson}));
+   apply(await request(op,{...d,code:s.room.code,lesson:s.lesson},clip));
    close();
    if(op==='publish'){s.filter=false;s.lesson=s.room.lessons[0].id}
    draw(op==='publish'?0:'keep');
@@ -208,6 +248,8 @@ export function init(assets,shared){
      id('teacherFields').querySelectorAll('input').forEach(el=>{el.required=needed});
    }
    if(a.id==='source'){
+     id('clipbox').hidden=a.value!=='file';id('clipbox').querySelector('input').required=a.value==='file';
+     id('urlbox').querySelector('input').disabled=a.value!=='url';
      id('urlbox').hidden=a.value!=='url';id('urlbox').querySelector('input').required=a.value==='url';
    }
    if(a.id==='roomselect')guarded(async()=>{apply(await request('state',{code:a.value}));s.filter=false;s.lesson='';draw()});

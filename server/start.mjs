@@ -1,3 +1,4 @@
+import {clipLimit} from '../src/media.mjs';
 import {createServer} from 'node:http';
 import {mkdirSync} from 'node:fs';
 import {createSchool} from './database.mjs';
@@ -14,10 +15,10 @@ const server=createServer(async(req,res)=>{
     let size=0;const chunks=[];
     for await(const buf of req){
       size+=buf.length;
-      if(size>20000){res.writeHead(413,{'Content-Type':'application/json'});res.end('{"error":"limit"}');return}
+      if(size>clipLimit+24000){res.writeHead(413,{'Content-Type':'application/json'});res.end('{"error":"limit"}');return}
       chunks.push(buf);
     }
-    const result=await dispatch({method:req.method,url:req.url,headers:req.headers,ip:req.socket.remoteAddress,body:Buffer.concat(chunks).toString('utf8')});
+    const result=await dispatch({method:req.method,url:req.url,headers:req.headers,ip:req.socket.remoteAddress,body:Buffer.concat(chunks)});
     res.writeHead(result.status,result.headers);res.end(result.body);
   }catch{res.writeHead(500);res.end()}
 });

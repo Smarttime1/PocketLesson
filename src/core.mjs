@@ -84,7 +84,7 @@ function view(me,room,rooms){
   return {me,rooms,room:{...summary(room),lessons,...(owner?{members:room.members}:{})}};
 }
 // Call inside a database transaction. Never accept the acting identity from a request body.
-export function classroom(repo,me,op,p={},uid=()=>crypto.randomUUID(),now=Date.now()){
+export function classroom(repo,me,op,p={},uid=()=>crypto.randomUUID(),now=Date.now(),hasClip=false){
   check(me,'auth');
   const teacher=me.role==='teacher';
   const rooms=repo.list(me.id).map(summary);
@@ -108,7 +108,7 @@ export function classroom(repo,me,op,p={},uid=()=>crypto.randomUUID(),now=Date.n
   const lesson=r.lessons.find(l=>l.id===p.lesson);
   if(op==='publish'){
     check(teacher,'access');check(r.lessons.length<120,'limit');
-    const media=videoSource(p.media);
+    const media=hasClip?'file':videoSource(p.media);
     const fresh={id:uid(),media,title:field(p.title,88),body:field(p.body,1200,false),task:field(p.task,650),due:validateDate(p.due),published:now,work:{},questions:[]};
     r.lessons.unshift(fresh);
   } else {

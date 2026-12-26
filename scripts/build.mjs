@@ -12,7 +12,7 @@ export function buildPage(mode='local'){
    assets[unit]=asset(unit+'.mp4','video/mp4');
    assets[unit+'Poster']=asset(unit+'.png','image/png');
  }
- const js=['core','local','ui','app'].map(n=>strip(file('src/'+n+'.mjs'))).join('\n');
+ const js=['core','media','local','ui','app'].map(n=>strip(file('src/'+n+'.mjs'))).join('\n');
  const scripts=['qr','read'].map(n=>file('public/vendor/'+n+'.js')).concat(
    '(()=>{"use strict";\n'+js+'\ninit('+JSON.stringify(assets)+','+(mode==='shared')+');\n})();'
  ).map(script=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>').join('\n');

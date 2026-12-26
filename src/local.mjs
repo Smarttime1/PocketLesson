@@ -1,7 +1,8 @@
 import {credentials,account,demoClass,randomCode,check,classroom} from './core.mjs';
 
+import {clipType} from './media.mjs';
 // A local classroom is a sandbox. Its owner can inspect or change all browser data.
-export function portable(storage,webCrypto=globalThis.crypto){
+export function portable(storage,webCrypto=globalThis.crypto,clips=null){
  const key='pocketlesson.v1';
  let saved='',volatile=false;
  try{storage.setItem(key+'.test','1');storage.removeItem(key+'.test');saved=storage.getItem(key)||''}catch{volatile=true}
@@ -14,7 +15,7 @@ export function portable(storage,webCrypto=globalThis.crypto){
    const k=await webCrypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
    return hex(new Uint8Array(await webCrypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:enc.encode(salt)},k,256)));
  }
- async function run(op,p={}){
+ async function run(op,p={},clip=null){
    if(!volatile) saved=storage.getItem(key)||'';
    const db=saved?JSON.parse(saved):{accounts:[],rooms:[],me:null,pair:null};
    const repo={
@@ -48,12 +49,22 @@ export function portable(storage,webCrypto=globalThis.crypto){
    }
    const action=['login','register','demo','logout'].includes(op)?'state':op;
    if(!db.me)check(action==='state','auth');
-   const result=db.me?classroom(repo,db.me,action,action===op?p:{},uid):{me:null};
+   const result=db.me?classroom(repo,db.me,action,action===op?p:{},uid,Date.now(),Boolean(clip)):{me:null};
+   let fileId;
+   if(clip){
+     check(op==='publish'&&clips&&!volatile,'space');
+     const mime=clipType(new Uint8Array(await clip.arrayBuffer()));
+     fileId=result.room.lessons[0].id;
+     await clips.put(fileId,new Blob([clip],{type:mime}));
+   }
    if(op!=='state'){
      if(!volatile){
-       check((storage.getItem(key)||'')===saved,'stale');
+       if((storage.getItem(key)||'')!==saved){
+         if(fileId)await clips.remove(fileId);
+         check(false,'stale');
+       }
        const next=JSON.stringify(db);
-       try{storage.setItem(key,next)}catch{check(false,'space')}
+       try{storage.setItem(key,next)}catch{if(fileId)await clips.remove(fileId);check(false,'space')}
        saved=next;
      }else saved=JSON.stringify(db);
    }

@@ -1,3 +1,4 @@
+import {clipType} from '../src/media.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {randomBytes,randomUUID,scrypt,timingSafeEqual,createHash} from 'node:crypto';
 import {promisify} from 'node:util';
@@ -12,6 +13,7 @@ export function createSchool(path=':memory:'){
   db.exec(
     'CREATE TABLE IF NOT EXISTS accounts (login TEXT PRIMARY KEY,identity TEXT NOT NULL,salt BLOB NOT NULL,verifier BLOB NOT NULL);'+
     'CREATE TABLE IF NOT EXISTS rooms(code TEXT PRIMARY KEY,body TEXT NOT NULL);'+
+    'CREATE TABLE IF NOT EXISTS recordings(lesson TEXT PRIMARY KEY,room TEXT REFERENCES rooms(code),mime TEXT NOT NULL,bytes BLOB NOT NULL);'+
     'CREATE TABLE IF NOT EXISTS roster(userId TEXT,room TEXT REFERENCES rooms(code),PRIMARY KEY(userId,room));'+
     'CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,identity TEXT NOT NULL,pair TEXT,expiry INTEGER NOT NULL);'
   );
@@ -31,7 +33,7 @@ export function createSchool(path=':memory:'){
     }
   };
   function unique(){let c;do{c=randomCode(randomBytes(8))}while(repo.get(c));return c}
-  async function act(op,p={},raw=''){
+  async function act(op,p={},raw='',clip=null){
     const hash=digest(raw);
     function start(me,pair=null){
       const token=randomBytes(32).toString('hex');
@@ -75,8 +77,19 @@ export function createSchool(path=':memory:'){
       }
       if(!s&&op==='state')return {value:{me:null}};
       check(s,'auth');
-      return {value:classroom(repo,JSON.parse(s.identity),op,p,randomUUID)};
+      if(clip)check(op==='publish','invalid');
+      const value=classroom(repo,JSON.parse(s.identity),op,p,randomUUID,Date.now(),Boolean(clip));
+      if(clip){
+        const {id}=value.room.lessons[0];
+        sql('INSERT INTO recordings VALUES(?,?,?,?)').run(id,value.room.code,clipType(clip),clip);
+      }
+      return {value};
     });
   }
-  return {act,close(){db.close()}};
+  function recording(lesson,raw=''){
+    const actor=sql('SELECT identity FROM sessions WHERE token=? AND expiry>?').get(digest(raw),Date.now());
+    if(!actor)return null;
+    return sql('SELECT v.mime,v.bytes FROM recordings v JOIN roster u ON v.room=u.room WHERE v.lesson=? AND u.userId=?').get(lesson,JSON.parse(actor.identity).id)||null;
+  }
+  return {act,recording,close(){db.close()}};
 }
