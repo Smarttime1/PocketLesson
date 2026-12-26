@@ -1668,3 +1668,43 @@ footer.wrap {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.catchup bdi {
+  display: inline-block;
+  direction: ltr;
+  white-space: nowrap;
+}
+@media (max-width: 430px) {
+  .profile .actions {
+    flex-wrap: nowrap;
+    margin-inline-start: auto;
+  }
+  html[lang='en'] .profile :is(.avatar, .btn.outline .ic),
+  dialog .actions .ic {
+    display: none;
+  }
+  .profileUser,
+  .profileUser > div {
+    min-width: 0;
+  }
+  .profileUser strong {
+    max-width: 100%;
+  }
+  .profile {
+    gap: 5px;
+  }
+}
+@media (max-width: 360px) {
+  .catchup .btn {
+    padding-inline: 8px;
+  }
+  .catchup .ic {
+    display: none;
+  }
+  .profile .actions {
+    gap: 0;
+  }
+  .profileUser small {
+    font-size: .79rem;
+  }
+}
