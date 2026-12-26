@@ -217,3 +217,8 @@ test('Built application boots, publishes, switches roles, submits and reconnects
   await click('logout');
   assert.match(app.innerHTML, /غبت عن الحصة/);
 });
+
+test('The downloadable demo exactly matches a fresh build of the source', () => {
+  const page = readFileSync(new URL('../demo/PocketLesson.html', import.meta.url), 'utf8');
+  assert.equal(page === buildPage(), true, 'Run npm run demo to refresh the downloadable page');
+});

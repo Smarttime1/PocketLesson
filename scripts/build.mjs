@@ -52,6 +52,11 @@ export function buildPage(mode = 'local') {
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   mkdirSync(new URL('dist/', root), { recursive: true });
-  writeFileSync(new URL('dist/index.html', root), buildPage());
+  const page = buildPage();
+  writeFileSync(new URL('dist/index.html', root), page);
+  if (process.argv.includes('--demo')) {
+    mkdirSync(new URL('demo/', root), { recursive: true });
+    writeFileSync(new URL('demo/PocketLesson.html', root), page);
+  }
   console.log('Built a self-contained, browser-local preview at dist/index.html');
 }
