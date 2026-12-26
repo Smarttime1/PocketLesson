@@ -1,130 +1,219 @@
-import {test} from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {runInNewContext,Script} from 'node:vm';
-import {portable} from '../src/local.mjs';
-import {screens,stamp,inviteCode,inviteTarget,qrImage} from '../src/ui.mjs';
-import {buildPage} from '../scripts/build.mjs';
+import { readFileSync } from 'node:fs';
+import { runInNewContext, Script } from 'node:vm';
+import { portable } from '../src/local.mjs';
+import { screens, stamp, inviteCode, inviteTarget, qrImage } from '../src/ui.mjs';
+import { buildPage } from '../scripts/build.mjs';
 
-function vendor(name){
-  const module={exports:{}};
-  runInNewContext(readFileSync(new URL('../public/vendor/'+name+'.js',import.meta.url),'utf8'),{module,exports:module.exports});
+function vendor(name) {
+  const module = { exports: {} };
+  runInNewContext(readFileSync(new URL('../public/vendor/' + name + '.js', import.meta.url), 'utf8'), {
+    module,
+    exports: module.exports,
+  });
   return module.exports;
 }
-const encode=vendor('qr'),decode=vendor('read');
+const encode = vendor('qr'),
+  decode = vendor('read');
 
-test('An actual printed QR matrix decodes to the same code in both modes',()=>{
- const code='QZP7AR52';
- const targets=['PocketLesson:'+code,inviteTarget('https://class.example.edu/index.html?lang=en#x',code)];
- assert.equal(targets[1],'https://class.example.edu/index.html?join='+code);
- for(const target of targets){
-   const svg=qrImage(target,encode);
-   const size=Number(svg.match(/viewBox="0 0 (\d+)/)[1]),factor=6,n=size*factor;
-   const pixels=new Uint8ClampedArray(n*n*4).fill(255);
-   for(const [,sx,sy] of svg.matchAll(/M(\d+) (\d+)h1v1h-1z/g)){
-    for(let i=0;i<factor;i++)for(let j=0;j<factor;j++){
-     const x=Number(sx)*factor+i,y=Number(sy)*factor+j,k=(y*n+x)*4;
-     pixels[k]=pixels[k+1]=pixels[k+2]=0;
+test('An actual printed QR matrix decodes to the same code in both modes', () => {
+  const code = 'QZP7AR52';
+  const targets = [
+    'PocketLesson:' + code,
+    inviteTarget('https://class.example.edu/index.html?lang=en#x', code),
+  ];
+  assert.equal(targets[1], 'https://class.example.edu/index.html?join=' + code);
+  for (const target of targets) {
+    const svg = qrImage(target, encode);
+    const size = Number(svg.match(/viewBox="0 0 (\d+)/)[1]),
+      factor = 6,
+      n = size * factor;
+    const pixels = new Uint8ClampedArray(n * n * 4).fill(255);
+    for (const [, sx, sy] of svg.matchAll(/M(\d+) (\d+)h1v1h-1z/g)) {
+      for (let i = 0; i < factor; i++)
+        for (let j = 0; j < factor; j++) {
+          const x = Number(sx) * factor + i,
+            y = Number(sy) * factor + j,
+            k = (y * n + x) * 4;
+          pixels[k] = pixels[k + 1] = pixels[k + 2] = 0;
+        }
     }
-   }
-   const result=decode(pixels,n,n);
-   assert.equal(result.data,target);
-   assert.equal(inviteCode(result.data),code);
- }
- assert.equal(inviteCode(' qzp7-ar52 '),code);
+    const result = decode(pixels, n, n);
+    assert.equal(result.data, target);
+    assert.equal(inviteCode(result.data), code);
+  }
+  assert.equal(inviteCode(' qzp7-ar52 '), code);
 });
-test('Both languages render class, student, teacher, upload, invite, sign-in and review states',async()=>{
- const mem=new Map();
- const call=portable({getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)});
- const qr=code=>qrImage('PocketLesson:'+code,encode),assets={logo:'logo.svg',forcePoster:'a',speedPoster:'b',force:'f',speed:'s'};
- const x={...await call('demo',{role:'teacher'})};
- const title='A < B & "</h1><img src=x>';
- const {room}=await call('publish',{media:'speed',task:'Analyze distance',title,body:'Speed is distance over time.'});
- const ctx={code:room.code,lesson:room.lessons[0].id};
- const s=await call('demo',{role:'student'});
- await call('ask',{...ctx,second:4,text:'Why?'});
- const a=await call('submit',{...ctx,answer:'<script>unsafe</script>'});
- const reviewed=await call('demo',{role:'teacher'});
- for(const lang of ['en','ar']){
-  for(const item of [{me:null},x,s,a,reviewed]){
-   const page=lesson=>screens({...item,lang,lesson},assets,qr).screen();
-   const base=page();
-   assert.match(base,/PocketLesson/);
-   assert.doesNotMatch(base,/undefined|NaN|<img src=x>/);
-   if(!item.me)assert.match(base,/data-do="demo-teacher"/);
-   if(item.me?.role==='teacher') assert.match(base,/data-do="share"/);
-   if(item.me?.role==='student') assert.match(base,/data-do="filter"/);
-   if(item.room?.lessons[0].id===ctx.lesson){
-    const detail=page(ctx.lesson);
-    assert.match(detail,/<video controls playsinline/);
-    assert.doesNotMatch(detail,/<script>|<img src=x>/);
-    if(item===reviewed){
-     assert.match(detail,/data-form="review"/);assert.match(detail,/data-form="reply"/);
-     assert.match(detail,/0:04/);
+test('Both languages render class, student, teacher, upload, invite, sign-in and review states', async () => {
+  const mem = new Map();
+  const call = portable({
+    getItem: (k) => mem.get(k),
+    setItem: (k, v) => mem.set(k, v),
+    removeItem: (k) => mem.delete(k),
+  });
+  const qr = (code) => qrImage('PocketLesson:' + code, encode),
+    assets = { logo: 'logo.svg', forcePoster: 'a', speedPoster: 'b', force: 'f', speed: 's' };
+  const x = { ...(await call('demo', { role: 'teacher' })) };
+  const title = 'A < B & "</h1><img src=x>';
+  const { room } = await call('publish', {
+    media: 'speed',
+    task: 'Analyze distance',
+    title,
+    body: 'Speed is distance over time.',
+  });
+  const ctx = { code: room.code, lesson: room.lessons[0].id };
+  const s = await call('demo', { role: 'student' });
+  await call('ask', { ...ctx, second: 4, text: 'Why?' });
+  const a = await call('submit', { ...ctx, answer: '<script>unsafe</script>' });
+  const reviewed = await call('demo', { role: 'teacher' });
+  for (const lang of ['en', 'ar']) {
+    for (const item of [{ me: null }, x, s, a, reviewed]) {
+      const page = (lesson) => screens({ ...item, lang, lesson }, assets, qr).screen();
+      const base = page();
+      assert.match(base, /PocketLesson/);
+      assert.doesNotMatch(base, /undefined|NaN|<img src=x>/);
+      if (!item.me) assert.match(base, /data-do="demo-teacher"/);
+      if (item.me?.role === 'teacher') assert.match(base, /data-do="share"/);
+      if (item.me?.role === 'student') assert.match(base, /data-do="filter"/);
+      if (item.room?.lessons[0].id === ctx.lesson) {
+        const detail = page(ctx.lesson);
+        assert.match(detail, /<video controls playsinline/);
+        assert.doesNotMatch(detail, /<script>|<img src=x>/);
+        if (item === reviewed) {
+          assert.match(detail, /data-form="review"/);
+          assert.match(detail, /data-form="reply"/);
+          assert.match(detail, /0:04/);
+        }
+        if (item === s) {
+          assert.match(detail, /data-form="submit"/);
+          assert.match(detail, /data-do="pin"/);
+        }
+      }
     }
-    if(item===s){assert.match(detail,/data-form="submit"/);assert.match(detail,/data-do="pin"/)}
-   }
+    for (const modal of ['share', 'login', 'new', 'register', 'join']) {
+      const content = screens({ ...x, lang, modal }, assets, qr).modal();
+      assert.ok(content.includes('data-do="close"'));
+      if (modal === 'new') assert.match(content, /name="recording"/);
+      if (modal === 'share') assert.ok(content.includes(x.room.code));
+    }
   }
-  for(const modal of ['share','login','new','register','join']){
-   const content=screens({...x,lang,modal},assets,qr).modal();
-   assert.ok(content.includes('data-do="close"'));
-   if(modal==='new')assert.match(content,/name="recording"/);
-   if(modal==='share')assert.ok(content.includes(x.room.code));
-  }
- }
- assert.equal(stamp(63),'01:03');
+  assert.equal(stamp(63), '01:03');
 });
 
-test('Single-file output ships its own scripts, fonts, licensed assets and both playable clips',()=>{
- for(const mode of ['shared','local']){
-  const html=buildPage(mode);
-  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m=>m[1]);
-  assert.equal(scripts.length,3);scripts.forEach(code=>new Script(code));
-  assert.doesNotMatch(html,/<script src|<link rel="stylesheet"|type="module"/i);
-  assert.match(html,/data:font\/woff2;base64/);
-  const videos=[...html.matchAll(/data:video\/mp4;base64,([A-Za-z0-9+/=]+)/g)];
-  assert.equal(videos.length,2);
-  for(const [i,name] of ['speed','force'].entries()){
-    assert.deepEqual(Buffer.from(videos[i][1],'base64'),readFileSync(new URL('../public/assets/'+name+'.mp4',import.meta.url)));
+test('Single-file output ships its own scripts, fonts, licensed assets and both playable clips', () => {
+  for (const mode of ['shared', 'local']) {
+    const html = buildPage(mode);
+    const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
+    assert.equal(scripts.length, 3);
+    scripts.forEach((code) => new Script(code));
+    assert.doesNotMatch(html, /<script src|<link rel="stylesheet"|type="module"/i);
+    assert.match(html, /data:font\/woff2;base64/);
+    const videos = [...html.matchAll(/data:video\/mp4;base64,([A-Za-z0-9+/=]+)/g)];
+    assert.equal(videos.length, 2);
+    for (const [i, name] of ['speed', 'force'].entries()) {
+      assert.deepEqual(
+        Buffer.from(videos[i][1], 'base64'),
+        readFileSync(new URL('../public/assets/' + name + '.mp4', import.meta.url)),
+      );
+    }
   }
- }
 });
 
 // Pure Node event-handler integration. This is not a browser or layout test.
-test('Built application boots, publishes, switches roles, submits and reconnects to a review in Node',async()=>{
- const html=buildPage();
- const listeners={};
- const el=()=>({dataset:{},hidden:false,classList:{toggle(){}},addEventListener(){},setAttribute(){},removeAttribute(){},append(){},showModal(){this.open=true},close(){this.open=false}});
- const app=el(),panel=el(),toast=el();
- const nodes={app,panel,toast};
- const doc={getElementById:k=>nodes[k]||null,documentElement:el(),body:el(),addEventListener:(k,fn)=>listeners[k]=fn};
- const map=new Map();
- const ctx={URL,URLSearchParams,crypto:globalThis.crypto,navigator:{language:'en'},document:doc,TextEncoder,location:new URL('file:///PocketLesson.html'),localStorage:{getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)},scrollTo(){},setTimeout(){},clearTimeout(){},FormData:class{constructor(el){return Object.entries(el.values)}}};
- ctx.window=ctx;ctx.self=ctx;
- for(const [,js] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))runInNewContext(js,ctx);
- const settle=()=>new Promise(resolve=>setImmediate(resolve));
- const click=async(cmd,opts={})=>{listeners.click({target:{closest:()=>({dataset:{do:cmd,...opts}})}});await settle()};
- const submit=async(form,values,meta={})=>{listeners.submit({preventDefault(){},target:{dataset:{form,...meta},values}});await settle()};
- await settle();
- assert.match(app.innerHTML,/Missed class/);
- await click('demo-teacher');
- assert.match(app.innerHTML,/New lesson/);
- await click('new');
- assert.ok(panel.open);
- await submit('publish',{title:'Today’s test',body:'Short',task:'Answer this',media:'force',due:''});
- assert.match(app.innerHTML,/Today’s test/);
- assert.equal(panel.open,false);
- await click('demo-student');
- assert.match(app.innerHTML,/data-form="submit"/);
- await submit('submit',{answer:'Test answer'});
- assert.match(app.innerHTML,/Test answer/);
- await click('demo-teacher');
- assert.match(app.innerHTML,/Test answer/);
- const id=app.innerHTML.match(/data-student="([^"]+)"/)[1];
- await submit('review',{decision:'done',feedback:'Well done'},{student:id,attempt:'1'});
- await click('demo-student');
- assert.match(app.innerHTML,/Well done/);
- await click('lang');assert.match(app.innerHTML,/تم التصحيح/);
- await click('home');assert.match(app.innerHTML,/اللي فاتني/);
- await click('logout');assert.match(app.innerHTML,/غبت عن الحصة/);
+test('Built application boots, publishes, switches roles, submits and reconnects to a review in Node', async () => {
+  const html = buildPage();
+  const listeners = {};
+  const el = () => ({
+    dataset: {},
+    hidden: false,
+    classList: { toggle() {} },
+    addEventListener() {},
+    setAttribute() {},
+    removeAttribute() {},
+    append() {},
+    showModal() {
+      this.open = true;
+    },
+    close() {
+      this.open = false;
+    },
+  });
+  const app = el(),
+    panel = el(),
+    toast = el();
+  app.querySelectorAll = () => [];
+  const nodes = { app, panel, toast };
+  const doc = {
+    getElementById: (k) => nodes[k] || null,
+    documentElement: el(),
+    body: el(),
+    addEventListener: (k, fn) => (listeners[k] = fn),
+  };
+  const map = new Map();
+  const ctx = {
+    URL,
+    URLSearchParams,
+    crypto: globalThis.crypto,
+    navigator: { language: 'en' },
+    document: doc,
+    TextEncoder,
+    location: new URL('file:///PocketLesson.html'),
+    localStorage: {
+      getItem: (k) => map.get(k) || null,
+      setItem: (k, v) => map.set(k, v),
+      removeItem: (k) => map.delete(k),
+    },
+    scrollTo() {},
+    setTimeout() {},
+    clearTimeout() {},
+    FormData: class {
+      constructor(el) {
+        return Object.entries(el.values);
+      }
+    },
+  };
+  ctx.window = ctx;
+  ctx.self = ctx;
+  for (const [, js] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) runInNewContext(js, ctx);
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+  const click = async (cmd, opts = {}) => {
+    listeners.click({ target: { closest: () => ({ dataset: { do: cmd, ...opts } }) } });
+    await settle();
+  };
+  const submit = async (form, values, meta = {}) => {
+    listeners.submit({ preventDefault() {}, target: { dataset: { form, ...meta }, values } });
+    await settle();
+  };
+  await settle();
+  assert.match(app.innerHTML, /Missed class/);
+  await click('demo-teacher');
+  assert.match(app.innerHTML, /New lesson/);
+  await click('new');
+  assert.ok(panel.open);
+  await submit('publish', {
+    title: 'Today’s test',
+    body: 'Short',
+    task: 'Answer this',
+    media: 'force',
+    due: '',
+  });
+  assert.match(app.innerHTML, /Today’s test/);
+  assert.equal(panel.open, false);
+  await click('demo-student');
+  assert.match(app.innerHTML, /data-form="submit"/);
+  await submit('submit', { answer: 'Test answer' });
+  assert.match(app.innerHTML, /Test answer/);
+  await click('demo-teacher');
+  assert.match(app.innerHTML, /Test answer/);
+  const id = app.innerHTML.match(/data-student="([^"]+)"/)[1];
+  await submit('review', { decision: 'done', feedback: 'Well done' }, { student: id, attempt: '1' });
+  await click('demo-student');
+  assert.match(app.innerHTML, /Well done/);
+  await click('lang');
+  assert.match(app.innerHTML, /تم التصحيح/);
+  await click('home');
+  assert.match(app.innerHTML, /اللي فاتني/);
+  await click('logout');
+  assert.match(app.innerHTML, /غبت عن الحصة/);
 });

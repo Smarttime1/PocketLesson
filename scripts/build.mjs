@@ -1,27 +1,57 @@
-import {readFileSync as read, writeFileSync, mkdirSync} from 'node:fs';
-import {pathToFileURL} from 'node:url';
-import {resolve} from 'node:path';
-const root=new URL('../',import.meta.url);
-const file=name=>read(new URL(name,root),'utf8');
-const asset=(file,mime)=>'data:'+mime+';base64,'+read(new URL('public/assets/'+file,root)).toString('base64');
-const strip=text=>text.replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'');
-export function buildPage(mode='local'){
- const css=file('src/base.css').replace(/url\(assets\/([a-z]+\.woff2)\)/g,(_,name)=>'url('+asset(name,'font/woff2')+')');
- const assets={logo:asset('logo.svg','image/svg+xml'),mark:asset('mark.svg','image/svg+xml')};
- for(const unit of ['speed','force']){
-   assets[unit]=asset(unit+'.mp4','video/mp4');
-   assets[unit+'Poster']=asset(unit+'.png','image/png');
- }
- const js=['core','media','local','ui','app'].map(n=>strip(file('src/'+n+'.mjs'))).join('\n');
- const scripts=['qr','read'].map(n=>file('public/vendor/'+n+'.js')).concat(
-   '(()=>{"use strict";\n'+js+'\ninit('+JSON.stringify(assets)+','+(mode==='shared')+');\n})();'
- ).map(script=>'<script>'+script.replace(/<\/script/gi,'<\\/script')+'</script>').join('\n');
- const license=['manrope','noto-sans-arabic','jsqr','qrcode-generator'].map(n=>file('licenses/'+n+'.txt')).join('\n').replaceAll('--','—');
- return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#005953"><title>PocketLesson</title><link rel="icon" href="'+assets.mark+'"><style>'+css+'</style></head>'+
- '<body><div id="app"><p style="padding:18px">Open PocketLesson in a browser with JavaScript enabled. <br> افتح الملف بمتصفّح يدعم جافاسكربت.</p></div><dialog id="panel" aria-label="PocketLesson"></dialog><div role="status" id="toast" hidden></div>'+scripts+'<!-- '+license+' --></body></html>';
+import { readFileSync as read, writeFileSync, mkdirSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+const root = new URL('../', import.meta.url);
+const file = (name) => read(new URL(name, root), 'utf8');
+const asset = (file, mime) =>
+  'data:' + mime + ';base64,' + read(new URL('public/assets/' + file, root)).toString('base64');
+const strip = (text) =>
+  text.replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"];\s*$/gm, '').replace(/^export /gm, '');
+export function buildPage(mode = 'local') {
+  const css = file('src/base.css').replace(
+    /url\(assets\/([a-z]+\.woff2)\)/g,
+    (_, name) => 'url(' + asset(name, 'font/woff2') + ')',
+  );
+  const assets = { logo: asset('logo.svg', 'image/svg+xml'), mark: asset('mark.svg', 'image/svg+xml') };
+  for (const unit of ['speed', 'force']) {
+    assets[unit] = asset(unit + '.mp4', 'video/mp4');
+    assets[unit + 'Poster'] = asset(unit + '.png', 'image/png');
+  }
+  const js = ['core', 'media', 'local', 'ui', 'app']
+    .map((n) => strip(file('src/' + n + '.mjs')))
+    .join('\n');
+  const scripts = ['qr', 'read']
+    .map((n) => file('public/vendor/' + n + '.js'))
+    .concat(
+      '(()=>{"use strict";\n' +
+        js +
+        '\ninit(' +
+        JSON.stringify(assets) +
+        ',' +
+        (mode === 'shared') +
+        ');\n})();',
+    )
+    .map((script) => '<script>' + script.replace(/<\/script/gi, '<\\/script') + '</script>')
+    .join('\n');
+  const license = ['manrope', 'noto-sans-arabic', 'jsqr', 'qrcode-generator']
+    .map((n) => file('licenses/' + n + '.txt'))
+    .join('\n')
+    .replaceAll('--', '—');
+  return (
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#005953"><title>PocketLesson</title><link rel="icon" href="' +
+    assets.mark +
+    '"><style>' +
+    css +
+    '</style></head>' +
+    '<body><div id="app"><p style="padding:18px">Open PocketLesson in a browser with JavaScript enabled. <br> افتح الملف بمتصفّح يدعم جافاسكربت.</p></div><dialog id="panel" aria-label="PocketLesson"></dialog><div role="status" id="toast" hidden></div>' +
+    scripts +
+    '<!-- ' +
+    license +
+    ' --></body></html>'
+  );
 }
-if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
- mkdirSync(new URL('dist/',root),{recursive:true});
- writeFileSync(new URL('dist/index.html',root),buildPage());
- console.log('Built a self-contained, browser-local preview at dist/index.html');
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  mkdirSync(new URL('dist/', root), { recursive: true });
+  writeFileSync(new URL('dist/index.html', root), buildPage());
+  console.log('Built a self-contained, browser-local preview at dist/index.html');
 }
