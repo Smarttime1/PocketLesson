@@ -1,0 +1,223 @@
+import {portable} from './local.mjs';
+import {screens,inviteTarget,inviteCode,stamp,qrImage} from './ui.mjs';
+
+export function init(assets,shared){
+ const id=n=>document.getElementById(n),root=id('app'),dialog=id('panel');
+ const params=new URLSearchParams(location.search);
+ let memory;
+ try{memory=window.localStorage}catch{}
+ let lang=(navigator.language||'').startsWith('ar')?'ar':'en';
+ try {lang=memory?.getItem('pl.language')||lang}catch{}
+ if(['en','ar'].includes(params.get('lang')))lang=params.get('lang');
+ const s={lang,shared,me:null,room:null,rooms:[],lesson:'',filter:false,modal:'',pending:inviteCode(params.get('join')||'').slice(0,40)};
+ const t=(a,b)=>s.lang==='ar'?b:a;
+ const local=shared?null:portable(memory);
+ const qr=(code,art)=>qrImage(art&&shared?location.origin+'/?sample=1':shared?inviteTarget(location.href,code):'PocketLesson:'+code,window.qrcode);
+ let busy=false,notifyTimer=0;
+ const setLang=()=>{
+   document.documentElement.lang=s.lang==='ar'?'ar-IQ':'en';
+   document.documentElement.dir=s.lang==='ar'?'rtl':'ltr';
+   document.title='PocketLesson · '+t('Classroom','صفّي');
+ };
+ function toast(msg,isError=false){
+   const el=id('toast');clearTimeout(notifyTimer);el.textContent=msg;el.classList.toggle('bad',isError);
+   const target=dialog.open?dialog:document.body;
+   if(el.parentNode!==target)target.append(el);
+   el.hidden=false;notifyTimer=setTimeout(()=>{el.hidden=true},isError?5400:2600);
+ }
+ function errorMsg(err){
+   const messages={
+     access:['You can’t open that class. Check the account and card.','ما عندك صلاحية لهذا الصف. تأكد من الحساب والبطاقة.'],
+     registered:['Sign in with a student account to join this class.','سجّل الدخول بحساب طالب للانضمام لهذا الصف.'],
+     auth:['Session ended. Please sign in again.','انتهت الجلسة. سجّل من جديد.'],
+     code:['Class not found here. Check the code and use the same server or browser.','ما لكينا الصف هنا. تأكد من الرمز واستخدم نفس الخادم أو نفس متصفّح المعاينة.'],
+     username:['Use 3–32 English letters, numbers, dots, underscores or dashes. Start with a letter or number.','اسم المستخدم من ٣ إلى ٣٢ حرف إنكليزي أو رقم، ويقبل النقطة والشرطة. ابدأ بحرف أو رقم.'],
+     login:['Username or password is incorrect.','اسم المستخدم أو كلمة المرور غير صحيحة.'],
+     password:['Choose a password with 8–128 characters.','اختَر كلمة مرور من ٨ إلى ١٢٨ حرف.'],
+     taken:['That username is already taken.','اسم المستخدم مستعمل. جرّب اسماً آخر.'],
+     video:['Use a direct HTTPS link ending in .mp4 or .webm, or select an included video.','استخدم رابط HTTPS مباشر ينتهي بـ .mp4 أو .webm أو اختَر فيديو مرفقاً.'],
+     date:['Choose a valid date.','اختَر تاريخاً صحيحاً.'],
+     stale:['This changed elsewhere. Refresh to see the latest version.','صار تحديث بصفحة ثانية. اضغط تحديث حتى تشوف آخر نسخة.'],
+     space:['Storage full. Your change was not saved.','ذاكرة المتصفّح ممتلئة. التغيير ما انحفظ.'],
+     crypto:['This viewer cannot create accounts. Use the demo roles or open in a full browser.','العارض ما يدعم إنشاء حساب. جرّب الدورين التجريبيين أو افتح بمتصفّح كامل.'],
+     submitted:['Already submitted. Refresh to see its status.','هذا الواجب تسلّم سابقاً. اضغط تحديث.'],
+     limit:['The prototype limit was reached.','وصلت لحد النسخة التجريبية.'],
+     rate:['Wait a minute, then try again.','انتظر دقيقة وجرّب من جديد.'],
+     qr:['Choose a clear image of a PocketLesson class QR.','اختَر صورة واضحة لرمز صف PocketLesson.'],
+     invalid:['Check all required fields.','راجع الحقول المطلوبة، لا تتركها فارغة.']
+   };
+   return t(...(messages[err?.code]||['Could not complete the action. Please retry.','تعذّر إكمال العملية. جرّب مرة ثانية.']));
+ }
+ async function request(op,data={}){
+   if(!shared)return local(op,data);
+   const response=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-PocketLesson':'1'},body:JSON.stringify({op,data}),cache:'no-store'});
+   const reply=await response.json();
+   if(!response.ok)throw {code:reply.error};
+   return reply;
+ }
+ const current=()=>s.room?.lessons.find(v=>v.id===s.lesson);
+ function draw(at=0){
+   const y=window.scrollY,old=id('video'),pos=old?.currentTime||0;
+   setLang();root.innerHTML=screens(s,assets,qr).screen();
+   const v=id('video');
+   if(v){
+     const unavailable=()=>{id('mediaerr').hidden=false};
+     v.addEventListener('error',unavailable);
+     if(v.error)unavailable();
+     if(at==='keep'&&pos>0){try{v.currentTime=pos}catch{}}
+   }
+   window.scrollTo(0,at==='keep'?y:0);
+ }
+ function close(){
+   if(id('toast').parentNode===dialog)document.body.append(id('toast'));
+   id('toast').hidden=true;
+   s.modal='';dialog.close();
+ }
+ function open(name){
+   if(id('toast').parentNode===dialog)document.body.append(id('toast'));
+   id('toast').hidden=true;
+   s.modal=name;dialog.innerHTML=screens(s,assets,qr).modal();if(!dialog.open)dialog.showModal();
+ }
+ async function guarded(fn){
+   if(busy)return;
+   busy=true;document.body.setAttribute('aria-busy','true');
+   try{await fn()}catch(err){
+     if(err?.code==='auth'){s.me=null;s.room=null;s.lesson='';s.rooms=[];close();draw()}
+     toast(errorMsg(err),true);
+   }finally{busy=false;document.body.removeAttribute('aria-busy')}
+ }
+ function apply(data){
+   s.me=data.me;s.room=data.room||null;s.rooms=data.rooms||[];s.volatile=data.volatile;
+   if(!current())s.lesson='';
+ }
+ async function signed(result){
+   apply(result);s.lesson='';s.filter=false;close();
+   if(s.pending&&s.me?.role==='student'){
+     const code=s.pending;
+     try{apply(await request('join',{code}));s.pending='';cleanLocation()}
+     catch(err){draw();if(s.room)open('join');throw err}
+   }
+   draw();
+ }
+ function cleanLocation(){
+   if(!params.has('join')&&!params.has('sample'))return;
+   try{history.replaceState(null,'',location.pathname)}catch{}
+ }
+ async function act(button){
+   const op=button.dataset.do;
+   if(['login','register','join','share','new'].includes(op)){open(op);return}
+   if(op==='lang'){
+     s.lang=s.lang==='ar'?'en':'ar';
+     try{memory?.setItem('pl.language',s.lang)}catch{}
+     draw('keep');return;
+   }
+   if(op==='home'){s.filter=false;s.lesson='';draw();return}
+   if(op==='close'){close();return}
+   if(op==='logout'){s.pending='';cleanLocation();await signed(await request('logout'));return}
+   if(op==='demo-teacher'||op==='demo-student'){
+     const was=s.me?.demo&&s.room?s.room.code:null;
+     const originalLesson=s.lesson;
+     const result=await request('demo',{role:op.slice(5)});
+     if(was&&result.rooms.some(o=>o.code===was)&&result.room.code!==was){
+       apply(await request('state',{code:was}));
+     }else apply(result);
+     s.filter=false;
+     if(!was&&s.pending&&s.me.role==='student'){await signed(result);return}
+     if(was===s.room?.code)s.lesson=originalLesson;
+     if(!current())s.lesson='';
+     draw();return;
+   }
+   if(op==='refresh'){
+     apply(await request('state',{code:s.room?.code}));draw('keep');toast(t('Up to date','تم التحديث'));return;
+   }
+   if(op==='filter'){s.filter=!s.filter;draw('keep');return}
+   if(op==='lesson'){s.lesson=button.dataset.id;draw();return}
+   if(op==='print'){window.print();return}
+   if(op==='download'){
+     const image=new Image();
+     const src=new XMLSerializer().serializeToString(dialog.querySelector('.qr'));
+     image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src);
+     await image.decode();
+     const canvas=document.createElement('canvas'),size=dialog.querySelector('.qr').viewBox.baseVal.width*24;
+     canvas.width=canvas.height=size;
+     canvas.getContext('2d').drawImage(image,0,0,size,size);
+     const link=document.createElement('a');link.download='PocketLesson-'+s.room.code+'.png';link.href=canvas.toDataURL();dialog.append(link);link.click();link.remove();return;
+   }
+   if(op==='copy'){
+     const target=shared?inviteTarget(location.href,s.room.code):s.room.code;
+     try{await navigator.clipboard.writeText(target);toast(t('Copied','تم النسخ'))}
+     catch{const box=id('copyval');box.hidden=false;box.value=target;box.focus();box.select();toast(t('Select and copy this text','حدّد النص وانسخه'))}
+     return;
+   }
+   const video=id('video');
+   if(op==='jump'){
+     video.pause();video.currentTime=Number(button.dataset.sec);video.scrollIntoView({block:'center'});
+     try{await video.play()}catch{}return;
+   }
+   if(op==='pin'){
+     video.pause();const ask=id('ask');const second=Math.floor(video.currentTime||0);
+     ask.dataset.second=String(second);ask.hidden=false;
+     id('time').textContent=t('Question at ','سؤالك عند ')+stamp(second);
+     ask.querySelector('textarea').focus();ask.scrollIntoView({block:'center'});return;
+   }
+ }
+ async function onSubmit(form){
+   const op=form.dataset.form,d=Object.fromEntries(new FormData(form));
+   if(['register','login'].includes(op)){await signed(await request(op,d));return}
+   if(op==='join'){
+     const code=inviteCode(d.join);
+     if(!code)throw {code:'code'};
+     if(!s.me){s.pending=code;draw();open('login');return}
+     apply(await request('join',{code}));s.pending='';s.filter=false;s.lesson='';cleanLocation();close();draw();toast(t('Class opened','انفتح الصف'));return;
+   }
+   if(op==='publish'){if(d.media==='url')d.media=d.url;delete d.url}
+   if(op==='ask')d.second=Number(form.dataset.second);
+   if(op==='review'){d.attempt=Number(form.dataset.attempt);d.student=form.dataset.student}
+   if(op==='reply')d.question=form.dataset.question;
+   apply(await request(op,{...d,code:s.room.code,lesson:s.lesson}));
+   close();
+   if(op==='publish'){s.filter=false;s.lesson=s.room.lessons[0].id}
+   draw(op==='publish'?0:'keep');
+   const notices={publish:['Published on the same class card','اننشرت الحصة على نفس البطاقة'],submit:['Homework submitted','تم تسليم الواجب'],review:['Feedback sent','وصل التصحيح للطالب'],ask:['Question sent with its timestamp','وصل سؤالك ويّا وقت المقطع'],reply:['Reply sent','تم إرسال الرد']};
+   toast(t(...notices[op]));
+ }
+ async function readPhoto(input){
+   const f=input.files[0];if(!f)return;
+   input.value='';
+   try{
+     if(!/^image\/(png|jpe?g|webp|bmp)$/i.test(f.type)||f.size>12e6)throw Error();
+     const im=await createImageBitmap(f);
+     const c=document.createElement('canvas'),k=Math.min(1,1800/Math.max(im.width,im.height));
+     c.width=Math.floor(im.width*k);c.height=Math.floor(im.height*k);
+     const ctx=c.getContext('2d');ctx.drawImage(im,0,0,c.width,c.height);im.close();
+     const found=window.jsQR(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+     const code=inviteCode(found?.data||'');
+     if(!/^[A-Z2-9]{8}$/.test(code))throw Error();
+     id('join').value=code;toast(t('Code ready. Choose Join.','انقرا الرمز. اضغط انضم.'));
+   }catch{throw {code:'qr'}}
+ }
+ document.addEventListener('click',ev=>{
+   const b=ev.target.closest('button[data-do]');
+   if(b)guarded(()=>act(b));
+ });
+ document.addEventListener('submit',ev=>{ev.preventDefault();guarded(()=>onSubmit(ev.target))});
+ document.addEventListener('change',ev=>{
+   const a=ev.target;
+   if(a.id==='role'){
+     const needed=a.value==='teacher';id('teacherFields').hidden=!needed;
+     id('teacherFields').querySelectorAll('input').forEach(el=>{el.required=needed});
+   }
+   if(a.id==='source'){
+     id('urlbox').hidden=a.value!=='url';id('urlbox').querySelector('input').required=a.value==='url';
+   }
+   if(a.id==='roomselect')guarded(async()=>{apply(await request('state',{code:a.value}));s.filter=false;s.lesson='';draw()});
+   if(a.id==='readQR')guarded(()=>readPhoto(a));
+ });
+ dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
+ draw();
+ return guarded(async()=>{
+   let result=await request('state');
+   if(!result.me&&shared&&params.get('sample')==='1'){result=await request('demo',{role:'student'});cleanLocation()}
+   if(result.me)await signed(result);else {apply(result);draw()}
+ });
+}
