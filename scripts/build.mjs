@@ -17,7 +17,7 @@ export function buildPage(mode = 'local') {
     assets[unit] = asset(unit + '.mp4', 'video/mp4');
     assets[unit + 'Poster'] = asset(unit + '.png', 'image/png');
   }
-  const js = ['core', 'media', 'local', 'ui', 'app']
+  const js = ['core', 'media', 'local', 'school-ui', 'ui', 'app']
     .map((n) => strip(file('src/' + n + '.mjs')))
     .join('\n');
   const scripts = ['qr', 'read']
@@ -28,7 +28,9 @@ export function buildPage(mode = 'local') {
         '\ninit(' +
         JSON.stringify(assets) +
         ',' +
-        (mode === 'shared') +
+        (mode === 'shared' || mode === 'private') +
+        ',' +
+        (mode === 'private') +
         ');\n})();',
     )
     .map((script) => '<script>' + script.replace(/<\/script/gi, '<\\/script') + '</script>')

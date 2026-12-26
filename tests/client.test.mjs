@@ -91,7 +91,7 @@ test('Both languages render class, student, teacher, upload, invite, sign-in and
         }
       }
     }
-    for (const modal of ['share', 'login', 'new', 'register', 'join']) {
+    for (const modal of ['share', 'createRoom', 'new', 'editRoom', 'join']) {
       const content = screens({ ...x, lang, modal }, assets, qr).modal();
       assert.ok(content.includes('data-do="close"'));
       if (modal === 'new') assert.match(content, /name="recording"/);

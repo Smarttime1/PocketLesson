@@ -2,7 +2,7 @@ import { clipStore, clipType, clipLimit } from './media.mjs';
 import { portable } from './local.mjs';
 import { screens, inviteTarget, inviteCode, stamp, qrImage } from './ui.mjs';
 
-export function init(assets, shared) {
+export function init(assets, shared, privateSite = false) {
   const id = (n) => document.getElementById(n),
     root = id('app'),
     dialog = id('panel');
@@ -19,6 +19,9 @@ export function init(assets, shared) {
   const s = {
     lang,
     shared,
+    privateSite,
+    page: '',
+    selected: null,
     me: null,
     room: null,
     rooms: [],
@@ -66,6 +69,16 @@ export function init(assets, shared) {
   }
   function errorMsg(err) {
     const messages = {
+      duplicate: [
+        'This school, grade, section and subject are already listed.',
+        'هذا الصف والشعبة والمادة مسجّلين بنفس المدرسة.',
+      ],
+      classFirst: ['Choose a class first.', 'اختار الصف أولاً.'],
+      school: ['Choose public or private.', 'اختار نوع المدرسة حكومية أو أهلية.'],
+      server: [
+        'Could not reach the class database. Please retry.',
+        'تعذّر الوصول لقاعدة الصفوف. جرّب مرّة ثانية.',
+      ],
       access: [
         'You can’t open that class. Check the account and card.',
         'ما عندك صلاحية لهذا الصف. تأكد من الحساب والبطاقة.',
@@ -126,9 +139,17 @@ export function init(assets, shared) {
       ]),
     );
   }
+  let profileTicket = '';
+  try {
+    if (privateSite) profileTicket = sessionStorage.getItem('pl.profile') || '';
+  } catch {}
+  const profileHeaders = () => ({
+    'X-PocketLesson': '1',
+    ...(privateSite && profileTicket ? { 'X-PL-Profile': profileTicket } : {}),
+  });
   async function request(op, data = {}, clip = null) {
     if (!shared) return local(op, data, clip);
-    const headers = { 'X-PocketLesson': '1' };
+    const headers = profileHeaders();
     let body;
     if (clip) {
       body = new FormData();
@@ -141,6 +162,14 @@ export function init(assets, shared) {
     const response = await fetch('/api', { method: 'POST', headers, body, cache: 'no-store' });
     const reply = await response.json();
     if (!response.ok) throw { code: reply.error };
+    if (privateSite && reply.profileTicket !== undefined) {
+      profileTicket = reply.profileTicket;
+      try {
+        if (profileTicket) sessionStorage.setItem('pl.profile', profileTicket);
+        else sessionStorage.removeItem('pl.profile');
+      } catch {}
+      delete reply.profileTicket;
+    }
     return reply;
   }
   const current = () => s.room?.lessons.find((v) => v.id === s.lesson);
@@ -161,9 +190,16 @@ export function init(assets, shared) {
       };
       v.addEventListener('error', unavailable);
       if (v.error) unavailable();
-      if (!shared && current()?.media === 'file') {
+      if ((!shared || privateSite) && current()?.media === 'file') {
+        const path = '/media/' + s.room.code + '/' + current().id;
+        const lessonId = current().id;
         Promise.resolve()
-          .then(() => store.get(current().id))
+          .then(async () => {
+            if (!privateSite) return store.get(lessonId);
+            const res = await fetch(path, { headers: profileHeaders(), cache: 'no-store' });
+            if (!res.ok) throw Error('missing');
+            return res.blob();
+          })
           .then((blob) => {
             if (id('video') !== v) return;
             if (!blob) {
@@ -196,12 +232,15 @@ export function init(assets, shared) {
     if (id('toast').parentNode === dialog) document.body.append(id('toast'));
     id('toast').hidden = true;
     s.modal = name;
+    dialog.dataset.mode = name;
     dialog.innerHTML = screens(s, assets, qr).modal();
     if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
   }
   async function guarded(fn) {
     if (busy) return;
     busy = true;
+    if (id('authError')) id('authError').hidden = true;
     document.body.setAttribute('aria-busy', 'true');
     try {
       await fn();
@@ -214,7 +253,11 @@ export function init(assets, shared) {
         close();
         draw();
       }
-      toast(errorMsg(err), true);
+      const error = id('authError');
+      if (error) {
+        error.textContent = errorMsg(err);
+        error.hidden = false;
+      } else toast(errorMsg(err), true);
     } finally {
       busy = false;
       document.body.removeAttribute('aria-busy');
@@ -228,6 +271,7 @@ export function init(assets, shared) {
     if (!current()) s.lesson = '';
   }
   async function signed(result) {
+    s.page = '';
     apply(result);
     s.lesson = '';
     s.filter = false;
@@ -257,7 +301,10 @@ export function init(assets, shared) {
     const unsent = Array.from(root.querySelectorAll('textarea')).some(
       (box) => box.value.trim() !== box.defaultValue.trim(),
     );
-    if (unsent && ['lang', 'home', 'refresh', 'logout', 'demo-teacher', 'demo-student'].includes(op)) {
+    if (
+      unsent &&
+      ['lang', 'home', 'refresh', 'settings', 'logout', 'demo-teacher', 'demo-student'].includes(op)
+    ) {
       if (
         !window.confirm(
           t('Leave without sending your draft?', 'تريد تغادر بدون ما ترسل النص اللي كتبته؟'),
@@ -265,7 +312,31 @@ export function init(assets, shared) {
       )
         return;
     }
-    if (['login', 'register', 'join', 'share', 'new'].includes(op)) {
+    if (op === 'login' || op === 'register' || op === 'settings') {
+      s.page = op;
+      s.lesson = '';
+      s.filter = false;
+      close();
+      draw();
+      return;
+    }
+    if (op === 'reveal') {
+      const input = id('pass');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      button.textContent = show ? t('Hide', 'إخفاء') : t('Show', 'إظهار');
+      return;
+    }
+    if (op === 'chooseRoom') {
+      apply(await request('state', { code: button.dataset.code }));
+      s.page = '';
+      s.lesson = '';
+      s.filter = false;
+      draw();
+      return;
+    }
+    if (['createRoom', 'editRoom', 'join', 'share', 'new'].includes(op)) {
+      s.selected = button.dataset.code ? s.rooms.find((r) => r.code === button.dataset.code) : s.room;
       open(op);
       return;
     }
@@ -278,6 +349,7 @@ export function init(assets, shared) {
       return;
     }
     if (op === 'home') {
+      s.page = '';
       s.filter = false;
       s.lesson = '';
       draw();
@@ -294,6 +366,7 @@ export function init(assets, shared) {
       return;
     }
     if (op === 'demo-teacher' || op === 'demo-student') {
+      s.page = '';
       const was = s.me?.demo && s.room ? s.room.code : null;
       const originalLesson = s.lesson;
       const result = await request('demo', { role: op.slice(5) });
@@ -330,7 +403,7 @@ export function init(assets, shared) {
       window.print();
       return;
     }
-    if (op === 'download') {
+    if (op === 'download' || op === 'saveCard') {
       const image = new Image();
       const source = dialog.querySelector('.qr').cloneNode(true);
       const size = source.viewBox.baseVal.width * 24;
@@ -343,15 +416,17 @@ export function init(assets, shared) {
       canvas.width = canvas.height = size;
       canvas.getContext('2d').drawImage(image, 0, 0, size, size);
       const link = document.createElement('a');
-      link.download = 'PocketLesson-' + s.room.code + '.png';
-      link.href = canvas.toDataURL();
+      const chosen = s.selected || s.room;
+      link.download = 'PocketLesson-' + (op === 'saveCard' ? 'Card-' : 'QR-') + chosen.code + '.png';
+      link.href = op === 'saveCard' ? await renderCard(chosen, canvas) : canvas.toDataURL();
       dialog.append(link);
       link.click();
       link.remove();
       return;
     }
     if (op === 'copy') {
-      const target = shared ? inviteTarget(location.href, s.room.code) : s.room.code;
+      const code = (s.selected || s.room).code;
+      const target = shared ? inviteTarget(location.href, code) : code;
       try {
         await navigator.clipboard.writeText(target);
         toast(t('Copied', 'تم النسخ'));
@@ -387,6 +462,68 @@ export function init(assets, shared) {
       return;
     }
   }
+  async function renderCard(x, matrix) {
+    await document.fonts.ready;
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 1660;
+    const g = canvas.getContext('2d');
+    const ar = s.lang === 'ar',
+      local = (v) => (Array.isArray(v) ? v[ar ? 1 : 0] : v);
+    const rect = (color, x, y, w, h, r = 0) => {
+      g.fillStyle = color;
+      g.beginPath();
+      g.roundRect(x, y, w, h, r);
+      g.fill();
+    };
+    const text = (value, y, size, color = '#005953', weight = 750, max = 1020) => {
+      g.textAlign = 'center';
+      g.direction = ar ? 'rtl' : 'ltr';
+      g.fillStyle = color;
+      g.font = weight + ' ' + size + 'px Manrope,Noto,sans-serif';
+      g.fillText(value, 600, y, max);
+    };
+    rect('#005953', 0, 0, 1200, 1660);
+    rect('#CEF478', 0, 0, 1200, 27);
+    rect('#FFFFFF', 48, 55, 1104, 1548, 56);
+    const logo = new Image();
+    logo.src = assets.logo;
+    await logo.decode();
+    g.drawImage(logo, 282, 109, 636, (636 * logo.naturalHeight) / logo.naturalWidth);
+    const type =
+      x.kind === 'public' ? t('Public', 'حكومية') : x.kind === 'private' ? t('Private', 'أهلية') : '';
+    text([local(x.school), type].filter(Boolean).join(' · '), 354, 49, '#365f59', 650);
+    text(
+      [local(x.grade), x.section ? t('Section ', 'شعبة ') + local(x.section) : '']
+        .filter(Boolean)
+        .join(' · '),
+      458,
+      64,
+    );
+    text(
+      local(x.subject) + ' · ' + (x.demo ? t('Ms. Mariam Hassan', 'أ. مريم حسن') : x.teacher),
+      544,
+      43,
+    );
+    const modules = matrix.width / 24,
+      side = Math.floor(800 / modules) * modules;
+    g.imageSmoothingEnabled = false;
+    g.drawImage(matrix, Math.floor((1200 - side) / 2), Math.floor(950 - side / 2), side, side);
+    rect('#CEF478', 231, 1350, 738, 110, 51);
+    text(x.code, 1428, 60);
+    text(
+      privateSite
+        ? t('Private preview · ChatGPT', 'معاينة خاصة · ChatGPT')
+        : shared
+          ? t('Scan to join the class', 'امسح الرمز للانضمام إلى الصف')
+          : t('Local card · use the same browser', 'بطاقة محلية · استخدم نفس المتصفّح'),
+      1542,
+      39,
+      '#365f59',
+      610,
+    );
+    return canvas.toDataURL('image/png');
+  }
   async function onSubmit(form) {
     const op = form.dataset.form,
       d = Object.fromEntries(new FormData(form));
@@ -403,8 +540,8 @@ export function init(assets, shared) {
           await signed(await request('demo', { role: 'student' }));
           return;
         }
+        s.page = 'login';
         draw();
-        open('login');
         return;
       }
       apply(await request('join', { code }));
@@ -415,6 +552,18 @@ export function init(assets, shared) {
       close();
       draw();
       toast(t('Class opened', 'انفتح الصف'));
+      return;
+    }
+    if (['createRoom', 'editRoom'].includes(op)) {
+      const edit = op === 'editRoom';
+      apply(await request(op, { ...d, ...(edit ? { code: s.selected.code } : {}) }));
+      close();
+      s.page = '';
+      s.lesson = '';
+      s.filter = false;
+      s.selected = s.room;
+      draw();
+      open('share');
       return;
     }
     let clip = null;
@@ -528,12 +677,14 @@ export function init(assets, shared) {
   });
   document.addEventListener('change', (ev) => {
     const a = ev.target;
-    if (a.id === 'role') {
+    if (a.name === 'role') {
       const needed = a.value === 'teacher';
       id('teacherFields').hidden = !needed;
+      id('studentHint').hidden = needed;
       id('teacherFields')
-        .querySelectorAll('input')
+        .querySelectorAll('input,select')
         .forEach((el) => {
+          el.disabled = !needed;
           el.required = needed;
         });
     }

@@ -1,3 +1,4 @@
+import { schoolUI } from './school-ui.mjs';
 import { units } from './core.mjs';
 
 export const safe = (x) =>
@@ -45,6 +46,10 @@ export function qrImage(text, codec) {
   );
 }
 const drawings = {
+  settings:
+    '<path d="M3 6h6m4 0h8M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="11" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
+  edit: '<path d="m3 17 13-13a3 3 0 0 1 4 4L7 21l-5 1zM14 6l4 4"/>',
+  save: '<path d="M4 4h13l4 4v13H3V4zM7 4v6h9V4M7 21v-7h10v7"/>',
   student: '<path d="m2 9 10-5 10 5-10 5zM6 11v5q6 5 12 0v-5M21 10v7"/>',
   teacher:
     '<rect x="3" y="3" width="18" height="13" rx="2"/><path d="m8 21 4-5 4 5m-8-10 4-3 2 2 3-3"/>',
@@ -122,8 +127,9 @@ export function screens(s, assets, qr) {
     '>' +
     e(val) +
     '</textarea></label>';
-  const groupInfo = (room) => bi(room.subject) + ' <span class="dot">·</span> ' + bi(room.grade);
+  const groupInfo = (room) => bi(room.subject) + ' <span class="dot">·</span> ' + school.title(room);
   const teacherName = (room) => bi(room.demo ? t('Ms. Mariam Hassan', 'أ. مريم حسن') : room.teacher);
+  const school = schoolUI(s, assets, { t, e, bi, btn, icon, inp, submit, qr, teacherName, who });
   const date = (x) =>
     new Intl.DateTimeFormat(ar ? 'ar-IQ' : 'en-GB', { day: 'numeric', month: 'short' }).format(
       new Date(typeof x === 'string' ? x + 'T12:00:00' : x),
@@ -146,8 +152,8 @@ export function screens(s, assets, qr) {
   const guide = () => {
     const steps = [
       t(
-        'Try as teacher. Publish a new lesson with an included clip and one assignment.',
-        'جرّب كمدرّس. انشر حصة جديدة بفيديو مرفق وسؤال واجب.',
+        'Try as teacher. Use Settings to create a section or publish a lesson in the sample class.',
+        'جرّب كمدرّس. من الإعدادات أضف شعبة أو انشر حصة بالصف التجريبي.',
       ),
       t(
         'Open All lessons and check the class card. Its code stays the same.',
@@ -184,12 +190,14 @@ export function screens(s, assets, qr) {
     '<input type="file" id="readQR" accept="image/*"></label></form>';
   const env = s.volatile
     ? t('Temporary preview • Keep this tab open.', 'معاينة مؤقتة · خلّي هالصفحة مفتوحة.')
-    : s.shared
-      ? t('Shared classroom on this server', 'صف مشترك على هذا الخادم')
-      : t(
-          'Local preview • Use both roles in this browser.',
-          'معاينة محلية · جرّب الدورين بنفس المتصفّح.',
-        );
+    : s.privateSite
+      ? t('Private ChatGPT preview', 'معاينة خاصة داخل ChatGPT')
+      : s.shared
+        ? t('Shared classroom on this server', 'صف مشترك على هذا الخادم')
+        : t(
+            'Local preview • Use both roles in this browser.',
+            'معاينة محلية · جرّب الدورين بنفس المتصفّح.',
+          );
   const head = () =>
     '<header><nav class="wrap top"><button type="button" class="brand" data-do="home"><img src="' +
     assets.logo +
@@ -197,7 +205,9 @@ export function screens(s, assets, qr) {
     btn('lang', t('العربية', 'English'), 'lite', 'globe') +
     (me
       ? btn('logout', t('Sign out', 'خروج'), 'lite', 'logout')
-      : btn('login', t('Sign in', 'دخول'), 'outline', 'user')) +
+      : s.page
+        ? btn('home', t('Home', 'الرئيسية'), 'outline', 'book')
+        : btn('login', t('Sign in', 'دخول'), 'outline', 'user')) +
     '</div></nav></header>';
   const art = () =>
     '<div class="visual" aria-hidden="true"><div class="orbit"></div><div class="spark">' +
@@ -249,8 +259,8 @@ export function screens(s, assets, qr) {
       t('Missed class?<br><span>Catch up here.</span>', 'غبت عن الحصة؟<br><span>درسك ينتظرك.</span>') +
       '</h1><p>' +
       t(
-        'One teacher card keeps every lesson and assignment together. Replay a class, ask at the exact second you got stuck and send your work back.',
-        'بطاقة وحدة تجمع حصص المدرّس وواجباته. شوف الدرس، اسأل بالثانية اللي ما فهمتها وسلّم حلّك.',
+        'One class card keeps every lesson and assignment together. Replay a class, ask at the exact second you got stuck and send your work back.',
+        'بطاقة وحدة لكل شعبة تجمع حصصها وواجباتها. شوف الدرس، اسأل بالثانية اللي ما فهمتها وسلّم حلّك.',
       ) +
       '</p><div class="actions demoActions">' +
       buttonMode('student') +
@@ -288,6 +298,9 @@ export function screens(s, assets, qr) {
       (teacher ? t('Teacher', 'مدرّس') : t('Student', 'طالب')) +
       (me.demo ? t(' · Demo', ' · تجريبي') : '') +
       '</small></div></div><div class="actions">' +
+      (teacher
+        ? btn('settings', t('Settings', 'الإعدادات'), 'outline settingsButton', 'settings')
+        : '') +
       (me.demo
         ? btn(
             'demo-' + action,
@@ -302,7 +315,7 @@ export function screens(s, assets, qr) {
   }
   function classHeader() {
     const choices =
-      !teacher && rooms?.length > 1
+      rooms?.length > 1
         ? '<label class="roomList">' +
           t('Class', 'الصف') +
           '<select id="roomselect">' +
@@ -314,9 +327,17 @@ export function screens(s, assets, qr) {
                 '" ' +
                 (r.code === o.code ? 'selected' : '') +
                 '>' +
-                e(who(o.teacher)) +
-                ' · ' +
-                o.code +
+                e(
+                  [
+                    school.local(o.grade),
+                    school.local(o.section),
+                    school.local(o.subject),
+                    school.local(o.school),
+                    who(o.teacher),
+                  ]
+                    .filter(Boolean)
+                    .join(' · '),
+                ) +
                 '</option>',
             )
             .join('') +
@@ -328,9 +349,14 @@ export function screens(s, assets, qr) {
       : btn('join', t('Add a class', 'انضم لصف آخر'), 'glass', 'plus');
     return (
       '<section class="room"><div class="roomIntro"><div class="over">' +
-      groupInfo(r) +
+      school.place(r) +
       '</div><h1>' +
+      school.title(r) +
+      '<span class="subjectLine">' +
+      bi(r.subject) +
+      ' · ' +
       teacherName(r) +
+      '</span>' +
       '</h1><div class="roomFacts"><bdi>' +
       icon('qr') +
       r.code +
@@ -413,7 +439,31 @@ export function screens(s, assets, qr) {
     );
   }
   const empty = (text, ico = 'book') => '<div class="empty">' + icon(ico) + '<p>' + text + '</p></div>';
+  function teacherReport() {
+    const total = r.lessons.length;
+    if (!total) return '';
+    const n = Object.keys(r.members).length;
+    const pending = r.lessons.reduce((x, l) => x + counts(l).reviews, 0);
+    const questions = r.lessons.reduce((x, l) => x + counts(l).questions, 0);
+    const unsent = r.lessons.reduce(
+      (x, l) => x + n - Object.values(l.work).filter((w) => w.state !== 'revise').length,
+      0,
+    );
+    const stats = [
+      [t('To review', 'للتصحيح'), pending, 'homework'],
+      [t('Open questions', 'أسئلة تنتظر الرد'), questions, 'chat'],
+      [t('Outstanding tasks', 'واجبات ناقصة'), unsent, 'clock'],
+    ];
+    return (
+      '<div class="report paper">' +
+      stats
+        .map(([txt, num, i]) => '<div>' + icon(i) + '<b>' + num + '</b><span>' + txt + '</span></div>')
+        .join('') +
+      '</div>'
+    );
+  }
   function dashboard() {
+    if (teacher && (!r || s.page === 'settings')) return school.settings();
     if (!r)
       return (
         '<section class="paper enrollment"><h1>' +
@@ -448,7 +498,7 @@ export function screens(s, assets, qr) {
         : t('Your teacher hasn’t published a lesson yet.', 'المدرّس بعده ما نشر حصة.');
     return (
       classHeader() +
-      (teacher ? '' : studentActions()) +
+      (teacher ? teacherReport() : r.lessons.length ? studentActions() : '') +
       '<div class="sectionHead"><h2>' +
       (s.filter ? t('Needs attention', 'يحتاج متابعة') : t('Lessons', 'الحصص')) +
       ' <small>' +
@@ -461,6 +511,20 @@ export function screens(s, assets, qr) {
     );
   }
   function review(l) {
+    const missing = Object.entries(r.members).filter(
+      ([id]) => !l.work[id] || l.work[id].state === 'revise',
+    );
+    const followup = missing.length
+      ? '<details class="miss"><summary>' +
+        t('Awaiting work', 'بانتظار التسليم') +
+        ' <b>' +
+        missing.length +
+        '</b></summary>' +
+        missing
+          .map(([id, n]) => '<div class="split">' + bi(who(n)) + badge(l.work[id]) + '</div>')
+          .join('') +
+        '</details>'
+      : '';
     const entries = Object.entries(l.work).sort(([, a], [, b]) => b.at - a.at);
     return (
       '<section class="paper pane"><h2>' +
@@ -473,6 +537,7 @@ export function screens(s, assets, qr) {
       '</small></h2><p class="prompt">' +
       bi(l.task) +
       '</p>' +
+      followup +
       (entries
         .map(
           ([id, w]) =>
@@ -638,7 +703,7 @@ export function screens(s, assets, qr) {
       t('Lesson recording', 'فيديو الحصة') +
       '" ' +
       (built ? 'poster="' + assets[l.media + 'Poster'] + '"' : '') +
-      (l.media === 'file' && !s.shared
+      (l.media === 'file' && (!s.shared || s.privateSite)
         ? ''
         : ' src="' +
           (built ? assets[l.media] : l.media === 'file' ? '/media/' + l.id : e(l.media)) +
@@ -669,7 +734,13 @@ export function screens(s, assets, qr) {
     if (s.modal === 'new') {
       title = t('Publish a lesson', 'نشر حصة جديدة');
       body =
-        '<form data-form="publish">' +
+        '<div class="target">' +
+        icon('book') +
+        '<div><b>' +
+        groupInfo(r) +
+        '</b><small>' +
+        school.place(r) +
+        '</small></div></div><form data-form="publish">' +
         inp(
           'title',
           t('Lesson title', 'عنوان الحصة'),
@@ -707,108 +778,16 @@ export function screens(s, assets, qr) {
         inp('due', t('Due date (optional)', 'موعد التسليم (اختياري)'), '', '', 'date') +
         submit(t('Publish now', 'نشر الحصة'), 'plus') +
         '</form>';
+    } else if (s.modal === 'editRoom' || s.modal === 'createRoom') {
+      const editing = s.modal === 'editRoom';
+      title = editing ? t('Edit class', 'تعديل الصف') : t('New class', 'إضافة صف جديد');
+      body = school.editor(editing);
     } else if (s.modal === 'share') {
       title = t('Your class card', 'بطاقة صفّك');
-      body =
-        '<div class="pass"><img class="passLogo" src="' +
-        assets.logo +
-        '" alt="PocketLesson"><h3>' +
-        teacherName(r) +
-        '</h3><div>' +
-        groupInfo(r) +
-        '</div>' +
-        qr(r.code, false) +
-        '<bdi class="classCode">' +
-        r.code +
-        '</bdi><p>' +
-        (s.shared
-          ? t('One card for every lesson', 'بطاقة وحدة لكل الحصص')
-          : t('Local demo · same browser', 'تجربة محلية · نفس المتصفّح')) +
-        '</p></div><p class="soft">' +
-        (s.shared
-          ? t(
-              'The code grants membership. Share it only with your class. For another device, use a reachable server address, not localhost.',
-              'الرمز يسمح بالانضمام. وزّعه بس على طلابك. حتى يشتغل على جهاز ثاني، افتح الخادم من عنوان الشبكة بدل localhost.',
-            )
-          : t(
-              'This local card carries the class code. Reopen this preview in the same browser to use it.',
-              'بطاقة المعاينة تحمل رمز الصف. استعملها بنفس المتصفّح لأن البيانات محلية.',
-            )) +
-        '</p><div class="actions">' +
-        btn(
-          'copy',
-          s.shared ? t('Copy link', 'نسخ الرابط') : t('Copy code', 'نسخ الرمز'),
-          'outline',
-          'copy',
-        ) +
-        btn('print', t('Print', 'طباعة'), 'main', 'print') +
-        btn('download', t('Save QR', 'حفظ QR'), 'outline', 'qr') +
-        '</div><input id="copyval" dir="ltr" readonly hidden>';
+      body = school.pass(s.selected || r);
     } else if (s.modal === 'join') {
       title = t('Join a classroom', 'الانضمام لصف');
       body = joinForm();
-    } else if (s.modal === 'login' || s.modal === 'register') {
-      const reg = s.modal === 'register';
-      title = reg ? t('Create an account', 'إنشاء حساب') : t('Sign in', 'تسجيل الدخول');
-      body =
-        (s.pending
-          ? '<p class="callout">' +
-            t('Join after sign-in', 'رمز الصف بعد الدخول') +
-            ' <bdi>' +
-            e(s.pending) +
-            '</bdi></p>'
-          : '') +
-        '<p class="soft">' +
-        (s.shared
-          ? t(
-              'Use a nickname and a new test password.',
-              'استخدم اسماً مستعاراً وكلمة مرور خاصة بالتجربة.',
-            )
-          : t(
-              'Test profiles stay on this device. Use fictional details and a throwaway password.',
-              'حسابات التجربة تبقى على جهازك. استخدم بيانات وهمية وكلمة مرور مؤقتة.',
-            )) +
-        '</p><form data-form="' +
-        s.modal +
-        '">' +
-        (reg
-          ? '<label class="field">' +
-            t('I am a', 'نوع الحساب') +
-            '<select id="role" name="role"><option value="student">' +
-            t('Student', 'طالب') +
-            '</option><option value="teacher">' +
-            t('Teacher', 'مدرّس') +
-            '</option></select></label>' +
-            inp('name', t('Display name', 'الاسم الظاهر'), 'required maxlength="48"') +
-            '<div id="teacherFields" hidden>' +
-            inp('subject', t('Subject', 'المادة'), 'maxlength="54"') +
-            inp('grade', t('Class', 'الصف والشعبة'), 'maxlength="42"') +
-            '</div>'
-          : '') +
-        inp(
-          'username',
-          t('Username · English letters, numbers, . _ -', 'اسم المستخدم بالإنكليزي أو أرقام أو . _ -'),
-          'autocomplete="username" required minlength="3" maxlength="32"',
-          'student01',
-        ) +
-        inp(
-          'password',
-          t('Password · 8+ characters', 'كلمة المرور · ٨ أحرف فأكثر'),
-          'required minlength="8" maxlength="128" autocomplete="' +
-            (reg ? 'new-password' : 'current-password') +
-            '"',
-          '',
-          'password',
-        ) +
-        submit(title) +
-        '</form>' +
-        btn(
-          reg ? 'login' : 'register',
-          reg
-            ? t('Have an account? Sign in', 'عندك حساب؟ سجّل دخولك')
-            : t('Create an account', 'إنشاء حساب'),
-          'link',
-        );
     }
     return (
       '<div class="modalTitle"><h2>' +
@@ -827,10 +806,12 @@ export function screens(s, assets, qr) {
       (me
         ? '<main class="wrap">' +
           bar() +
-          (me.demo && !current ? '<div class="dashGuide">' + guide() + '</div>' : '') +
+          (me.demo && !current && !s.page ? '<div class="dashGuide">' + guide() + '</div>' : '') +
           (current ? detail(current) : dashboard()) +
           '</main>'
-        : start()) +
+        : s.page === 'login' || s.page === 'register'
+          ? school.auth()
+          : start()) +
       '<footer class="wrap"><span>' +
       env +
       '</span><span>' +
