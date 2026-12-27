@@ -17,14 +17,15 @@ export function schoolUI(s, assets, tools) {
     const role = (key, label) =>
       `<label class="roleOption"><input type="radio" name="role" value="${key}" ${(key === 'student') === student ? 'checked' : ''}><span>${icon(key)}${label}</span></label>`;
     return `<main class="wrap entry authGrid paper"><section class="authBody">
+   <div class="authPitch"><span>${icon('book')} ${t('Your classroom, in your pocket', 'صفّك بجيبك')}</span><p>${t('One card for every lesson, assignment and teacher reply. If you miss a class, pick up where you left off.', 'بطاقة واحدة تجمع دروسك وواجباتك وردود المدرّس. إذا غبت، تعرف شنو فاتك وشلون تعوّضه.')}</p></div>
    <nav class="tabs">${btn('login', t('Sign in', 'دخول'), reg ? 'tab' : 'tab active')}${btn('register', t('Create account', 'إنشاء حساب'), reg ? 'tab active' : 'tab')}</nav>
-   <h1>${reg ? t('Create your account', 'سوّي حسابك') : t('Welcome back', 'حيّاك من جديد')}</h1>
+   <h1>${reg ? t('Create your account', 'إنشاء حساب جديد') : t('Sign in to your classroom', 'تسجيل الدخول إلى صفّك')}</h1>
    ${s.pending ? '<p class="callout">' + icon('qr') + ' ' + t('Join as a student with code', 'انضم كطالب برمز') + ' <bdi>' + e(s.pending) + '</bdi></p>' : ''}
-   <form data-form="${s.page}" id="authForm">
+   <form data-form="${reg ? 'register' : 'login'}"  id="authForm">
    ${
      reg
        ? `<div class="roles" role="group" aria-label="${t('Account type', 'نوع الحساب')}">${role('teacher', t('Teacher', 'مدرّس'))}${role('student', t('Student', 'طالب'))}</div>
-   ${inp('name', t('Display name', 'الاسم الظاهر'), 'required maxlength="48" autocomplete="nickname"', t('Your test nickname', 'اسم تجريبي'))}
+   ${inp('name', t('Full name', 'الاسم الكامل'), 'required maxlength="48" autocomplete="nickname"', t('Your name in class', 'اسمك داخل الصف'))}
    <div id="teacherFields" ${student ? 'hidden' : ''}>${schoolFields({}, student)}<small>${t('Add classes and sections in Settings after registration.', 'تضيف الصفوف والشُعب من الإعدادات بعد التسجيل.')}</small></div>
    <small id="studentHint" ${student ? '' : 'hidden'}>${t('Your teacher’s card supplies the school and section.', 'بطاقة المدرّس تحدّد مدرستك وصفّك وشعبتك.')}</small>`
        : ''
@@ -34,11 +35,12 @@ export function schoolUI(s, assets, tools) {
    <p role="alert" id="authError" class="inlineError" hidden></p>
    ${submit(reg ? t('Create account', 'إنشاء الحساب') : t('Sign in', 'تسجيل الدخول'), 'user')}
    </form>
-   <small class="privacy">${t('For this preview, use fictional details and a test password.', 'للتجربة، استخدم بيانات وهمية وكلمة مرور خاصة بالفحص.')}</small>
-   ${btn('home', t('Back to the demo', 'رجوع للتجربة'), 'link')}
+   <small class="privacy">${s.privateSite ? t('Use test details and a separate PocketLesson password. Do not enter your ChatGPT credentials.', 'استخدم بيانات للفحص وكلمة مرور خاصة بـ PocketLesson. لا تدخل كلمة مرور ChatGPT.') : t('Use fictional names and a password just for this test.', 'للفحص، استخدم أسماء افتراضية وكلمة مرور تخصّ هالتجربة فقط.')}</small>
+   <div class="authSwitch">${reg ? t('Already registered?', 'عندك حساب؟') : t('First time here?', 'أول مرة هنا؟')} ${btn(reg ? 'login' : 'register', reg ? t('Sign in', 'دخول') : t('Create a new account', 'أنشئ حساب جديد'), 'link')}</div>
+   ${s.pending ? btn('clearInvite', t('Remove invitation', 'إلغاء دعوة الصف'), 'link') : ''}
    </section>
-   <aside class="story"><div class="storyHead"><span>${icon('clock')} ${t('From the student’s desk', 'من مقعد الطالب')}</span>
-   <h2>${t('A question, right where it happened.', 'سؤالك بنفس لحظة الشرح.')}</h2></div>
+   <aside class="story"><div class="storyHead"><span>${icon('clock')} ${t('A moment from class', 'مثال من داخل الصف')}</span>
+   <h2>${t('Replay the exact second you missed.', 'غبت عن الدرس؟ ارجع لنفس اللحظة.')}</h2></div>
    <div class="storyStack">
    <div class="still"><img src="${assets.forcePoster}" alt="${t('Two carts under the same force', 'عربتان تحت تأثير نفس القوة')}"><div class="timeline" dir="ltr">${icon('play')}<span></span>00:09</div></div>
    <div class="bubble q"><b>${t('Omar', 'عمر')} <bdi>00:09</bdi></b><div>${t('Why did the second cart move less?', 'ليش العربة الثانية قطعت مسافة أقل؟')}</div></div>
@@ -58,7 +60,7 @@ export function schoolUI(s, assets, tools) {
      ]
        .map(([n, k]) => `<div><b>${n ?? 0}</b><small>${k}</small></div>`)
        .join('')}</div>
-     <div class="actions">${btn('chooseRoom', t('Open', 'فتح الصف'), 'main', 'book', ref)}${btn('share', t('Card', 'البطاقة'), 'outline', 'qr', ref)}${btn('editRoom', t('Edit', 'تعديل'), 'lite', 'edit', ref)}</div></article>`;
+     <div class="actions">${btn('chooseRoom', t('Open', 'فتح الصف'), 'main', 'book', ref)}${btn('share', t('Class card', 'بطاقة الصف'), 'outline', 'qr', ref)}${btn('printClass', t('Print', 'طباعة'), 'outline', 'print', ref)}${btn('editRoom', t('Edit', 'تعديل'), 'lite', 'edit', ref)}</div></article>`;
       })
       .join('');
     return `<div class="manage"><div class="manageHead">
@@ -79,13 +81,18 @@ export function schoolUI(s, assets, tools) {
    <p class="help">${icon('qr')} ${edit ? t('The card code, roster and existing lessons will stay the same.', 'يبقى نفس الرمز والطلاب والحصص بعد التعديل.') : t('A new card is issued for this section. You can change the school above.', 'راح تطلع بطاقة خاصة بهالشعبة. تگدر تغيّر المدرسة بالأعلى.')}</p>
    ${submit(edit ? t('Save changes', 'حفظ التعديلات') : t('Create class and card', 'إنشاء الصف والبطاقة'), 'qr')}</form>`;
   }
-  function pass(x) {
+  function pass(x, printOnly = false) {
     const copy = s.shared ? t('Copy link', 'نسخ الرابط') : t('Copy code', 'نسخ الرمز');
-    return `<div class="pass branded"><div class="printLogo"><img class="passLogo" src="${assets.logo}" alt="PocketLesson"></div>
+    return (
+      `<div class="pass branded"><div class="printLogo"><img class="passLogo" src="${assets.logo}" alt="PocketLesson"></div>
   <div class="schoolName">${place(x)}</div><h3>${title(x)}</h3><div class="passTitle">${bi(x.subject)} · ${teacherName(x)}</div>
-  ${qr(x.code, false)}<bdi class="classCode">${e(x.code)}</bdi><p>${s.privateSite ? t('Private preview · ChatGPT', 'معاينة خاصة · ChatGPT') : s.shared ? t('Scan to join', 'امسح الرمز للانضمام') : t('Local demo · same browser', 'تجربة محلية · نفس المتصفّح')}</p></div>
+  ${qr(x.code, false)}<bdi class="classCode">${e(x.code)}</bdi><p>${s.privateSite ? t('Private preview · ChatGPT', 'معاينة خاصة · ChatGPT') : s.shared ? t('Scan to join', 'امسح الرمز للانضمام') : t('Local demo · same browser', 'تجربة محلية · نفس المتصفّح')}</p></div>` +
+      (printOnly
+        ? ''
+        : `
   <p class="soft cardHint">${s.privateSite ? t('Only your ChatGPT account can open this preview. Sign in as a student here to test the code.', 'هالرابط خاص بحسابك على ChatGPT. جرّب الرمز بحساب طالب داخل المعاينة.') : s.shared ? t('Share only with your section. Use a reachable server address to scan from a phone.', 'وزّع الرمز على طلاب الشعبة فقط. للموبايل استخدم عنوان الخادم داخل الشبكة.') : t('Read this card in the same browser using the QR image option.', 'اختار صورة البطاقة بنفس المتصفّح حتى تنضم.')}</p>
-  <div class="actions cardButtons">${btn('saveCard', t('Save card', 'حفظ البطاقة'), 'main', 'save')}${btn('print', t('Print', 'طباعة'), 'outline', 'print')}${btn('copy', copy, 'outline', 'copy')}${btn('download', t('QR only', 'الرمز فقط'), 'outline', 'qr')}</div><input id="copyval" dir="ltr" readonly hidden>`;
+  <div class="actions cardButtons">${btn('pdf', t('Download PDF', 'تنزيل PDF'), 'outline', 'book')}${btn('saveCard', t('Save PNG', 'حفظ صورة'), 'main', 'save')}${btn('print', t('Print card', 'طباعة البطاقة'), 'outline', 'print')}${btn('copy', copy, 'outline', 'copy')}${btn('download', t('QR only', 'الرمز فقط'), 'outline', 'qr')}</div><input id="copyval" dir="ltr" readonly hidden>`)
+    );
   }
   return { title, place, settings, auth, editor, pass, local };
 }

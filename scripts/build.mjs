@@ -8,7 +8,7 @@ const asset = (file, mime) =>
 const strip = (text) =>
   text.replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"];\s*$/gm, '').replace(/^export /gm, '');
 export function buildPage(mode = 'local') {
-  const css = file('src/base.css').replace(
+  const css = (file('src/base.css') + '\n' + file('src/campus.css')).replace(
     /url\(assets\/([a-z]+\.woff2)\)/g,
     (_, name) => 'url(' + asset(name, 'font/woff2') + ')',
   );
@@ -17,7 +17,7 @@ export function buildPage(mode = 'local') {
     assets[unit] = asset(unit + '.mp4', 'video/mp4');
     assets[unit + 'Poster'] = asset(unit + '.png', 'image/png');
   }
-  const js = ['core', 'media', 'local', 'school-ui', 'ui', 'app']
+  const js = ['core', 'media', 'local', 'school-ui', 'campus', 'pdf-card', 'ui', 'app']
     .map((n) => strip(file('src/' + n + '.mjs')))
     .join('\n');
   const scripts = ['qr', 'read']

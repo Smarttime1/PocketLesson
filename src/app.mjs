@@ -1,3 +1,5 @@
+import { cardPDF } from './pdf-card.mjs';
+import { csvTable } from './campus.mjs';
 import { clipStore, clipType, clipLimit } from './media.mjs';
 import { portable } from './local.mjs';
 import { screens, inviteTarget, inviteCode, stamp, qrImage } from './ui.mjs';
@@ -20,7 +22,8 @@ export function init(assets, shared, privateSite = false) {
     lang,
     shared,
     privateSite,
-    page: '',
+    page: 'login',
+    member: '',
     selected: null,
     me: null,
     room: null,
@@ -35,16 +38,22 @@ export function init(assets, shared, privateSite = false) {
   try {
     store = clipStore(globalThis.indexedDB);
   } catch {}
-  const local = shared ? null : portable(memory, globalThis.crypto, store);
-  const qr = (code, art) =>
-    qrImage(
-      art && shared
-        ? location.origin + '/?sample=1'
-        : shared
-          ? inviteTarget(location.href, code)
-          : 'PocketLesson:' + code,
-      window.qrcode,
-    );
+  let tab;
+  try {
+    tab = window.sessionStorage;
+    tab?.setItem('pl.tabcheck', '1');
+    tab?.removeItem('pl.tabcheck');
+  } catch {
+    tab = null;
+  }
+  const local = shared ? null : portable(memory, globalThis.crypto, store, tab);
+  const payload = (code) =>
+    code.startsWith('PLID:')
+      ? code
+      : shared
+        ? inviteTarget(location.href, code)
+        : 'PocketLesson:' + code;
+  const qr = (code) => qrImage(payload(code), window.qrcode);
   let busy = false,
     notifyTimer = 0;
   const setLang = () => {
@@ -69,6 +78,12 @@ export function init(assets, shared, privateSite = false) {
   }
   function errorMsg(err) {
     const messages = {
+      locked: [
+        'Your teacher has closed enrollment. Ask them to reopen it.',
+        'المدرّس مغلق الانضمام حالياً. اطلب منه يفتح الصف.',
+      ],
+      wrongID: ['This ID does not match anyone in this section.', 'هذه الهوية ما تخص طالب بهالشعبة.'],
+      score: ['Use a whole mark from 0 to 10.', 'اكتب درجة صحيحة من صفر إلى ١٠.'],
       duplicate: [
         'This school, grade, section and subject are already listed.',
         'هذا الصف والشعبة والمادة مسجّلين بنفس المدرسة.',
@@ -117,8 +132,8 @@ export function init(assets, shared, privateSite = false) {
         'اختَر فيديو MP4 أو WebM يشتغل على جهازك بحجم أقصى ١٢ ميغابايت.',
       ],
       crypto: [
-        'This viewer cannot create accounts. Use the demo roles or open in a full browser.',
-        'العارض ما يدعم إنشاء حساب. جرّب الدورين التجريبيين أو افتح بمتصفّح كامل.',
+        'This viewer cannot create accounts. Use a full browser.',
+        'العارض ما يدعم إنشاء حساب. افتح الملف بمتصفّح كامل.',
       ],
       submitted: [
         'Already submitted. Refresh to see its status.',
@@ -147,8 +162,12 @@ export function init(assets, shared, privateSite = false) {
     'X-PocketLesson': '1',
     ...(privateSite && profileTicket ? { 'X-PL-Profile': profileTicket } : {}),
   });
-  async function request(op, data = {}, clip = null) {
-    if (!shared) return local(op, data, clip);
+  async function request(op, data = {}, clip = null, quiet = false) {
+    if (!shared) {
+      const res = await local(op, data, clip);
+      s.ready = true;
+      return res;
+    }
     const headers = profileHeaders();
     let body;
     if (clip) {
@@ -159,10 +178,20 @@ export function init(assets, shared, privateSite = false) {
       headers['Content-Type'] = 'application/json';
       body = JSON.stringify({ op, data });
     }
-    const response = await fetch('/api', { method: 'POST', headers, body, cache: 'no-store' });
-    const reply = await response.json();
-    if (!response.ok) throw { code: reply.error };
-    if (privateSite && reply.profileTicket !== undefined) {
+    let response, reply;
+    try {
+      response = await fetch('/api', { method: 'POST', headers, body, cache: 'no-store' });
+      reply = await response.json();
+    } catch {
+      if (!quiet) s.ready = false;
+      throw { code: 'server' };
+    }
+    if (!response.ok) {
+      if (!quiet && (response.status >= 500 || reply.error === 'auth')) s.ready = false;
+      throw { code: reply.error };
+    }
+    if (!quiet) s.ready = true;
+    if (privateSite && !quiet && reply.profileTicket !== undefined) {
       profileTicket = reply.profileTicket;
       try {
         if (profileTicket) sessionStorage.setItem('pl.profile', profileTicket);
@@ -244,9 +273,11 @@ export function init(assets, shared, privateSite = false) {
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
   }
+  let actionId = 0;
   async function guarded(fn) {
     if (busy) return;
     busy = true;
+    actionId++;
     if (id('authError')) id('authError').hidden = true;
     document.body.setAttribute('aria-busy', 'true');
     try {
@@ -259,6 +290,13 @@ export function init(assets, shared, privateSite = false) {
         s.rooms = [];
         close();
         draw();
+      }
+      if (!s.ready && shared && id('dbstatus')) {
+        id('dbstatus').classList.add('notReady');
+        id('dbstatus').textContent = t(
+          'Connection lost. Tap to retry.',
+          'انقطع الاتصال. اضغط للمحاولة مجدداً.',
+        );
       }
       const error = id('authError');
       if (error) {
@@ -278,11 +316,18 @@ export function init(assets, shared, privateSite = false) {
     if (!current()) s.lesson = '';
   }
   async function signed(result) {
-    s.page = '';
+    s.page = result.me ? '' : 'login';
     apply(result);
     s.lesson = '';
     s.filter = false;
     close();
+    if (s.pending && s.me?.role === 'teacher') {
+      s.pending = '';
+      cleanLocation();
+      draw();
+      toast(t('Use a student account to join a class.', 'للانضمام للصف استعمل حساب طالب.'), true);
+      return;
+    }
     if (s.pending && s.me?.role === 'student') {
       const code = s.pending;
       try {
@@ -308,10 +353,7 @@ export function init(assets, shared, privateSite = false) {
     const unsent = Array.from(root.querySelectorAll('textarea')).some(
       (box) => box.value.trim() !== box.defaultValue.trim(),
     );
-    if (
-      unsent &&
-      ['lang', 'home', 'refresh', 'settings', 'logout', 'demo-teacher', 'demo-student'].includes(op)
-    ) {
+    if (unsent && ['lang', 'home', 'refresh', 'settings', 'logout', 'chooseRoom'].includes(op)) {
       if (
         !window.confirm(
           t('Leave without sending your draft?', 'تريد تغادر بدون ما ترسل النص اللي كتبته؟'),
@@ -319,7 +361,9 @@ export function init(assets, shared, privateSite = false) {
       )
         return;
     }
-    if (op === 'login' || op === 'register' || op === 'settings') {
+    if (op === 'register' || op === 'login' || op === 'settings') {
+      if (op === 'settings' && s.me?.role === 'teacher')
+        apply(await request('state', { code: s.room?.code }));
       s.page = op;
       s.lesson = '';
       s.filter = false;
@@ -342,6 +386,30 @@ export function init(assets, shared, privateSite = false) {
       draw();
       return;
     }
+    if (['help', 'roster', 'identity', 'report', 'attendance'].includes(op)) {
+      if (op === 'identity') s.member = button.dataset.member || s.me.id;
+      if (op === 'roster' || op === 'report' || op === 'attendance')
+        apply(await request('state', { code: s.room.code }));
+      open(op);
+      return;
+    }
+    if (op === 'gate') {
+      apply(await request('enrollment', { code: s.room.code, locked: !s.room.locked }));
+      draw('keep');
+      open('roster');
+      return;
+    }
+    if (op === 'allHere') {
+      for (const field of dialog.querySelectorAll('.rollRow select')) field.value = 'present';
+      return;
+    }
+    if (op === 'csv') {
+      saveFile(
+        new Blob([csvTable(screens(s, assets, qr).reportData())], { type: 'text/csv;charset=utf-8' }),
+        'PocketLesson-report.csv',
+      );
+      return;
+    }
     if (['createRoom', 'editRoom', 'join', 'share', 'new'].includes(op)) {
       s.selected = button.dataset.code ? s.rooms.find((r) => r.code === button.dataset.code) : s.room;
       open(op);
@@ -355,8 +423,14 @@ export function init(assets, shared, privateSite = false) {
       draw('keep');
       return;
     }
+    if (op === 'clearInvite') {
+      s.pending = '';
+      cleanLocation();
+      draw();
+      return;
+    }
     if (op === 'home') {
-      s.page = '';
+      s.page = s.me ? '' : 'login';
       s.filter = false;
       s.lesson = '';
       draw();
@@ -367,27 +441,21 @@ export function init(assets, shared, privateSite = false) {
       return;
     }
     if (op === 'logout') {
+      id('printStage')?.remove();
+      s.selected = null;
+      s.member = '';
       s.pending = '';
       cleanLocation();
       await signed(await request('logout'));
       return;
     }
-    if (op === 'demo-teacher' || op === 'demo-student') {
-      s.page = '';
-      const was = s.me?.demo && s.room ? s.room.code : null;
-      const originalLesson = s.lesson;
-      const result = await request('demo', { role: op.slice(5) });
-      if (was && result.rooms.some((o) => o.code === was) && result.room.code !== was) {
-        apply(await request('state', { code: was }));
-      } else apply(result);
-      s.filter = false;
-      if (!was && s.pending && s.me.role === 'student') {
-        await signed(result);
-        return;
+    if (op === 'retry') {
+      const result = await request('state');
+      if (result.me) await signed(result);
+      else {
+        apply(result);
+        draw();
       }
-      if (was === s.room?.code) s.lesson = originalLesson;
-      if (!current()) s.lesson = '';
-      draw();
       return;
     }
     if (op === 'refresh') {
@@ -406,19 +474,29 @@ export function init(assets, shared, privateSite = false) {
       draw();
       return;
     }
-    if (op === 'print') {
-      window.print();
+    if (['print', 'printMine', 'printAll', 'sheet', 'printClass'].includes(op)) {
+      if (op === 'printMine') s.member = button.dataset.member || s.me.id;
+      if (op === 'printClass')
+        s.selected = button.dataset.code ? s.rooms.find((r) => r.code === button.dataset.code) : s.room;
+      await printDocument(op);
       return;
     }
     if (op === 'backToCard') {
-      open('share');
+      open(s.modal === 'identity' ? 'identity' : 'share');
       return;
     }
-    if (op === 'download' || op === 'saveCard') {
-      const chosen = s.selected || s.room;
-      const full = op === 'saveCard';
+    if (op === 'download' || op === 'saveCard' || op === 'pdf') {
+      const own = s.modal === 'identity';
+      const chosen = own ? s.room : s.selected || s.room;
+      const full = op !== 'download';
+      const member = own
+        ? s.me.role === 'teacher'
+          ? { name: chosen.members[s.member], id: chosen.passes[s.member] }
+          : { name: s.me.name, id: chosen.pass }
+        : null;
+      const serial = own ? member.id : chosen.code;
       const code = window.qrcode(0, 'M');
-      code.addData(shared ? inviteTarget(location.href, chosen.code) : 'PocketLesson:' + chosen.code);
+      code.addData(payload(own ? 'PLID:' + member.id : chosen.code));
       code.make();
       const n = code.getModuleCount();
       const matrix = document.createElement('canvas');
@@ -430,7 +508,14 @@ export function init(assets, shared, privateSite = false) {
       for (let y = 0; y < n; y++)
         for (let x = 0; x < n; x++)
           if (code.isDark(y, x)) pen.fillRect((x + 4) * 24, (y + 4) * 24, 24, 24);
-      const canvas = full ? await renderCard(chosen, matrix) : matrix;
+      const canvas = full ? await renderCard(chosen, matrix, member) : matrix;
+      if (op === 'pdf') {
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.98));
+        if (!blob) throw Error('JPEG');
+        const pdf = cardPDF(new Uint8Array(await blob.arrayBuffer()), canvas.width, canvas.height);
+        saveFile(pdf, 'PocketLesson-' + (own ? 'ID-' : 'Card-') + serial + '.pdf');
+        return;
+      }
       const file = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!file) throw Error('PNG');
       if (!dialog.open) return;
@@ -440,7 +525,9 @@ export function init(assets, shared, privateSite = false) {
       preview.className = 'cardPreview';
       const image = new Image();
       image.src = imageURL;
-      image.alt = (full ? t('Class card ', 'بطاقة الصف ') : 'QR ') + chosen.code;
+      image.alt =
+        (own ? t('Student ID ', 'هوية الطالب ') : full ? t('Class card ', 'بطاقة الصف ') : 'QR ') +
+        serial;
       const note = document.createElement('p');
       note.className = 'soft';
       note.textContent = t(
@@ -448,7 +535,7 @@ export function init(assets, shared, privateSite = false) {
         'بالموبايل تگدر هم تحفظ الصورة بالضغط المطوّل عليها.',
       );
       const link = document.createElement('a');
-      link.download = 'PocketLesson-' + (full ? 'Card-' : 'QR-') + chosen.code + '.png';
+      link.download = 'PocketLesson-' + (own ? 'ID-' : full ? 'Card-' : 'QR-') + serial + '.png';
       link.href = imageURL;
       link.textContent = t('Download PNG', 'تنزيل الصورة');
       link.className = 'btn main';
@@ -502,7 +589,45 @@ export function init(assets, shared, privateSite = false) {
       return;
     }
   }
-  async function renderCard(x, matrix) {
+  function saveFile(blob, name) {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = name;
+    const url = link.href;
+    (dialog.open ? dialog : document.body).append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  async function printDocument(op) {
+    id('printStage')?.remove();
+    const sheet = document.createElement('section');
+    sheet.id = 'printStage';
+    sheet.innerHTML = screens(s, assets, qr).printBody(op);
+    document.body.append(sheet);
+    try {
+      await Promise.all([...sheet.querySelectorAll('img')].map((im) => im.decode().catch(() => {})));
+      await document.fonts.ready;
+      if (typeof window.print !== 'function') throw Error('print');
+      const cleanup = () => {
+        sheet.remove();
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      setTimeout(cleanup, 90000);
+      window.print();
+    } catch (err) {
+      sheet.remove();
+      toast(
+        t(
+          'Open this page in a browser to print, or save the card as a PDF.',
+          'افتح الصفحة بالمتصفّح للطباعة، أو نزّل البطاقة بصيغة PDF.',
+        ),
+        true,
+      );
+    }
+  }
+  async function renderCard(x, matrix, member) {
     await document.fonts.ready;
     const canvas = document.createElement('canvas');
     canvas.width = 1200;
@@ -540,23 +665,21 @@ export function init(assets, shared, privateSite = false) {
       458,
       64,
     );
-    text(
-      local(x.subject) + ' · ' + (x.demo ? t('Ms. Mariam Hassan', 'أ. مريم حسن') : x.teacher),
-      544,
-      43,
-    );
+    text(local(x.subject) + ' · ' + (member ? member.name : x.teacher), 544, 43);
     const modules = matrix.width / 24,
       side = Math.floor(800 / modules) * modules;
     g.imageSmoothingEnabled = false;
     g.drawImage(matrix, Math.floor((1200 - side) / 2), Math.floor(950 - side / 2), side, side);
     rect('#CEF478', 231, 1350, 738, 110, 51);
-    text(x.code, 1428, 60);
+    text(member ? member.id : x.code, 1428, 60);
     text(
-      privateSite
-        ? t('Private preview · ChatGPT', 'معاينة خاصة · ChatGPT')
-        : shared
-          ? t('Scan to join the class', 'امسح الرمز للانضمام إلى الصف')
-          : t('Local card · use the same browser', 'بطاقة محلية · استخدم نفس المتصفّح'),
+      member
+        ? t('Student ID · ' + x.teacher, 'هوية الطالب · ' + x.teacher)
+        : privateSite
+          ? t('Private preview · ChatGPT', 'معاينة خاصة · ChatGPT')
+          : shared
+            ? t('Scan to join the class', 'امسح الرمز للانضمام إلى الصف')
+            : t('Local card · use the same browser', 'بطاقة محلية · استخدم نفس المتصفّح'),
       1542,
       39,
       '#365f59',
@@ -571,15 +694,25 @@ export function init(assets, shared, privateSite = false) {
       await signed(await request(op, d));
       return;
     }
+    if (op === 'attendance') {
+      apply(
+        await request(op, {
+          code: s.room.code,
+          lesson: s.lesson,
+          records: d,
+          version: Number(form.dataset.version),
+        }),
+      );
+      close();
+      draw('keep');
+      toast(t('Attendance saved', 'تم حفظ الحضور'));
+      return;
+    }
     if (op === 'join') {
       const code = inviteCode(d.join);
       if (!code) throw { code: 'code' };
       if (!s.me) {
         s.pending = code;
-        if (!shared && code === 'PL8K4M72') {
-          await signed(await request('demo', { role: 'student' }));
-          return;
-        }
         s.page = 'login';
         close();
         draw();
@@ -700,11 +833,25 @@ export function init(assets, shared, privateSite = false) {
       ctx.drawImage(im, 0, 0, c.width, c.height);
       im.close();
       const found = window.jsQR(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+      if (input.id === 'scanID') {
+        const serial = /^PLID:([A-F0-9]{12})$/.exec(found?.data || '')?.[1];
+        const match =
+          serial && Object.keys(s.room.passes || {}).find((id) => s.room.passes[id] === serial);
+        const box =
+          match &&
+          Array.from(dialog.querySelectorAll('.rollRow select')).find((el) => el.name === match);
+        if (!box) throw { code: 'wrongID' };
+        box.value = 'present';
+        box.focus();
+        toast(t('Present · ', 'حاضر · ') + s.room.members[match]);
+        return;
+      }
       const code = inviteCode(found?.data || '');
       if (!/^[A-Z2-9]{8}$/.test(code)) throw Error();
       id('join').value = code;
       toast(t('Code ready. Choose Join.', 'انقرا الرمز. اضغط انضم.'));
-    } catch {
+    } catch (error) {
+      if (error?.code === 'wrongID') throw error;
       throw { code: 'qr' };
     }
   }
@@ -715,6 +862,15 @@ export function init(assets, shared, privateSite = false) {
   document.addEventListener('submit', (ev) => {
     ev.preventDefault();
     guarded(() => onSubmit(ev.target));
+  });
+  document.addEventListener('input', (ev) => {
+    if (ev.target.id === 'rosterSearch') {
+      const term = ev.target.value.toLowerCase().trim();
+      const items = Array.from(dialog.querySelectorAll('.memberRow'));
+      for (const item of items)
+        item.hidden = !item.querySelector('div').textContent.toLowerCase().includes(term);
+      id('noMatch').hidden = items.some((item) => !item.hidden);
+    }
   });
   document.addEventListener('change', (ev) => {
     const a = ev.target;
@@ -743,19 +899,66 @@ export function init(assets, shared, privateSite = false) {
         s.lesson = '';
         draw();
       });
-    if (a.id === 'readQR') guarded(() => readPhoto(a));
+    if (a.id === 'readQR' || a.id === 'scanID') guarded(() => readPhoto(a));
   });
   dialog.addEventListener('cancel', (e) => {
     e.preventDefault();
     close();
   });
+  // Reload roster and homework lists when a learner returns to an idle dashboard.
+  let refreshing = false;
+  async function syncDashboard() {
+    const idle = () =>
+      shared &&
+      !!s.me &&
+      !!s.room &&
+      !s.lesson &&
+      !busy &&
+      !dialog.open &&
+      !document.hidden &&
+      s.page !== 'settings' &&
+      !root.querySelector('input:focus,select:focus,textarea:focus');
+    if (refreshing || !idle()) return;
+    const generation = actionId;
+    refreshing = true;
+    try {
+      // Background reads must never eat a click or overwrite a later sign-in.
+      const next = await request('state', { code: s.room.code }, null, true);
+      if (generation !== actionId || !idle()) return;
+      const reconnect = !s.ready;
+      s.ready = true;
+      if (
+        reconnect ||
+        next.me?.id !== s.me.id ||
+        JSON.stringify(next.room) !== JSON.stringify(s.room) ||
+        JSON.stringify(next.rooms) !== JSON.stringify(s.rooms)
+      ) {
+        apply(next);
+        draw('keep');
+        if (next.me) toast(t('Class updated', 'تحدّث الصف'));
+      }
+    } catch {
+      if (generation !== actionId || !idle()) return;
+      s.ready = false;
+      const status = id('dbstatus');
+      if (status) {
+        status.classList.add('notReady');
+        status.textContent = t(
+          'Could not refresh. Try again.',
+          'تعذّر تحديث الصف. اضغط للمحاولة مجدداً.',
+        );
+      }
+    } finally {
+      refreshing = false;
+    }
+  }
+  if (shared && typeof window.setInterval === 'function') {
+    window.setInterval(syncDashboard, 30000);
+    document.addEventListener('visibilitychange', syncDashboard);
+  }
   draw();
   return guarded(async () => {
-    let result = await request('state');
-    if (!result.me && shared && params.get('sample') === '1') {
-      result = await request('demo', { role: 'student' });
-      cleanLocation();
-    }
+    const result = await request('state');
     if (result.me) await signed(result);
     else {
       apply(result);

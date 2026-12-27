@@ -18,11 +18,8 @@ test('SQLite profiles • independent sections and shared class cards', async ()
     server.close();
   }
 });
-test('A demo student can try a new section straight after the teacher creates it', async () => {
+test('A previous guest invite cannot create a session or change roles', async () => {
   const call = portable(undefined);
-  await call('demo', { role: 'teacher' });
-  const added = await call('createRoom', group);
-  const learner = await call('demo', { role: 'student' });
-  assert.equal(learner.room.code, added.room.code);
-  assert.equal(learner.rooms.length, 2);
+  await assert.rejects(call('demo', { role: 'teacher' }), { code: 'auth' });
+  assert.equal((await call('state')).me, null);
 });

@@ -2462,6 +2462,678 @@ dialog .cardButtons .btn {
   padding-inline: 5px;
   min-height: 46px;
 }
+
+/* Classroom workflow & print styles */
+.authGrid {
+  margin-block: clamp(20px, 4vw, 52px);
+  box-shadow: 0 20px 70px #003c3312;
+}
+.authPitch {
+  margin: 0 0 22px;
+}
+.authPitch span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--p);
+  font-weight: 850;
+  font-size: 1.32rem;
+}
+.authPitch p,
+.absentStrip p,
+.explain p,
+.firstStep p,
+.memberRow small,
+.paperHeading small,
+.gate small,
+.rollInfo small,
+.rollRow small {
+  display: block;
+  color: var(--sub);
+  font-size: 0.96rem;
+  line-height: 1.8;
+}
+.authPitch span .ic {
+  background: var(--a);
+  border-radius: 11px;
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+}
+.authPitch p {
+  margin-top: 8px;
+  font-size: 1rem;
+}
+.authBody .tabs .btn {
+  width: 100%;
+  margin: 0;
+}
+.authBody .tabs .active {
+  color: white;
+  background: var(--p);
+}
+.authBody .authSwitch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 12px auto;
+  font-size: 0.95rem;
+}
+.authSwitch .btn.link {
+  margin: 0 !important;
+  padding: 4px 6px;
+  min-height: 32px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.authGrid .privacy {
+  display: block;
+  margin-top: 12px;
+  line-height: 1.65;
+  font-size: 0.88rem;
+}
+.authBody h1 {
+  font-size: clamp(1.37rem, 2.4vw, 1.76rem);
+}
+.authBody .btn.main {
+  font-size: 1.05rem;
+}
+.authBody form:not(.join) {
+  gap: 13px;
+}
+.authBody input,
+.rollRow select {
+  font-size: 1rem;
+}
+.story .storyStack {
+  max-width: 415px;
+  width: 100%;
+  margin: auto;
+}
+.story .storyHead h2 {
+  font-size: clamp(1.5rem, 2.3vw, 2.15rem);
+}
+.explain h3 {
+  margin-top: 18px;
+  color: var(--p);
+}
+.explain .callout {
+  margin: 18px 0 0;
+}
+.toolbelt,
+.lessonTools,
+.gate,
+.memberRow,
+.idBanner,
+.idFoot,
+.rollRow,
+.scanLine,
+.paperHeading,
+.worksheetFoot,
+.absentStrip,
+.rollInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.toolbelt {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+.toolbelt .btn {
+  background: white;
+  border-color: #cfe1dc;
+  min-height: 52px;
+  padding: 10px 8px;
+  box-shadow: 0 3px 5px #00332705;
+}
+.toolbelt .btn:first-child {
+  background: #e5f5e4;
+  border-color: #b8d7c7;
+}
+.toolbelt .btn:hover,
+.toolbelt .btn:focus-visible {
+  background: var(--a);
+  color: var(--dark);
+}
+.absentStrip {
+  margin: 12px 0;
+  background: #e4f6ed;
+  border: 1px solid #cae7d9;
+  padding: 16px 21px;
+  border-radius: 20px;
+  gap: 16px;
+}
+.absentStrip.quiet {
+  background: transparent;
+}
+.absentStrip > .ic {
+  font-size: 1.3rem;
+  color: var(--p);
+}
+.absentStrip > div:not(.fraction) {
+  flex: 1;
+}
+.absentStrip progress {
+  width: min(330px, 100%);
+  height: 8px;
+  display: block;
+  margin-top: 9px;
+  accent-color: var(--p);
+}
+.fraction {
+  background: var(--p);
+  padding: 11px;
+  color: var(--a);
+  font-size: 1.2rem;
+  font-weight: 840;
+  border-radius: 16px;
+}
+.lessonTools {
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.lessonTools .btn:last-child {
+  margin-inline-start: auto;
+}
+#panel:is([data-mode='roster'], [data-mode='report']) {
+  width: min(830px, 94%);
+}
+#panel[data-mode='identity'] {
+  width: min(550px, 94%);
+}
+#panel[data-mode='attendance'] {
+  width: min(630px, 94%);
+}
+#panel[data-mode='share'] .cardButtons .btn:first-child {
+  grid-column: 1/-1;
+  background: var(--a);
+  color: var(--dark);
+  border-color: #b7da6b;
+}
+#panel .modalTitle {
+  gap: 10px;
+}
+#panel .modalTitle h2 {
+  font-size: 1.24rem;
+}
+#panel .actions .btn {
+  flex: auto;
+}
+.sheetCover,
+.printReport,
+.worksheet {
+  display: grid;
+  gap: 16px;
+}
+.rollInfo,
+.rollRow,
+.memberRow,
+.gate,
+.idFoot,
+.idBanner {
+  justify-content: space-between;
+}
+.memberRow,
+.rollRow {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  break-inside: avoid;
+}
+.memberRow .actions {
+  gap: 6px;
+  flex-shrink: 0;
+}
+.memberRow small,
+.rollRow small {
+  font-size: 0.89rem;
+  font-family: Manrope, sans-serif;
+  letter-spacing: 1px;
+  text-align: start;
+}
+.rollRow select {
+  width: min(44%, 190px);
+  background-color: #f5faf7;
+}
+.rollRow select:has(option[value='absent']:checked) {
+  background-color: #fff1df;
+  color: #925117;
+}
+.rollRow select:has(option[value='present']:checked) {
+  background-color: #e0f6e8;
+  color: var(--p);
+}
+.gate,
+.firstStep,
+.rollInfo {
+  background: #f1f8f3;
+  padding: 16px;
+  border-radius: 14px;
+}
+.gate .btn {
+  flex-shrink: 0;
+}
+.firstStep p {
+  margin: 9px 0 15px;
+}
+.scanLine {
+  margin: 18px 0 8px;
+  flex-wrap: wrap;
+}
+.scanLine .btn {
+  flex: 1 auto;
+}
+.scanLine + p {
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+#panel form[data-form='attendance'] {
+  gap: 0;
+}
+#panel form[data-form='attendance'] button {
+  position: sticky;
+  bottom: 0;
+  margin: 13px 0 0;
+  box-shadow: 0 8px 0 white;
+}
+.studentPass {
+  border: 2px solid var(--p);
+  border-radius: 20px;
+  background: #fff;
+  overflow: hidden;
+  break-inside: avoid;
+  color: var(--ink);
+  box-shadow: 0 12px 30px #003b3410;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.idBanner,
+.idFoot {
+  padding: 12px 18px;
+}
+.idBanner {
+  background: linear-gradient(110deg, #fff 45%, #e0f7aa);
+}
+.idBanner img {
+  width: 38%;
+  max-width: 154px;
+}
+.idBody {
+  display: grid;
+  grid-template-columns: 1fr 30%;
+  gap: 8px;
+  align-items: center;
+  padding: 15px;
+}
+.idBody h3 {
+  font-size: 1.23rem;
+  color: var(--p);
+  margin-bottom: 5px;
+}
+.idBody .qr {
+  width: 100%;
+}
+.idFoot {
+  background: var(--p);
+  color: white;
+  font-size: 0.91rem;
+}
+.idFoot bdi {
+  color: var(--a);
+  letter-spacing: 1px;
+  font-weight: 810;
+}
+.paperHeading {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 13px;
+  gap: 18px;
+}
+.paperHeading img {
+  width: 26%;
+  max-width: 150px;
+}
+.tableScroll {
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+.printReport table {
+  width: 100%;
+  font-size: 0.94rem;
+  border-collapse: collapse;
+}
+.printReport th,
+.printReport td {
+  border-bottom: 1px solid var(--line);
+  padding: 10px;
+  text-align: start;
+  white-space: nowrap;
+  line-height: 1.6;
+}
+.printReport th {
+  background: #e9f4ed;
+  color: var(--p);
+}
+.printReport tr:nth-child(even) {
+  background: #f8fbf9;
+}
+.printReport .soft {
+  font-size: 0.9rem;
+  margin-bottom: 15px;
+}
+@media (max-width: 740px) {
+  .authGrid {
+    margin-block: 18px;
+  }
+  .authPitch {
+    margin-bottom: 15px;
+  }
+  .authPitch p {
+    font-size: 0.95rem;
+  }
+  .authBody h1 {
+    margin: 12px 0;
+  }
+  .authGrid .story {
+    padding: 25px;
+    gap: 20px;
+  }
+  .toolbelt {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .toolbelt .btn {
+    font-size: 0.9rem;
+    gap: 6px;
+    min-height: 47px;
+  }
+  .absentStrip {
+    flex-wrap: wrap;
+    padding: 15px;
+    gap: 9px;
+  }
+  .absentStrip .btn {
+    width: 100%;
+  }
+  .absentStrip p {
+    font-size: 0.89rem;
+  }
+  .absentStrip .fraction {
+    font-size: 1rem;
+  }
+  .lessonTools {
+    gap: 8px;
+  }
+  .lessonTools .btn:last-child {
+    width: 100%;
+  }
+  .gate,
+  .memberRow,
+  .rollInfo,
+  .paperHeading {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .paperHeading img {
+    width: 118px;
+  }
+  .memberRow .actions {
+    width: 100%;
+  }
+  .idBody {
+    font-size: 0.89rem;
+    padding: 10px;
+  }
+  .idBody h3 {
+    font-size: 1.06rem;
+  }
+  .idBanner,
+  .idFoot {
+    padding: 10px;
+    font-size: 0.89rem;
+  }
+  .idFoot bdi {
+    letter-spacing: 0.5px;
+  }
+  .roomControls .actions {
+    width: 100%;
+  }
+  .profile .actions .btn {
+    padding-inline: 7px;
+  }
+  .profile .actions {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .profile .actions .ic {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
+  .toolbelt .btn {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    gap: 3px;
+    padding: 7px;
+  }
+  .toolbelt .btn .ic {
+    width: 1.1em;
+  }
+  .authBody .tabs .btn {
+    padding-inline: 4px;
+  }
+  .authPitch span {
+    font-size: 1.12rem;
+  }
+  .authPitch p {
+    font-size: 0.92rem;
+  }
+  .authSwitch {
+    flex-wrap: wrap;
+  }
+  .idFoot {
+    font-size: 0.85rem;
+    flex-wrap: wrap;
+  }
+  .idBody .qr {
+    min-width: 60px;
+  }
+  .profile .actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+#printStage {
+  display: none;
+}
+@page {
+  size: A4;
+  margin: 12mm;
+}
+@media print {
+  body:has(#printStage) #panel[open],
+  body:has(#printStage) #panel::backdrop {
+    display: none !important;
+    background: transparent !important;
+  }
+  body:has(#printStage) > :not(#printStage) {
+    display: none !important;
+  }
+  body #printStage {
+    display: block !important;
+    position: static !important;
+    padding: 0 !important;
+    width: 100%;
+    color: #0d2823;
+    overflow: visible;
+  }
+  #printStage .pass {
+    width: 106mm;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+  #printStage .pass .qr {
+    width: 65mm;
+  }
+  #printStage .studentPass {
+    width: 114mm;
+    max-width: 100%;
+    margin: 0 auto;
+    box-shadow: none;
+  }
+  #printStage .batch {
+    display: block;
+  }
+  #printStage .batch .studentPass {
+    width: 88mm;
+    display: inline-block;
+    margin: 2mm;
+    vertical-align: top;
+  }
+  #printStage .batch .idBody,
+  #printStage .batch .idFoot,
+  #printStage .batch .idBanner {
+    padding: 2.5mm;
+    font-size: 9pt;
+  }
+  #printStage .batch .idBody h3 {
+    font-size: 11pt;
+  }
+  #printStage .worksheet {
+    display: block;
+    line-height: 1.7;
+  }
+  #printStage .worksheet p {
+    white-space: pre-wrap;
+    margin: 4mm 0;
+  }
+  #printStage .worksheet .ruleLines {
+    height: 65mm;
+    background: repeating-linear-gradient(white 0, white 9mm, #bfd2c9 9mm, #bfd2c9 9.3mm);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  #printStage .worksheet .short {
+    height: 28mm;
+  }
+  #printStage .worksheetFoot {
+    margin-top: 4mm;
+    break-inside: avoid;
+  }
+  #printStage .worksheetFoot .qr {
+    width: 34mm;
+  }
+  #printStage .printReport {
+    display: block;
+  }
+  #printStage .tableScroll {
+    overflow: visible;
+  }
+  #printStage table :is(th, td) {
+    white-space: normal;
+    font-size: 10pt;
+    padding: 2mm;
+  }
+  #printStage tr {
+    break-inside: avoid;
+  }
+}
+
+.dbState {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--p);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.dbState.notReady {
+  color: #943014;
+}
+body:has(.authGrid) footer {
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.authBody .tabs {
+  overflow: hidden;
+}
+.authBody .tabs .tab:not(.active) {
+  color: var(--dark);
+}
+
+/* Keep controls and a readable name on small screens in both directions. */
+@media screen and (max-width: 500px) {
+  .topactions .btn {
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+  .topactions .btn .ic {
+    display: none;
+  }
+  .topactions .btn,
+  .topactions .btn.lite {
+    padding-inline: 7px;
+  }
+  .profile {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .profile .profileUser {
+    width: 100%;
+    min-width: 0;
+  }
+  .profile .profileUser > div {
+    min-width: 0;
+  }
+  .profile .profileUser strong,
+  .profile .profileUser small {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .profile .avatar {
+    display: flex;
+    flex: none;
+  }
+  .profile:not(:has(.settingsButton)) .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    gap: 8px;
+  }
+  .profile:not(:has(.settingsButton)) .actions .btn {
+    background: var(--paper, #fff);
+    border: 1px solid #d5e1dc;
+  }
+  .classTile .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .classTile .actions .btn {
+    width: 100%;
+    min-width: 0;
+  }
+  .toolbelt:has([data-do='identity']) [data-do='report'] {
+    grid-column: 1/-1;
+  }
+}
+@media screen and (max-width: 364px) {
+  .top .brand {
+    width: 108px;
+  }
+  .topactions .btn,
+  .topactions .btn.lite {
+    padding-inline: 4px;
+    font-size: 0.81rem;
+  }
+}
 </style></head><body><div id="app"><p style="padding:18px">Open PocketLesson in a browser with JavaScript enabled. <br> افتح الملف بمتصفّح يدعم جافاسكربت.</p></div><dialog id="panel" aria-label="PocketLesson"></dialog><div role="status" id="toast" hidden></div><script>//---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
@@ -14929,6 +15601,7 @@ function schoolDetails(p) {
 function account(p, uid) {
   check(['student', 'teacher'].includes(p.role));
   const me = { id: uid, name: field(p.name, 48), role: p.role, demo: false };
+  if (p.username) me.username = field(p.username, 32).toLowerCase();
   if (me.role === 'teacher') Object.assign(me, schoolDetails(p));
   return { me };
 }
@@ -14951,36 +15624,6 @@ function classDetails(p) {
     section: field(p.section, 24),
     subject: field(p.subject, 54),
   };
-}
-function demoClass(code, uid, now) {
-  const teacher = { id: uid(), role: 'teacher', demo: true, name: 'Mariam Hassan', code };
-  const student = { id: uid(), role: 'student', demo: true, name: 'Omar Ali' };
-  teacher.school = 'مدرسة الأفق';
-  teacher.kind = 'public';
-  teacher.peer = student.id;
-  const lessons = ['force', 'speed'].map((media, i) => ({
-    id: uid(),
-    media,
-    ...units[media],
-    published: now - i * 86400000,
-    due: '',
-    work: {},
-    questions: [],
-  }));
-  const room = {
-    code,
-    owner: teacher.id,
-    teacher: teacher.name,
-    subject: ['Physics', 'الفيزياء'],
-    grade: ['Grade 11', 'الخامس العلمي'],
-    school: ['Horizon School', 'مدرسة الأفق'],
-    kind: 'public',
-    section: ['A', 'أ'],
-    demo: true,
-    members: { [student.id]: student.name },
-    lessons,
-  };
-  return { room, pair: { teacher, student } };
 }
 function videoSource(input) {
   if (input === 'force' || input === 'speed') return input;
@@ -15016,7 +15659,7 @@ function summary(r, report = false) {
     grade: r.grade,
     section: r.section || '',
     subject: r.subject,
-    demo: r.demo,
+    locked: !!r.locked,
   };
   if (report) {
     basic.size = Object.keys(r.members).length;
@@ -15036,14 +15679,25 @@ function view(me, room, rooms) {
   const owner = room.owner === me.id && me.role === 'teacher';
   check(owner || (me.role === 'student' && Object.hasOwn(room.members, me.id)), 'access');
   const lessons = room.lessons.map((l) => {
-    const { work, questions, ...info } = l;
-    if (owner) return { ...info, work, questions };
-    return { ...info, mine: work[me.id] || null, questions: questions.filter((q) => q.from === me.id) };
+    const { work, questions, attendance = {}, ...info } = l;
+    if (owner) return { ...info, work, questions, attendance };
+    return {
+      ...info,
+      attendance: attendance[me.id] || '',
+      mine: work[me.id] || null,
+      questions: questions.filter((q) => q.from === me.id),
+    };
   });
   return {
     me,
     rooms,
-    room: { ...summary(room), lessons, ...(owner ? { members: room.members } : {}) },
+    room: {
+      ...summary(room),
+      lessons,
+      ...(owner
+        ? { members: room.members, passes: room.passes || {} }
+        : { pass: room.passes?.[me.id] || '' }),
+    },
   };
 }
 // Call inside a database transaction. Never accept the acting identity from a request body.
@@ -15058,7 +15712,8 @@ function classroom(
 ) {
   check(me, 'auth');
   const teacher = me.role === 'teacher';
-  if (['publish', 'review', 'reply', 'editRoom', 'createRoom'].includes(op)) check(teacher, 'access');
+  if (['publish', 'review', 'reply', 'editRoom', 'createRoom', 'attendance', 'enrollment'].includes(op))
+    check(teacher, 'access');
   if (['join', 'submit', 'ask'].includes(op)) check(!teacher, 'access');
   const assigned = repo.list(me.id);
   const rooms = assigned.map((item) => summary(item, teacher));
@@ -15077,8 +15732,9 @@ function classroom(
       code: repo.unique(),
       owner: me.id,
       teacher: me.name,
-      demo: !!me.demo,
-      members: me.demo && me.peer ? { [me.peer]: 'Omar Ali' } : {},
+      members: {},
+      passes: {},
+      locked: false,
       lessons: [],
     };
     Object.assign(r, details);
@@ -15093,19 +15749,34 @@ function classroom(
   check(r, 'code');
   if (op === 'join') {
     check(!teacher, 'access');
-    check(!me.demo || r.demo, 'registered');
+    check(!r.demo, 'code');
     if (!Object.hasOwn(r.members, me.id)) {
+      check(!r.locked, 'locked');
       check(Object.keys(r.members).length < 120 && rooms.length < 60, 'limit');
       r.members[me.id] = me.name;
+      r.passes ??= {};
+      r.passes[me.id] = uid().replace(/-/g, '').slice(0, 12).toUpperCase();
       repo.put(r);
       rooms.unshift(summary(r));
     }
     return view(me, r, rooms);
   }
   check(teacher ? r.owner === me.id : Object.hasOwn(r.members, me.id), 'access');
-  if (op === 'state') return view(me, r, rooms);
+  if (op === 'state') {
+    // Older classes retain their original enrolment and get stable card numbers.
+    const needs = Object.keys(r.members).filter((k) => !r.passes?.[k]);
+    if (needs.length) {
+      r.passes ??= {};
+      for (const id of needs) r.passes[id] = uid().replace(/-/g, '').slice(0, 12).toUpperCase();
+      repo.put(r);
+    }
+    return view(me, r, rooms);
+  }
   const lesson = r.lessons.find((l) => l.id === p.lesson);
-  if (op === 'publish') {
+  if (op === 'enrollment') {
+    check(typeof p.locked === 'boolean');
+    r.locked = p.locked;
+  } else if (op === 'publish') {
     check(teacher, 'access');
     check(r.lessons.length < 120, 'limit');
     const media = hasClip ? 'file' : videoSource(p.media);
@@ -15118,12 +15789,30 @@ function classroom(
       due: validateDate(p.due),
       published: now,
       work: {},
+      attendance: {},
       questions: [],
     };
     r.lessons.unshift(fresh);
   } else {
     check(lesson, 'lesson');
-    if (op === 'submit') {
+    if (op === 'attendance') {
+      check(teacher, 'access');
+      check(p.records && typeof p.records === 'object' && !Array.isArray(p.records));
+      const rows = Object.entries(p.records);
+      check(rows.length > 0 && rows.length <= 120);
+      check((lesson.rollVersion || 0) === (p.version ?? 0), 'stale');
+      for (const [id, value] of rows) {
+        check(Object.hasOwn(r.members, id), 'missing');
+        check(['present', 'absent', ''].includes(value));
+      }
+      lesson.attendance ??= {};
+      for (const [id, value] of rows) {
+        if (value) lesson.attendance[id] = value;
+        else delete lesson.attendance[id];
+      }
+      lesson.rollVersion = (lesson.rollVersion || 0) + 1;
+      lesson.rollAt = now;
+    } else if (op === 'submit') {
       check(!teacher, 'access');
       const old = lesson.work[me.id];
       check(!old || old.state === 'revise', 'submitted');
@@ -15140,7 +15829,11 @@ function classroom(
       const w = lesson.work[p.student];
       check(w.state === 'sent' && w.attempt === p.attempt, 'stale');
       check(['revise', 'done'].includes(p.decision));
-      w.feedback = field(p.feedback, 900);
+      const raw = String(p.score ?? '').trim();
+      check(!raw || /^(?:[0-9]|10)$/.test(raw), 'score');
+      const feedback = field(p.feedback, 900);
+      w.score = p.decision === 'done' && raw !== '' ? Number(raw) : null;
+      w.feedback = feedback;
       w.reviewed = now;
       w.state = p.decision;
     } else if (op === 'ask') {
@@ -15223,7 +15916,7 @@ function clipStore(factory) {
 
 
 // A local classroom is a sandbox. Its owner can inspect or change all browser data.
-function portable(storage, webCrypto = globalThis.crypto, clips = null) {
+function portable(storage, webCrypto = globalThis.crypto, clips = null, sessions = null) {
   const key = 'pocketlesson.v1';
   let saved = '',
     volatile = false;
@@ -15254,20 +15947,15 @@ function portable(storage, webCrypto = globalThis.crypto, clips = null) {
   async function run(op, p = {}, clip = null) {
     if (!volatile) saved = storage.getItem(key) || '';
     const db = saved ? JSON.parse(saved) : { accounts: [], rooms: [], me: null, pair: null };
-    // Preserve the student's original membership when upgrading a v1 demo.
-    if (db.pair && !db.pair.teacher.peer) {
-      const t = db.pair.teacher;
-      t.peer = db.pair.student.id;
-      t.school ??= 'مدرسة الأفق';
-      t.kind ??= 'public';
-      const original = db.rooms.find((x) => x.code === 'PL8K4M72' && x.owner === t.id);
-      if (original) {
-        original.school ??= ['Horizon School', 'مدرسة الأفق'];
-        original.kind ??= 'public';
-        original.section ??= ['A', 'أ'];
-      }
-      if (db.me?.id === t.id) db.me = t;
+    if (sessions) {
+      let session;
+      try {
+        session = sessions.getItem('pl.offline.user');
+      } catch {}
+      db.me = db.accounts.find((x) => x.me.id === session)?.me || null;
     }
+    if (db.me?.demo) db.me = null;
+    check(op !== 'demo', 'auth');
     const repo = {
       unique: () => unique(),
       list(id) {
@@ -15288,15 +15976,6 @@ function portable(storage, webCrypto = globalThis.crypto, clips = null) {
       return code;
     };
     if (op === 'logout') db.me = null;
-    if (op === 'demo') {
-      check(['teacher', 'student'].includes(p.role) && (!db.me || db.me.demo), 'access');
-      if (!db.pair) {
-        const ex = demoClass('PL8K4M72', uid, Date.now());
-        repo.put(ex.room);
-        db.pair = ex.pair;
-      }
-      db.me = db.pair[p.role];
-    }
     if (op === 'register' || op === 'login') {
       const login = credentials(p);
       const old = db.accounts.find((a) => a.login === login);
@@ -15312,7 +15991,7 @@ function portable(storage, webCrypto = globalThis.crypto, clips = null) {
         db.me = old.me;
       }
     }
-    const action = ['login', 'register', 'demo', 'logout'].includes(op) ? 'state' : op;
+    const action = ['login', 'register', 'logout'].includes(op) ? 'state' : op;
     if (!db.me) check(action === 'state', 'auth');
     const result = db.me
       ? classroom(repo, db.me, action, action === op ? p : {}, uid, Date.now(), Boolean(clip))
@@ -15324,6 +16003,8 @@ function portable(storage, webCrypto = globalThis.crypto, clips = null) {
       fileId = result.room.lessons[0].id;
       await clips.put(fileId, new Blob([clip], { type: mime }));
     }
+    const currentAccount = db.me;
+    if (sessions) db.me = null;
     if (op !== 'state') {
       if (!volatile) {
         if ((storage.getItem(key) || '') !== saved) {
@@ -15339,6 +16020,10 @@ function portable(storage, webCrypto = globalThis.crypto, clips = null) {
         }
         saved = next;
       } else saved = JSON.stringify(db);
+    }
+    if (sessions && ['register', 'login', 'logout'].includes(op)) {
+      if (currentAccount) sessions.setItem('pl.offline.user', currentAccount.id);
+      else sessions.removeItem('pl.offline.user');
     }
     return { ...result, volatile };
   }
@@ -15364,14 +16049,15 @@ function schoolUI(s, assets, tools) {
     const role = (key, label) =>
       `<label class="roleOption"><input type="radio" name="role" value="${key}" ${(key === 'student') === student ? 'checked' : ''}><span>${icon(key)}${label}</span></label>`;
     return `<main class="wrap entry authGrid paper"><section class="authBody">
+   <div class="authPitch"><span>${icon('book')} ${t('Your classroom, in your pocket', 'صفّك بجيبك')}</span><p>${t('One card for every lesson, assignment and teacher reply. If you miss a class, pick up where you left off.', 'بطاقة واحدة تجمع دروسك وواجباتك وردود المدرّس. إذا غبت، تعرف شنو فاتك وشلون تعوّضه.')}</p></div>
    <nav class="tabs">${btn('login', t('Sign in', 'دخول'), reg ? 'tab' : 'tab active')}${btn('register', t('Create account', 'إنشاء حساب'), reg ? 'tab active' : 'tab')}</nav>
-   <h1>${reg ? t('Create your account', 'سوّي حسابك') : t('Welcome back', 'حيّاك من جديد')}</h1>
+   <h1>${reg ? t('Create your account', 'إنشاء حساب جديد') : t('Sign in to your classroom', 'تسجيل الدخول إلى صفّك')}</h1>
    ${s.pending ? '<p class="callout">' + icon('qr') + ' ' + t('Join as a student with code', 'انضم كطالب برمز') + ' <bdi>' + e(s.pending) + '</bdi></p>' : ''}
-   <form data-form="${s.page}" id="authForm">
+   <form data-form="${reg ? 'register' : 'login'}"  id="authForm">
    ${
      reg
        ? `<div class="roles" role="group" aria-label="${t('Account type', 'نوع الحساب')}">${role('teacher', t('Teacher', 'مدرّس'))}${role('student', t('Student', 'طالب'))}</div>
-   ${inp('name', t('Display name', 'الاسم الظاهر'), 'required maxlength="48" autocomplete="nickname"', t('Your test nickname', 'اسم تجريبي'))}
+   ${inp('name', t('Full name', 'الاسم الكامل'), 'required maxlength="48" autocomplete="nickname"', t('Your name in class', 'اسمك داخل الصف'))}
    <div id="teacherFields" ${student ? 'hidden' : ''}>${schoolFields({}, student)}<small>${t('Add classes and sections in Settings after registration.', 'تضيف الصفوف والشُعب من الإعدادات بعد التسجيل.')}</small></div>
    <small id="studentHint" ${student ? '' : 'hidden'}>${t('Your teacher’s card supplies the school and section.', 'بطاقة المدرّس تحدّد مدرستك وصفّك وشعبتك.')}</small>`
        : ''
@@ -15381,11 +16067,12 @@ function schoolUI(s, assets, tools) {
    <p role="alert" id="authError" class="inlineError" hidden></p>
    ${submit(reg ? t('Create account', 'إنشاء الحساب') : t('Sign in', 'تسجيل الدخول'), 'user')}
    </form>
-   <small class="privacy">${t('For this preview, use fictional details and a test password.', 'للتجربة، استخدم بيانات وهمية وكلمة مرور خاصة بالفحص.')}</small>
-   ${btn('home', t('Back to the demo', 'رجوع للتجربة'), 'link')}
+   <small class="privacy">${s.privateSite ? t('Use test details and a separate PocketLesson password. Do not enter your ChatGPT credentials.', 'استخدم بيانات للفحص وكلمة مرور خاصة بـ PocketLesson. لا تدخل كلمة مرور ChatGPT.') : t('Use fictional names and a password just for this test.', 'للفحص، استخدم أسماء افتراضية وكلمة مرور تخصّ هالتجربة فقط.')}</small>
+   <div class="authSwitch">${reg ? t('Already registered?', 'عندك حساب؟') : t('First time here?', 'أول مرة هنا؟')} ${btn(reg ? 'login' : 'register', reg ? t('Sign in', 'دخول') : t('Create a new account', 'أنشئ حساب جديد'), 'link')}</div>
+   ${s.pending ? btn('clearInvite', t('Remove invitation', 'إلغاء دعوة الصف'), 'link') : ''}
    </section>
-   <aside class="story"><div class="storyHead"><span>${icon('clock')} ${t('From the student’s desk', 'من مقعد الطالب')}</span>
-   <h2>${t('A question, right where it happened.', 'سؤالك بنفس لحظة الشرح.')}</h2></div>
+   <aside class="story"><div class="storyHead"><span>${icon('clock')} ${t('A moment from class', 'مثال من داخل الصف')}</span>
+   <h2>${t('Replay the exact second you missed.', 'غبت عن الدرس؟ ارجع لنفس اللحظة.')}</h2></div>
    <div class="storyStack">
    <div class="still"><img src="${assets.forcePoster}" alt="${t('Two carts under the same force', 'عربتان تحت تأثير نفس القوة')}"><div class="timeline" dir="ltr">${icon('play')}<span></span>00:09</div></div>
    <div class="bubble q"><b>${t('Omar', 'عمر')} <bdi>00:09</bdi></b><div>${t('Why did the second cart move less?', 'ليش العربة الثانية قطعت مسافة أقل؟')}</div></div>
@@ -15405,7 +16092,7 @@ function schoolUI(s, assets, tools) {
      ]
        .map(([n, k]) => `<div><b>${n ?? 0}</b><small>${k}</small></div>`)
        .join('')}</div>
-     <div class="actions">${btn('chooseRoom', t('Open', 'فتح الصف'), 'main', 'book', ref)}${btn('share', t('Card', 'البطاقة'), 'outline', 'qr', ref)}${btn('editRoom', t('Edit', 'تعديل'), 'lite', 'edit', ref)}</div></article>`;
+     <div class="actions">${btn('chooseRoom', t('Open', 'فتح الصف'), 'main', 'book', ref)}${btn('share', t('Class card', 'بطاقة الصف'), 'outline', 'qr', ref)}${btn('printClass', t('Print', 'طباعة'), 'outline', 'print', ref)}${btn('editRoom', t('Edit', 'تعديل'), 'lite', 'edit', ref)}</div></article>`;
       })
       .join('');
     return `<div class="manage"><div class="manageHead">
@@ -15426,16 +16113,289 @@ function schoolUI(s, assets, tools) {
    <p class="help">${icon('qr')} ${edit ? t('The card code, roster and existing lessons will stay the same.', 'يبقى نفس الرمز والطلاب والحصص بعد التعديل.') : t('A new card is issued for this section. You can change the school above.', 'راح تطلع بطاقة خاصة بهالشعبة. تگدر تغيّر المدرسة بالأعلى.')}</p>
    ${submit(edit ? t('Save changes', 'حفظ التعديلات') : t('Create class and card', 'إنشاء الصف والبطاقة'), 'qr')}</form>`;
   }
-  function pass(x) {
+  function pass(x, printOnly = false) {
     const copy = s.shared ? t('Copy link', 'نسخ الرابط') : t('Copy code', 'نسخ الرمز');
-    return `<div class="pass branded"><div class="printLogo"><img class="passLogo" src="${assets.logo}" alt="PocketLesson"></div>
+    return (
+      `<div class="pass branded"><div class="printLogo"><img class="passLogo" src="${assets.logo}" alt="PocketLesson"></div>
   <div class="schoolName">${place(x)}</div><h3>${title(x)}</h3><div class="passTitle">${bi(x.subject)} · ${teacherName(x)}</div>
-  ${qr(x.code, false)}<bdi class="classCode">${e(x.code)}</bdi><p>${s.privateSite ? t('Private preview · ChatGPT', 'معاينة خاصة · ChatGPT') : s.shared ? t('Scan to join', 'امسح الرمز للانضمام') : t('Local demo · same browser', 'تجربة محلية · نفس المتصفّح')}</p></div>
+  ${qr(x.code, false)}<bdi class="classCode">${e(x.code)}</bdi><p>${s.privateSite ? t('Private preview · ChatGPT', 'معاينة خاصة · ChatGPT') : s.shared ? t('Scan to join', 'امسح الرمز للانضمام') : t('Local demo · same browser', 'تجربة محلية · نفس المتصفّح')}</p></div>` +
+      (printOnly
+        ? ''
+        : `
   <p class="soft cardHint">${s.privateSite ? t('Only your ChatGPT account can open this preview. Sign in as a student here to test the code.', 'هالرابط خاص بحسابك على ChatGPT. جرّب الرمز بحساب طالب داخل المعاينة.') : s.shared ? t('Share only with your section. Use a reachable server address to scan from a phone.', 'وزّع الرمز على طلاب الشعبة فقط. للموبايل استخدم عنوان الخادم داخل الشبكة.') : t('Read this card in the same browser using the QR image option.', 'اختار صورة البطاقة بنفس المتصفّح حتى تنضم.')}</p>
-  <div class="actions cardButtons">${btn('saveCard', t('Save card', 'حفظ البطاقة'), 'main', 'save')}${btn('print', t('Print', 'طباعة'), 'outline', 'print')}${btn('copy', copy, 'outline', 'copy')}${btn('download', t('QR only', 'الرمز فقط'), 'outline', 'qr')}</div><input id="copyval" dir="ltr" readonly hidden>`;
+  <div class="actions cardButtons">${btn('pdf', t('Download PDF', 'تنزيل PDF'), 'outline', 'book')}${btn('saveCard', t('Save PNG', 'حفظ صورة'), 'main', 'save')}${btn('print', t('Print card', 'طباعة البطاقة'), 'outline', 'print')}${btn('copy', copy, 'outline', 'copy')}${btn('download', t('QR only', 'الرمز فقط'), 'outline', 'qr')}</div><input id="copyval" dir="ltr" readonly hidden>`)
+    );
   }
   return { title, place, settings, auth, editor, pass, local };
 }
+
+// UI shared by the two roles. Every calculation uses the server-filtered view.
+function followUp(room, id) {
+  const own = !!room.members;
+  const rows = room.lessons.map((l) => ({
+    l,
+    work: own ? l.work[id] : l.mine,
+    mark: own ? l.attendance?.[id] : l.attendance,
+  }));
+  const absent = rows.filter((x) => x.mark === 'absent');
+  const finished = absent.filter((x) => x.work?.state === 'done');
+  const submitted = rows.filter((x) => x.work && x.work.state !== 'revise');
+  const graded = rows.filter((x) => x.work?.state === 'done' && Number.isInteger(x.work.score));
+  return {
+    rows,
+    absent: absent.length,
+    recovered: finished.length,
+    missing: rows.length - submitted.length,
+    approved: rows.filter((x) => x.work?.state === 'done').length,
+    average: graded.length
+      ? (graded.reduce((a, x) => a + x.work.score, 0) / graded.length).toFixed(1)
+      : '—',
+  };
+}
+function csvTable(rows) {
+  return (
+    '\uFEFF' +
+    rows
+      .map((row) =>
+        row
+          .map((cell) => {
+            const value = String(cell ?? '');
+            return (
+              '"' +
+              (/^[\s\u0000-\u001f]*[=\-+@]/u.test(value) ? "'" : '') +
+              value.replaceAll('"', '""') +
+              '"'
+            );
+          })
+          .join(','),
+      )
+      .join('\r\n')
+  );
+}
+function campusUI(s, assets, tools) {
+  const { e, t, bi, btn, icon, qr, school, submit, date, tag } = tools;
+  const { me, room: r } = s,
+    teacher = me?.role === 'teacher';
+  const who = (id) => (teacher ? r.members[id] : me.name);
+  const passNo = (id) => (teacher ? r.passes?.[id] : r.pass);
+  const markLabel = (m) =>
+    m === 'present'
+      ? t('Present', 'حاضر')
+      : m === 'absent'
+        ? t('Absent', 'غائب')
+        : t('Unmarked', 'غير مسجّل');
+  const workLabel = (w) =>
+    !w
+      ? t('Due', 'مطلوب')
+      : w.state === 'revise'
+        ? t('Revise', 'يحتاج تعديل')
+        : w.state === 'sent'
+          ? t('Submitted', 'مسلّم')
+          : t('Approved', 'معتمد');
+  const subhead = () =>
+    `<div class="paperHeading"><img src="${assets.logo}" alt="PocketLesson"><div><strong>${school.title(r)} · ${bi(r.subject)}</strong><small>${school.place(r)} · ${bi(r.teacher)}</small></div></div>`;
+  const ref = (id) => 'data-member="' + e(id || '') + '"';
+  const identity = (
+    id,
+    small = false,
+  ) => `<article class="studentPass ${small ? 'miniID' : ''}"><div class="idBanner"><img src="${assets.logo}" alt="PocketLesson"><b>${t('Student ID', 'هوية الطالب')}</b></div>
+ <div class="idBody"><div><h3>${bi(who(id))}</h3><div>${school.place(r)}</div><strong>${school.title(r)}</strong><div>${bi(r.subject)} · ${bi(r.teacher)}</div></div>
+ ${qr('PLID:' + passNo(id))}</div><div class="idFoot"><span>${t('Membership number', 'رقم العضوية')}</span><bdi dir="ltr">${e(passNo(id))}</bdi></div></article>`;
+  const members = () =>
+    Object.keys(r.members || {}).sort((a, b) => r.members[a].localeCompare(r.members[b], s.lang));
+  function idPanel() {
+    return (
+      identity(s.member) +
+      `<p class="cardHint soft">${t('Show this to your teacher for attendance. Its QR contains only a membership number. It cannot sign anyone in.', 'يستخدمها المدرّس لتسجيل حضورك. رمز الهوية يحتوي رقم العضوية فقط، وما يفتح حسابك أو صفّك.')}</p>
+   <div class="actions cardButtons">${btn('print', t('Print ID', 'طباعة الهوية'), 'main', 'print')}${btn('saveCard', t('Save ID', 'حفظ الهوية'), 'outline', 'save')}${btn('pdf', t('Save PDF', 'حفظ PDF'), 'outline', 'book')}</div>`
+    );
+  }
+  const quick = (op, label, ic, attr = '') => btn(op, label, 'outline', ic, attr);
+  function toolsRow() {
+    return `<nav class="toolbelt" aria-label="${t('Class tools', 'أدوات الصف')}">${
+      teacher
+        ? quick('share', t('Create class card', 'إنشاء بطاقة الصف'), 'qr') +
+          quick('printClass', t('Print class card', 'طباعة بطاقة الصف'), 'print') +
+          quick('roster', t('Student IDs', 'هويات الطلاب'), 'group')
+        : quick('identity', t('Create my ID', 'إنشاء بطاقة هويتي'), 'user') +
+          quick('printMine', t('Print my ID', 'طباعة هويتي'), 'print')
+    }
+   ${quick('report', t('Progress report', 'تقرير المتابعة'), 'homework')}</nav>`;
+  }
+  function roster() {
+    const ids = members();
+    return `<div class="sheetCover">${subhead()}<div class="gate"><div><strong>${r.locked ? t('Enrollment closed', 'الانضمام مغلق') : t('Enrollment open', 'الانضمام مفتوح')}</strong><small>${t('Current students keep access when new entries are paused.', 'إغلاق الانضمام يمنع الأعضاء الجدد فقط. الطلاب الحاليون يحتفظون بدروسهم.')}</small></div>${quick('gate', r.locked ? t('Reopen', 'فتح الانضمام') : t('Close enrollment', 'إغلاق الانضمام'), 'settings')}</div>
+  ${
+    ids.length
+      ? `<div class="split"><strong>${t('Registered students', 'الطلاب المسجّلون')} · ${ids.length}</strong>${quick('printAll', t('Print all IDs', 'طباعة كل الهويات'), 'print')}</div>
+  <input class="rosterSearch" id="rosterSearch" aria-label="${t('Find a student', 'بحث عن طالب')}" placeholder="${t('Search by name or number', 'ابحث بالاسم أو رقم العضوية')}">
+  <div class="memberList">${ids.map((id) => `<div class="memberRow"><div><b>${bi(who(id))}</b><small dir="ltr">${e(passNo(id))}</small></div><div class="actions">${quick('identity', t('Create ID', 'إنشاء هوية'), 'user', ref(id))}${quick('printMine', t('Print', 'طباعة'), 'print', ref(id))}</div></div>`).join('')}</div>
+  <p id="noMatch" hidden>${t('No matching student', 'ماكو طالب بهالاسم أو الرقم.')}</p>`
+      : `<div class="firstStep"><h3>${t('Invite your first student', 'خلّي أول طالب ينضم')}</h3><p>${t('Share the class card. An ID becomes available after a student registers and joins.', 'اطبع بطاقة الصف أو انسخ رابطها. من ينضم الطالب بحسابه، راح تگدر تنشئ هويته وتطبعها هنا.')}</p>${btn('share', t('Class card', 'بطاقة الصف'), 'main', 'qr')}</div>`
+  }</div>`;
+  }
+  function attendance(l) {
+    const ids = members();
+    if (!ids.length)
+      return `<p>${t('No students enrolled yet. Give them the class card first.', 'ماكو طلاب مسجّلين بعد. وزّع بطاقة الصف حتى ينضمّون أولاً.')}</p>${btn('share', t('Class card', 'بطاقة الصف'), 'main', 'qr')}`;
+    return `<div class="rollInfo"><strong>${bi(l.title)}</strong><small>${school.title(r)} · ${date(l.published)}</small></div>
+   <div class="scanLine"><label class="btn outline file">${icon('qr')}${t('Read ID image', 'اقرأ صورة الهوية')}<input type="file" id="scanID" accept="image/png,image/webp,image/jpeg"></label>
+   ${quick('allHere', t('Mark all present', 'الكل حاضر'), 'check')}</div>
+   <p class="help">${t('Reading a matching ID selects Present. Save after checking the list.', 'قراءة الهوية تحدد الطالب كحاضر. راجع القائمة واحفظ حتى يثبت السجل.')}</p>
+   <form data-form="attendance" data-version="${l.rollVersion || 0}">${ids.map((id) => `<label class="rollRow"><span>${bi(who(id))}<small dir="ltr">${e(passNo(id))}</small></span><select name="${e(id)}">${['', 'present', 'absent'].map((m) => `<option value="${m}" ${(l.attendance?.[id] || '') === m ? 'selected' : ''}>${markLabel(m)}</option>`).join('')}</select></label>`).join('')}
+   ${submit(t('Save attendance', 'حفظ الحضور'))}</form>`;
+  }
+  function progress() {
+    if (!r.lessons.length) return '';
+    const review = teacher ? members().map((id) => followUp(r, id)) : [followUp(r)];
+    const sum = (key) => review.reduce((n, x) => n + x[key], 0);
+    const a = sum('absent'),
+      k = sum('recovered');
+    if (!teacher && !a) return '';
+    if (!a)
+      return `<div class="absentStrip quiet">${icon('group')}<div><strong>${t('Track missed lessons', 'متابعة الغياب')}</strong><p>${t('Open a lesson to mark attendance. An absence counts as caught up when you approve the work.', 'افتح الحصة وسجّل الحضور. ينحسب تعويض الغياب من تعتمد حل الطالب.')}</p></div></div>`;
+    const first = teacher
+      ? null
+      : r.lessons.find(
+          (l) => l.attendance === 'absent' && l.mine?.state !== 'done' && l.mine?.state !== 'sent',
+        );
+    return `<div class="absentStrip"><div class="fraction"><bdi>${k} / ${a}</bdi></div><div><strong>${teacher ? t('Missed lessons caught up', 'حالات غياب تم تعويضها') : t('Your missed lessons', 'حصص غبت عنها وعوّضتها')}</strong>
+  <p>${t('Only work approved by the teacher counts.', 'ما ينحسب التعويض إلا بعد اعتماد الحل من المدرّس.')}</p>
+  <progress max="${a}" value="${k}" aria-label="${t('Caught up', 'تعويض الغياب')}"></progress></div>
+  ${first ? btn('lesson', t('Catch up', 'عوّض حصّتك'), 'main', 'book', 'data-id="' + first.id + '"') : quick('report', t('Details', 'التفاصيل'), 'homework')}</div>`;
+  }
+  function reportData() {
+    const headers = teacher
+      ? [
+          t('Student', 'الطالب'),
+          t('Member', 'العضوية'),
+          t('Absent', 'غياب'),
+          t('Recovered', 'تَعويض'),
+          t('Missing', 'ناقص'),
+          t('Approved', 'اعتماد'),
+          t('Mean /10', 'معدل /١٠'),
+        ]
+      : [
+          t('Lesson', 'الحصة'),
+          t('Attendance', 'الحضور'),
+          t('Work', 'الواجب'),
+          t('Mark /10', 'الدرجة /١٠'),
+        ];
+    const rows = teacher
+      ? members().map((id) => {
+          const x = followUp(r, id);
+          return [who(id), passNo(id), x.absent, x.recovered, x.missing, x.approved, x.average];
+        })
+      : followUp(r).rows.map(({ l, mark, work }) => [
+          school.local(l.title),
+          markLabel(mark),
+          workLabel(work),
+          work?.score ?? '—',
+        ]);
+    return [headers, ...rows];
+  }
+  function report() {
+    const [heads, ...rows] = reportData();
+    return `<article class="printReport">${subhead()}
+   <h3>${teacher ? t('Class progress', 'متابعة الصف') : bi(me.name)} · ${r.lessons.length} ${t('lessons', 'حصة')}</h3>
+   <div class="tableScroll"><table><thead><tr>${heads.map((h) => '<th>' + e(h) + '</th>').join('')}</tr></thead><tbody>
+   ${rows.map((row) => '<tr>' + row.map((v) => '<td>' + bi(v) + '</td>').join('') + '</tr>').join('')}</tbody></table></div>
+   ${!rows.length ? `<p>${teacher ? t('No students yet.', 'ما انضم أي طالب بعد.') : t('No lessons yet.', 'ماكو حصص بعد.')}</p>` : ''}
+   <p class="soft">${t('Recovery means approved work for a recorded absence. The mean includes only marked and approved work. A dash means no mark.', 'التعويض يعني اعتماد واجب حصة مسجّل بيها غياب. المعدّل يشمل الواجبات المعتمدة بدرجة فقط. الشرطة تعني ماكو درجة.')}</p></article>
+   <div class="actions">${quick('print', t('Print report', 'طباعة التقرير'), 'print')}${quick('csv', t('Download CSV', 'تنزيل CSV'), 'save')}</div>`;
+  }
+  function lessonTools(l) {
+    const n = Object.values(teacher ? l.attendance || {} : {}).filter((x) => x === 'absent').length;
+    return `<div class="lessonTools">${
+      teacher
+        ? btn('attendance', t('Take attendance', 'تسجيل الحضور'), 'main', 'group') +
+          tag(t('Absent ', 'الغياب ') + n, 'amber')
+        : tag(markLabel(l.attendance), l.attendance === 'absent' ? 'amber' : 'ok')
+    }
+  ${quick('sheet', t('Print lesson & homework', 'طباعة الحصة والواجب'), 'print')}</div>`;
+  }
+  function worksheet(l) {
+    return `<article class="worksheet">${subhead()}<p>${date(l.published)} · ${teacher ? t('Name __________________________', 'الاسم __________________________') : bi(me.name)}</p><h1>${bi(l.title)}</h1>
+   ${l.body ? '<p>' + bi(l.body) + '</p>' : ''}<h3>${t('Assignment', 'الواجب')} ${l.due ? ' · ' + date(l.due) : ''}</h3><p>${bi(l.task)}</p>
+   <div class="ruleLines"></div><p>${t('Where did you need help? Write the video time and your question.', 'وين احتجت مساعدة؟ اكتب وقت المقطع وسؤالك.')}</p><div class="ruleLines short"></div>
+   <div class="worksheetFoot">${qr(r.code)}<span>${t('Reopen the class', 'ارجع للصف')}<br><bdi>${e(r.code)}</bdi></span></div></article>`;
+  }
+  function printBody(type) {
+    if (type === 'sheet') return worksheet(r.lessons.find((l) => l.id === s.lesson));
+    if (type === 'printAll')
+      return `<div class="batch">${members()
+        .map((id) => identity(id, true))
+        .join('')}</div>`;
+    if (type === 'printMine' || (type === 'print' && s.modal === 'identity')) return identity(s.member);
+    if (type === 'print' && s.modal === 'report') return report().split('</article>')[0] + '</article>';
+    return school.pass(s.selected || r, true);
+  }
+  return {
+    idPanel,
+    roster,
+    attendance,
+    progress,
+    report,
+    reportData,
+    toolsRow,
+    lessonTools,
+    printBody,
+    markLabel,
+  };
+}
+
+// An A4 page with a single, high-resolution RGB JPEG. Binary offsets use bytes.
+function cardPDF(jpeg, width, height) {
+  const values = [],
+    offsets = [],
+    encoder = new TextEncoder();
+  let pos = 0;
+  function add(val) {
+    const data = typeof val === 'string' ? encoder.encode(val) : val;
+    values.push(data);
+    pos += data.byteLength;
+  }
+  function object(id, body, stream) {
+    offsets[id] = pos;
+    add(id + ' 0 obj\n' + body);
+    if (stream) {
+      add('\nstream\n');
+      add(stream);
+      add('\nendstream');
+    }
+    add('\nendobj\n');
+  }
+  add('%PDF-1.4\n%PocketLesson\n');
+  object(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  object(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  object(
+    3,
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Pass 5 0 R >> >> /Contents 4 0 R >>',
+  );
+  const w = 302,
+    h = Number(((w * height) / width).toFixed(2));
+  const content = encoder.encode(
+    'q\n' + w + ' 0 0 ' + h + ' ' + (595 - w) / 2 + ' ' + (800 - h) + ' cm\n/Pass Do\nQ\n',
+  );
+  object(4, '<< /Length ' + content.length + ' >>', content);
+  object(
+    5,
+    '<< /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /BitsPerComponent 8 /Width ' +
+      width +
+      ' /Height ' +
+      height +
+      ' /Filter /DCTDecode /Length ' +
+      jpeg.byteLength +
+      ' >>',
+    jpeg,
+  );
+  const xref = pos;
+  add('xref\n0 6\n0000000000 65535 f \n');
+  for (let i = 1; i <= 5; i++) add(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+  add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+  return new Blob(values, { type: 'application/pdf' });
+}
+
 
 
 
@@ -15519,12 +16479,7 @@ function screens(s, assets, qr) {
     bi = (v) => '<bdi dir="auto">' + e(Array.isArray(v) ? v[ar ? 1 : 0] : v) + '</bdi>';
   const { room: r, rooms, me } = s,
     teacher = me?.role === 'teacher';
-  const who = (n) =>
-    s.room?.demo && n === 'Mariam Hassan'
-      ? t(n, 'مريم حسن')
-      : s.room?.demo && n === 'Omar Ali'
-        ? t(n, 'عمر علي')
-        : n;
+  const who = (n) => n;
   const btn = (action, body, style = 'ghost', i = '', attr = '') =>
     '<button type="button" class="btn ' +
     style +
@@ -15566,7 +16521,7 @@ function screens(s, assets, qr) {
     e(val) +
     '</textarea></label>';
   const groupInfo = (room) => bi(room.subject) + ' <span class="dot">·</span> ' + school.title(room);
-  const teacherName = (room) => bi(room.demo ? t('Ms. Mariam Hassan', 'أ. مريم حسن') : room.teacher);
+  const teacherName = (room) => bi(room.teacher);
   const school = schoolUI(s, assets, { t, e, bi, btn, icon, inp, submit, qr, teacherName, who });
   const date = (x) =>
     new Intl.DateTimeFormat(ar ? 'ar-IQ' : 'en-GB', { day: 'numeric', month: 'short' }).format(
@@ -15580,41 +16535,7 @@ function screens(s, assets, qr) {
           sent: tag(t('Submitted', 'تم التسليم'), 'blue'),
         }[w.state]
       : tag(t('To do', 'مطلوب'), 'amber');
-  const buttonMode = (role) =>
-    btn(
-      'demo-' + role,
-      role === 'teacher' ? t('Try as teacher', 'جرّب كمدرّس') : t('Try as student', 'جرّب كطالب'),
-      role === 'student' ? 'main' : 'outline',
-      role,
-    );
-  const guide = () => {
-    const steps = [
-      t(
-        'Try as teacher. Use Settings to create a section or publish a lesson in the sample class.',
-        'جرّب كمدرّس. من الإعدادات أضف شعبة أو انشر حصة بالصف التجريبي.',
-      ),
-      t(
-        'Open All lessons and check the class card. Its code stays the same.',
-        'افتح كل الحصص وشوف بطاقة الصف. رمزها يبقى نفسه.',
-      ),
-      t(
-        'Switch to student. Open the lesson, pause at a tricky moment and send a question. Submit an answer.',
-        'بدّل للطالب. افتح الحصة، وقّف الفيديو عند نقطة صعبة، أرسل سؤالك وسلّم الحل.',
-      ),
-      t(
-        'Switch back. Select the timestamp, reply and review the work. Return as student to see the feedback.',
-        'ارجع للمدرّس. اضغط على وقت السؤال، جاوب وصحّح الواجب. بدّل للطالب حتى تشوف الملاحظة.',
-      ),
-    ];
-    return (
-      '<details class="guide"><summary>' +
-      icon('spark') +
-      t('How to try both roles', 'شلون أجرّب الدورين؟') +
-      '</summary><ol>' +
-      steps.map((text) => '<li>' + text + '</li>').join('') +
-      '</ol></details>'
-    );
-  };
+  const campus = campusUI(s, assets, { e, t, bi, btn, icon, qr, school, submit, date, tag });
   const joinForm = () =>
     '<form class="join" data-form="join"><label class="field">' +
     t('Join with a class code', 'انضم برمز الصف') +
@@ -15629,12 +16550,12 @@ function screens(s, assets, qr) {
   const env = s.volatile
     ? t('Temporary preview • Keep this tab open.', 'معاينة مؤقتة · خلّي هالصفحة مفتوحة.')
     : s.privateSite
-      ? t('Private ChatGPT preview', 'معاينة خاصة داخل ChatGPT')
+      ? t('Private classroom · ChatGPT', 'مساحة خاصة بحسابك على ChatGPT')
       : s.shared
         ? t('Shared classroom on this server', 'صف مشترك على هذا الخادم')
         : t(
-            'Local preview • Use both roles in this browser.',
-            'معاينة محلية · جرّب الدورين بنفس المتصفّح.',
+            'Local edition · accounts are stored in this browser.',
+            'نسخة محلية · الحسابات محفوظة بهذا المتصفح فقط.',
           );
   const head = () =>
     '<header><nav class="wrap top"><button type="button" class="brand" data-do="home"><img src="' +
@@ -15643,78 +16564,12 @@ function screens(s, assets, qr) {
     btn('lang', t('العربية', 'English'), 'lite', 'globe') +
     (me
       ? btn('logout', t('Sign out', 'خروج'), 'lite', 'logout')
-      : s.page
-        ? btn('home', t('Home', 'الرئيسية'), 'outline', 'book')
-        : btn('login', t('Sign in', 'دخول'), 'outline', 'user')) +
+      : btn('help', t('Guide', 'شلون أبدأ؟'), 'outline', 'book')) +
     '</div></nav></header>';
-  const art = () =>
-    '<div class="visual" aria-hidden="true"><div class="orbit"></div><div class="spark">' +
-    icon('spark') +
-    '</div><div class="mockPhone"><div class="notch"></div><img class="miniLogo" src="' +
-    assets.logo +
-    '" alt=""><div class="miniHead"><strong>' +
-    t('Ms. Mariam Hassan', 'أ. مريم حسن') +
-    '</strong><span>' +
-    t('Physics · Grade 11', 'الفيزياء · الخامس العلمي') +
-    '</span></div><div class="miniBody"><div class="miniMedia"><img src="' +
-    assets.forcePoster +
-    '" alt=""><span>' +
-    icon('play') +
-    '</span></div><strong>' +
-    bi(units.force.title) +
-    '</strong><small>' +
-    icon('clock') +
-    t('14 seconds', '١٤ ثانية') +
-    '</small><div class="miniTask">' +
-    icon('homework') +
-    t('Homework', 'الواجب') +
-    '</div></div></div><div class="mockPass"><img src="' +
-    assets.logo +
-    '" alt=""><strong>' +
-    t('Physics', 'الفيزياء') +
-    '</strong>' +
-    qr('PL8K4M72', true) +
-    '<small>PocketLesson</small></div></div>';
-  function start() {
-    const invite = s.pending
-      ? '<div class="callout">' +
-        icon('qr') +
-        t(
-          'Class invitation. Sign in or create a student account to join.',
-          'دعوة الصف جاهزة. سجّل دخولك كطالب أو أنشئ حساب طالب حتى تنضم.',
-        ) +
-        ' <bdi>' +
-        e(s.pending) +
-        '</bdi></div>'
-      : '';
-    return (
-      '<main class="wrap entry">' +
-      invite +
-      '<section class="hero"><div class="intro"><div class="eyebrow">' +
-      icon('book') +
-      t('A classroom in your pocket', 'صفّك بجيبك') +
-      '</div><h1>' +
-      t('Missed class?<br><span>Catch up here.</span>', 'غبت عن الحصة؟<br><span>درسك ينتظرك.</span>') +
-      '</h1><p>' +
-      t(
-        'One class card keeps every lesson and assignment together. Replay a class, ask at the exact second you got stuck and send your work back.',
-        'بطاقة وحدة لكل شعبة تجمع حصصها وواجباتها. شوف الدرس، اسأل بالثانية اللي ما فهمتها وسلّم حلّك.',
-      ) +
-      '</p><div class="actions demoActions">' +
-      buttonMode('student') +
-      buttonMode('teacher') +
-      '</div><div class="accountLine">' +
-      t('No sign-up needed for the demo.', 'التجربة ما تحتاج حساب.') +
-      ' ' +
-      btn('register', t('Create an account', 'إنشاء حساب'), 'link') +
-      '</div>' +
-      guide() +
-      '</div>' +
-      art() +
-      '</section><section class="paper entryJoin">' +
-      joinForm() +
-      '</section></main>'
-    );
+  function help() {
+    return `<div class="explain"><h3>${t('Teacher', 'للمدرّس')}</h3><p>${t('Create an account with your school. Under Settings, create a class, print the class card and add a lesson with a task. Open a lesson to mark attendance and review work.', 'أنشئ حساب وحدد المدرسة ونوعها. من الإعدادات أضف صف، واطبع بطاقة الصف. أضف حصة وواجب، وافتح الحصة حتى تثبّت الحضور وتصحّح الحلول.')}</p>
+    <h3>${t('Student', 'للطالب')}</h3><p>${t('Register a separate student account. Open the teacher’s link, enter the code or read a card photo. Ask at a video timestamp, turn in your work and check the reply.', 'سوّ حساب طالب منفصل. افتح رابط المدرّس أو اكتب رمز الصف أو ارفع صورة البطاقة. اسأل عند أي ثانية، سلّم الواجب وتابع الرد.')}</p>
+    <div class="callout">${s.privateSite ? t('Only your ChatGPT account can open this site. To test both sides, sign out of PocketLesson and use a second username. Refresh the class after switching.', 'هالموقع خاص بحسابك على ChatGPT. لفحص الطرفين، سجّل خروج من PocketLesson، وافتح حساب ثاني باسم مستخدم مختلف. حدّث الصف حتى تشوف التغييرات.') : s.shared ? t('Use two browser profiles on this server.', 'استخدم متصفّحين منفصلين على نفس الخادم.') : t('Use two usernames in this same browser, signing out between them.', 'استعمل حسابين بنفس المتصفح، وسجّل خروج حتى تبدّل بينهم.')}</div></div>`;
   }
   const studentPending = (l) => !l.mine || l.mine.state === 'revise';
   function counts(l) {
@@ -15726,7 +16581,6 @@ function screens(s, assets, qr) {
     };
   }
   function bar() {
-    const action = teacher ? 'student' : 'teacher';
     return (
       '<section class="profile"><div class="profileUser"><span class="avatar">' +
       icon(me.role) +
@@ -15734,19 +16588,12 @@ function screens(s, assets, qr) {
       bi(who(me.name)) +
       '</strong><small>' +
       (teacher ? t('Teacher', 'مدرّس') : t('Student', 'طالب')) +
-      (me.demo ? t(' · Demo', ' · تجريبي') : '') +
+      (me.username ? ' · <bdi>@' + e(me.username) + '</bdi>' : '') +
       '</small></div></div><div class="actions">' +
       (teacher
         ? btn('settings', t('Settings', 'الإعدادات'), 'outline settingsButton', 'settings')
         : '') +
-      (me.demo
-        ? btn(
-            'demo-' + action,
-            teacher ? t('Switch to student', 'جرّب كطالب') : t('Switch to teacher', 'جرّب كمدرّس'),
-            'outline',
-            action,
-          )
-        : '') +
+      btn('help', t('Guide', 'دليل الاستخدام'), 'lite', 'book') +
       btn('refresh', t('Refresh', 'تحديث'), 'lite refresh', 'refresh') +
       '</div></section>'
     );
@@ -15783,7 +16630,7 @@ function screens(s, assets, qr) {
         : '';
     const actions = teacher
       ? btn('new', t('New lesson', 'إضافة حصة'), 'lime', 'plus') +
-        btn('share', t('Class card', 'بطاقة الصف'), 'glass', 'qr')
+        btn('createRoom', t('New class', 'إضافة صف'), 'glass', 'plus')
       : btn('join', t('Add a class', 'انضم لصف آخر'), 'glass', 'plus');
     return (
       '<section class="room"><div class="roomIntro"><div class="over">' +
@@ -15872,6 +16719,14 @@ function screens(s, assets, qr) {
       '</strong><span class="taskline">' +
       bi(l.task) +
       '</span><span class="badges">' +
+      (!teacher && l.attendance === 'absent'
+        ? tag(
+            l.mine?.state === 'done'
+              ? t('Absence made up', 'تم تعويض الغياب')
+              : t('Missed lesson', 'حصة غبت عنها'),
+            'amber',
+          )
+        : '') +
       status +
       '</span></span></button>'
     );
@@ -15936,6 +16791,8 @@ function screens(s, assets, qr) {
         : t('Your teacher hasn’t published a lesson yet.', 'المدرّس بعده ما نشر حصة.');
     return (
       classHeader() +
+      campus.toolsRow() +
+      campus.progress() +
       (teacher ? teacherReport() : r.lessons.length ? studentActions() : '') +
       '<div class="sectionHead"><h2>' +
       (s.filter ? t('Needs attention', 'يحتاج متابعة') : t('Lessons', 'الحصص')) +
@@ -15996,6 +16853,16 @@ function screens(s, assets, qr) {
                 w.attempt +
                 '">' +
                 area('feedback', t('Your feedback', 'ملاحظتك'), 900) +
+                inp(
+                  'score',
+                  t(
+                    'Mark out of 10 (optional, approved work only)',
+                    'الدرجة من ١٠ (اختياري للحل المعتمد فقط)',
+                  ),
+                  'min="0" max="10" step="1" inputmode="numeric"',
+                  '0 – 10',
+                  'number',
+                ) +
                 '<label class="field">' +
                 t('Decision', 'القرار') +
                 '<select name="decision"><option value="done">' +
@@ -16005,7 +16872,10 @@ function screens(s, assets, qr) {
                 '</option></select></label>' +
                 submit(t('Send review', 'إرسال التصحيح')) +
                 '</form>'
-              : '<div class="response">' + bi(w.feedback) + '</div>') +
+              : '<div class="response">' +
+                (Number.isInteger(w.score) ? '<bdi>' + w.score + ' / 10</bdi> · ' : '') +
+                bi(w.feedback) +
+                '</div>') +
             '</article>',
         )
         .join('') ||
@@ -16020,6 +16890,7 @@ function screens(s, assets, qr) {
       icon('homework') +
       t('Homework', 'واجب الحصة') +
       '</h2>' +
+      (Number.isInteger(w?.score) ? tag('<bdi>' + w.score + ' / 10</bdi>', 'ok') : '') +
       badge(w) +
       '</div>' +
       (l.due ? '<p class="small">' + t('Due ', 'موعد التسليم ') + date(l.due) + '</p>' : '') +
@@ -16137,7 +17008,9 @@ function screens(s, assets, qr) {
       groupInfo(r) +
       '</div><h1 class="lessonTitle">' +
       bi(l.title) +
-      '</h1><div class="detail"><div><section class="paper player"><video controls playsinline preload="metadata" id="video" aria-label="' +
+      '</h1>' +
+      campus.lessonTools(l) +
+      '<div class="detail"><div><section class="paper player"><video controls playsinline preload="metadata" id="video" aria-label="' +
       t('Lesson recording', 'فيديو الحصة') +
       '" ' +
       (built ? 'poster="' + assets[l.media + 'Poster'] + '"' : '') +
@@ -16169,7 +17042,22 @@ function screens(s, assets, qr) {
   function modal() {
     let body = '',
       title = '';
-    if (s.modal === 'new') {
+    if (s.modal === 'help') {
+      title = t('How to use PocketLesson', 'شلون تستخدم PocketLesson؟');
+      body = help();
+    } else if (s.modal === 'roster') {
+      title = t('Student IDs', 'هويات الطلاب');
+      body = campus.roster();
+    } else if (s.modal === 'identity') {
+      title = t('Student ID card', 'بطاقة هوية الطالب');
+      body = campus.idPanel();
+    } else if (s.modal === 'report') {
+      title = t('Progress report', 'تقرير المتابعة');
+      body = campus.report();
+    } else if (s.modal === 'attendance') {
+      title = t('Attendance', 'سجل الحضور');
+      body = campus.attendance(current);
+    } else if (s.modal === 'new') {
       title = t('Publish a lesson', 'نشر حصة جديدة');
       body =
         '<div class="target">' +
@@ -16239,24 +17127,32 @@ function screens(s, assets, qr) {
   const current = r?.lessons.find((l) => l.id === s.lesson);
   return {
     modal,
+    printBody: campus.printBody,
+    reportData: campus.reportData,
     screen: () =>
       head() +
       (me
-        ? '<main class="wrap">' +
-          bar() +
-          (me.demo && !current && !s.page ? '<div class="dashGuide">' + guide() + '</div>' : '') +
-          (current ? detail(current) : dashboard()) +
-          '</main>'
-        : s.page === 'login' || s.page === 'register'
-          ? school.auth()
-          : start()) +
+        ? '<main class="wrap">' + bar() + (current ? detail(current) : dashboard()) + '</main>'
+        : school.auth()) +
       '<footer class="wrap"><span>' +
       env +
-      '</span><span>' +
-      t('Use sample data only.', 'استخدم بيانات تجريبية فقط.') +
-      '</span></footer>',
+      '</span>' +
+      (s.shared
+        ? '<button type="button" class="dbState" id="dbstatus" data-do="' +
+          (me ? 'refresh' : 'retry') +
+          '">' +
+          (s.ready
+            ? icon('check') +
+              t('Connected to ', 'متصل بقاعدة البيانات · ') +
+              (s.privateSite ? 'D1' : 'SQLite')
+            : t('Checking connection…', 'جاري فحص الاتصال…')) +
+          '</button>'
+        : '<span>' + t('Local storage', 'تخزين محلي') + '</span>') +
+      '</footer>',
   };
 }
+
+
 
 
 
@@ -16279,7 +17175,8 @@ function init(assets, shared, privateSite = false) {
     lang,
     shared,
     privateSite,
-    page: '',
+    page: 'login',
+    member: '',
     selected: null,
     me: null,
     room: null,
@@ -16294,16 +17191,22 @@ function init(assets, shared, privateSite = false) {
   try {
     store = clipStore(globalThis.indexedDB);
   } catch {}
-  const local = shared ? null : portable(memory, globalThis.crypto, store);
-  const qr = (code, art) =>
-    qrImage(
-      art && shared
-        ? location.origin + '/?sample=1'
-        : shared
-          ? inviteTarget(location.href, code)
-          : 'PocketLesson:' + code,
-      window.qrcode,
-    );
+  let tab;
+  try {
+    tab = window.sessionStorage;
+    tab?.setItem('pl.tabcheck', '1');
+    tab?.removeItem('pl.tabcheck');
+  } catch {
+    tab = null;
+  }
+  const local = shared ? null : portable(memory, globalThis.crypto, store, tab);
+  const payload = (code) =>
+    code.startsWith('PLID:')
+      ? code
+      : shared
+        ? inviteTarget(location.href, code)
+        : 'PocketLesson:' + code;
+  const qr = (code) => qrImage(payload(code), window.qrcode);
   let busy = false,
     notifyTimer = 0;
   const setLang = () => {
@@ -16328,6 +17231,12 @@ function init(assets, shared, privateSite = false) {
   }
   function errorMsg(err) {
     const messages = {
+      locked: [
+        'Your teacher has closed enrollment. Ask them to reopen it.',
+        'المدرّس مغلق الانضمام حالياً. اطلب منه يفتح الصف.',
+      ],
+      wrongID: ['This ID does not match anyone in this section.', 'هذه الهوية ما تخص طالب بهالشعبة.'],
+      score: ['Use a whole mark from 0 to 10.', 'اكتب درجة صحيحة من صفر إلى ١٠.'],
       duplicate: [
         'This school, grade, section and subject are already listed.',
         'هذا الصف والشعبة والمادة مسجّلين بنفس المدرسة.',
@@ -16376,8 +17285,8 @@ function init(assets, shared, privateSite = false) {
         'اختَر فيديو MP4 أو WebM يشتغل على جهازك بحجم أقصى ١٢ ميغابايت.',
       ],
       crypto: [
-        'This viewer cannot create accounts. Use the demo roles or open in a full browser.',
-        'العارض ما يدعم إنشاء حساب. جرّب الدورين التجريبيين أو افتح بمتصفّح كامل.',
+        'This viewer cannot create accounts. Use a full browser.',
+        'العارض ما يدعم إنشاء حساب. افتح الملف بمتصفّح كامل.',
       ],
       submitted: [
         'Already submitted. Refresh to see its status.',
@@ -16406,8 +17315,12 @@ function init(assets, shared, privateSite = false) {
     'X-PocketLesson': '1',
     ...(privateSite && profileTicket ? { 'X-PL-Profile': profileTicket } : {}),
   });
-  async function request(op, data = {}, clip = null) {
-    if (!shared) return local(op, data, clip);
+  async function request(op, data = {}, clip = null, quiet = false) {
+    if (!shared) {
+      const res = await local(op, data, clip);
+      s.ready = true;
+      return res;
+    }
     const headers = profileHeaders();
     let body;
     if (clip) {
@@ -16418,10 +17331,20 @@ function init(assets, shared, privateSite = false) {
       headers['Content-Type'] = 'application/json';
       body = JSON.stringify({ op, data });
     }
-    const response = await fetch('/api', { method: 'POST', headers, body, cache: 'no-store' });
-    const reply = await response.json();
-    if (!response.ok) throw { code: reply.error };
-    if (privateSite && reply.profileTicket !== undefined) {
+    let response, reply;
+    try {
+      response = await fetch('/api', { method: 'POST', headers, body, cache: 'no-store' });
+      reply = await response.json();
+    } catch {
+      if (!quiet) s.ready = false;
+      throw { code: 'server' };
+    }
+    if (!response.ok) {
+      if (!quiet && (response.status >= 500 || reply.error === 'auth')) s.ready = false;
+      throw { code: reply.error };
+    }
+    if (!quiet) s.ready = true;
+    if (privateSite && !quiet && reply.profileTicket !== undefined) {
       profileTicket = reply.profileTicket;
       try {
         if (profileTicket) sessionStorage.setItem('pl.profile', profileTicket);
@@ -16503,9 +17426,11 @@ function init(assets, shared, privateSite = false) {
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
   }
+  let actionId = 0;
   async function guarded(fn) {
     if (busy) return;
     busy = true;
+    actionId++;
     if (id('authError')) id('authError').hidden = true;
     document.body.setAttribute('aria-busy', 'true');
     try {
@@ -16518,6 +17443,13 @@ function init(assets, shared, privateSite = false) {
         s.rooms = [];
         close();
         draw();
+      }
+      if (!s.ready && shared && id('dbstatus')) {
+        id('dbstatus').classList.add('notReady');
+        id('dbstatus').textContent = t(
+          'Connection lost. Tap to retry.',
+          'انقطع الاتصال. اضغط للمحاولة مجدداً.',
+        );
       }
       const error = id('authError');
       if (error) {
@@ -16537,11 +17469,18 @@ function init(assets, shared, privateSite = false) {
     if (!current()) s.lesson = '';
   }
   async function signed(result) {
-    s.page = '';
+    s.page = result.me ? '' : 'login';
     apply(result);
     s.lesson = '';
     s.filter = false;
     close();
+    if (s.pending && s.me?.role === 'teacher') {
+      s.pending = '';
+      cleanLocation();
+      draw();
+      toast(t('Use a student account to join a class.', 'للانضمام للصف استعمل حساب طالب.'), true);
+      return;
+    }
     if (s.pending && s.me?.role === 'student') {
       const code = s.pending;
       try {
@@ -16567,10 +17506,7 @@ function init(assets, shared, privateSite = false) {
     const unsent = Array.from(root.querySelectorAll('textarea')).some(
       (box) => box.value.trim() !== box.defaultValue.trim(),
     );
-    if (
-      unsent &&
-      ['lang', 'home', 'refresh', 'settings', 'logout', 'demo-teacher', 'demo-student'].includes(op)
-    ) {
+    if (unsent && ['lang', 'home', 'refresh', 'settings', 'logout', 'chooseRoom'].includes(op)) {
       if (
         !window.confirm(
           t('Leave without sending your draft?', 'تريد تغادر بدون ما ترسل النص اللي كتبته؟'),
@@ -16578,7 +17514,9 @@ function init(assets, shared, privateSite = false) {
       )
         return;
     }
-    if (op === 'login' || op === 'register' || op === 'settings') {
+    if (op === 'register' || op === 'login' || op === 'settings') {
+      if (op === 'settings' && s.me?.role === 'teacher')
+        apply(await request('state', { code: s.room?.code }));
       s.page = op;
       s.lesson = '';
       s.filter = false;
@@ -16601,6 +17539,30 @@ function init(assets, shared, privateSite = false) {
       draw();
       return;
     }
+    if (['help', 'roster', 'identity', 'report', 'attendance'].includes(op)) {
+      if (op === 'identity') s.member = button.dataset.member || s.me.id;
+      if (op === 'roster' || op === 'report' || op === 'attendance')
+        apply(await request('state', { code: s.room.code }));
+      open(op);
+      return;
+    }
+    if (op === 'gate') {
+      apply(await request('enrollment', { code: s.room.code, locked: !s.room.locked }));
+      draw('keep');
+      open('roster');
+      return;
+    }
+    if (op === 'allHere') {
+      for (const field of dialog.querySelectorAll('.rollRow select')) field.value = 'present';
+      return;
+    }
+    if (op === 'csv') {
+      saveFile(
+        new Blob([csvTable(screens(s, assets, qr).reportData())], { type: 'text/csv;charset=utf-8' }),
+        'PocketLesson-report.csv',
+      );
+      return;
+    }
     if (['createRoom', 'editRoom', 'join', 'share', 'new'].includes(op)) {
       s.selected = button.dataset.code ? s.rooms.find((r) => r.code === button.dataset.code) : s.room;
       open(op);
@@ -16614,8 +17576,14 @@ function init(assets, shared, privateSite = false) {
       draw('keep');
       return;
     }
+    if (op === 'clearInvite') {
+      s.pending = '';
+      cleanLocation();
+      draw();
+      return;
+    }
     if (op === 'home') {
-      s.page = '';
+      s.page = s.me ? '' : 'login';
       s.filter = false;
       s.lesson = '';
       draw();
@@ -16626,27 +17594,21 @@ function init(assets, shared, privateSite = false) {
       return;
     }
     if (op === 'logout') {
+      id('printStage')?.remove();
+      s.selected = null;
+      s.member = '';
       s.pending = '';
       cleanLocation();
       await signed(await request('logout'));
       return;
     }
-    if (op === 'demo-teacher' || op === 'demo-student') {
-      s.page = '';
-      const was = s.me?.demo && s.room ? s.room.code : null;
-      const originalLesson = s.lesson;
-      const result = await request('demo', { role: op.slice(5) });
-      if (was && result.rooms.some((o) => o.code === was) && result.room.code !== was) {
-        apply(await request('state', { code: was }));
-      } else apply(result);
-      s.filter = false;
-      if (!was && s.pending && s.me.role === 'student') {
-        await signed(result);
-        return;
+    if (op === 'retry') {
+      const result = await request('state');
+      if (result.me) await signed(result);
+      else {
+        apply(result);
+        draw();
       }
-      if (was === s.room?.code) s.lesson = originalLesson;
-      if (!current()) s.lesson = '';
-      draw();
       return;
     }
     if (op === 'refresh') {
@@ -16665,19 +17627,29 @@ function init(assets, shared, privateSite = false) {
       draw();
       return;
     }
-    if (op === 'print') {
-      window.print();
+    if (['print', 'printMine', 'printAll', 'sheet', 'printClass'].includes(op)) {
+      if (op === 'printMine') s.member = button.dataset.member || s.me.id;
+      if (op === 'printClass')
+        s.selected = button.dataset.code ? s.rooms.find((r) => r.code === button.dataset.code) : s.room;
+      await printDocument(op);
       return;
     }
     if (op === 'backToCard') {
-      open('share');
+      open(s.modal === 'identity' ? 'identity' : 'share');
       return;
     }
-    if (op === 'download' || op === 'saveCard') {
-      const chosen = s.selected || s.room;
-      const full = op === 'saveCard';
+    if (op === 'download' || op === 'saveCard' || op === 'pdf') {
+      const own = s.modal === 'identity';
+      const chosen = own ? s.room : s.selected || s.room;
+      const full = op !== 'download';
+      const member = own
+        ? s.me.role === 'teacher'
+          ? { name: chosen.members[s.member], id: chosen.passes[s.member] }
+          : { name: s.me.name, id: chosen.pass }
+        : null;
+      const serial = own ? member.id : chosen.code;
       const code = window.qrcode(0, 'M');
-      code.addData(shared ? inviteTarget(location.href, chosen.code) : 'PocketLesson:' + chosen.code);
+      code.addData(payload(own ? 'PLID:' + member.id : chosen.code));
       code.make();
       const n = code.getModuleCount();
       const matrix = document.createElement('canvas');
@@ -16689,7 +17661,14 @@ function init(assets, shared, privateSite = false) {
       for (let y = 0; y < n; y++)
         for (let x = 0; x < n; x++)
           if (code.isDark(y, x)) pen.fillRect((x + 4) * 24, (y + 4) * 24, 24, 24);
-      const canvas = full ? await renderCard(chosen, matrix) : matrix;
+      const canvas = full ? await renderCard(chosen, matrix, member) : matrix;
+      if (op === 'pdf') {
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.98));
+        if (!blob) throw Error('JPEG');
+        const pdf = cardPDF(new Uint8Array(await blob.arrayBuffer()), canvas.width, canvas.height);
+        saveFile(pdf, 'PocketLesson-' + (own ? 'ID-' : 'Card-') + serial + '.pdf');
+        return;
+      }
       const file = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!file) throw Error('PNG');
       if (!dialog.open) return;
@@ -16699,7 +17678,9 @@ function init(assets, shared, privateSite = false) {
       preview.className = 'cardPreview';
       const image = new Image();
       image.src = imageURL;
-      image.alt = (full ? t('Class card ', 'بطاقة الصف ') : 'QR ') + chosen.code;
+      image.alt =
+        (own ? t('Student ID ', 'هوية الطالب ') : full ? t('Class card ', 'بطاقة الصف ') : 'QR ') +
+        serial;
       const note = document.createElement('p');
       note.className = 'soft';
       note.textContent = t(
@@ -16707,7 +17688,7 @@ function init(assets, shared, privateSite = false) {
         'بالموبايل تگدر هم تحفظ الصورة بالضغط المطوّل عليها.',
       );
       const link = document.createElement('a');
-      link.download = 'PocketLesson-' + (full ? 'Card-' : 'QR-') + chosen.code + '.png';
+      link.download = 'PocketLesson-' + (own ? 'ID-' : full ? 'Card-' : 'QR-') + serial + '.png';
       link.href = imageURL;
       link.textContent = t('Download PNG', 'تنزيل الصورة');
       link.className = 'btn main';
@@ -16761,7 +17742,45 @@ function init(assets, shared, privateSite = false) {
       return;
     }
   }
-  async function renderCard(x, matrix) {
+  function saveFile(blob, name) {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = name;
+    const url = link.href;
+    (dialog.open ? dialog : document.body).append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  async function printDocument(op) {
+    id('printStage')?.remove();
+    const sheet = document.createElement('section');
+    sheet.id = 'printStage';
+    sheet.innerHTML = screens(s, assets, qr).printBody(op);
+    document.body.append(sheet);
+    try {
+      await Promise.all([...sheet.querySelectorAll('img')].map((im) => im.decode().catch(() => {})));
+      await document.fonts.ready;
+      if (typeof window.print !== 'function') throw Error('print');
+      const cleanup = () => {
+        sheet.remove();
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      setTimeout(cleanup, 90000);
+      window.print();
+    } catch (err) {
+      sheet.remove();
+      toast(
+        t(
+          'Open this page in a browser to print, or save the card as a PDF.',
+          'افتح الصفحة بالمتصفّح للطباعة، أو نزّل البطاقة بصيغة PDF.',
+        ),
+        true,
+      );
+    }
+  }
+  async function renderCard(x, matrix, member) {
     await document.fonts.ready;
     const canvas = document.createElement('canvas');
     canvas.width = 1200;
@@ -16799,23 +17818,21 @@ function init(assets, shared, privateSite = false) {
       458,
       64,
     );
-    text(
-      local(x.subject) + ' · ' + (x.demo ? t('Ms. Mariam Hassan', 'أ. مريم حسن') : x.teacher),
-      544,
-      43,
-    );
+    text(local(x.subject) + ' · ' + (member ? member.name : x.teacher), 544, 43);
     const modules = matrix.width / 24,
       side = Math.floor(800 / modules) * modules;
     g.imageSmoothingEnabled = false;
     g.drawImage(matrix, Math.floor((1200 - side) / 2), Math.floor(950 - side / 2), side, side);
     rect('#CEF478', 231, 1350, 738, 110, 51);
-    text(x.code, 1428, 60);
+    text(member ? member.id : x.code, 1428, 60);
     text(
-      privateSite
-        ? t('Private preview · ChatGPT', 'معاينة خاصة · ChatGPT')
-        : shared
-          ? t('Scan to join the class', 'امسح الرمز للانضمام إلى الصف')
-          : t('Local card · use the same browser', 'بطاقة محلية · استخدم نفس المتصفّح'),
+      member
+        ? t('Student ID · ' + x.teacher, 'هوية الطالب · ' + x.teacher)
+        : privateSite
+          ? t('Private preview · ChatGPT', 'معاينة خاصة · ChatGPT')
+          : shared
+            ? t('Scan to join the class', 'امسح الرمز للانضمام إلى الصف')
+            : t('Local card · use the same browser', 'بطاقة محلية · استخدم نفس المتصفّح'),
       1542,
       39,
       '#365f59',
@@ -16830,15 +17847,25 @@ function init(assets, shared, privateSite = false) {
       await signed(await request(op, d));
       return;
     }
+    if (op === 'attendance') {
+      apply(
+        await request(op, {
+          code: s.room.code,
+          lesson: s.lesson,
+          records: d,
+          version: Number(form.dataset.version),
+        }),
+      );
+      close();
+      draw('keep');
+      toast(t('Attendance saved', 'تم حفظ الحضور'));
+      return;
+    }
     if (op === 'join') {
       const code = inviteCode(d.join);
       if (!code) throw { code: 'code' };
       if (!s.me) {
         s.pending = code;
-        if (!shared && code === 'PL8K4M72') {
-          await signed(await request('demo', { role: 'student' }));
-          return;
-        }
         s.page = 'login';
         close();
         draw();
@@ -16959,11 +17986,25 @@ function init(assets, shared, privateSite = false) {
       ctx.drawImage(im, 0, 0, c.width, c.height);
       im.close();
       const found = window.jsQR(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+      if (input.id === 'scanID') {
+        const serial = /^PLID:([A-F0-9]{12})$/.exec(found?.data || '')?.[1];
+        const match =
+          serial && Object.keys(s.room.passes || {}).find((id) => s.room.passes[id] === serial);
+        const box =
+          match &&
+          Array.from(dialog.querySelectorAll('.rollRow select')).find((el) => el.name === match);
+        if (!box) throw { code: 'wrongID' };
+        box.value = 'present';
+        box.focus();
+        toast(t('Present · ', 'حاضر · ') + s.room.members[match]);
+        return;
+      }
       const code = inviteCode(found?.data || '');
       if (!/^[A-Z2-9]{8}$/.test(code)) throw Error();
       id('join').value = code;
       toast(t('Code ready. Choose Join.', 'انقرا الرمز. اضغط انضم.'));
-    } catch {
+    } catch (error) {
+      if (error?.code === 'wrongID') throw error;
       throw { code: 'qr' };
     }
   }
@@ -16974,6 +18015,15 @@ function init(assets, shared, privateSite = false) {
   document.addEventListener('submit', (ev) => {
     ev.preventDefault();
     guarded(() => onSubmit(ev.target));
+  });
+  document.addEventListener('input', (ev) => {
+    if (ev.target.id === 'rosterSearch') {
+      const term = ev.target.value.toLowerCase().trim();
+      const items = Array.from(dialog.querySelectorAll('.memberRow'));
+      for (const item of items)
+        item.hidden = !item.querySelector('div').textContent.toLowerCase().includes(term);
+      id('noMatch').hidden = items.some((item) => !item.hidden);
+    }
   });
   document.addEventListener('change', (ev) => {
     const a = ev.target;
@@ -17002,19 +18052,66 @@ function init(assets, shared, privateSite = false) {
         s.lesson = '';
         draw();
       });
-    if (a.id === 'readQR') guarded(() => readPhoto(a));
+    if (a.id === 'readQR' || a.id === 'scanID') guarded(() => readPhoto(a));
   });
   dialog.addEventListener('cancel', (e) => {
     e.preventDefault();
     close();
   });
+  // Reload roster and homework lists when a learner returns to an idle dashboard.
+  let refreshing = false;
+  async function syncDashboard() {
+    const idle = () =>
+      shared &&
+      !!s.me &&
+      !!s.room &&
+      !s.lesson &&
+      !busy &&
+      !dialog.open &&
+      !document.hidden &&
+      s.page !== 'settings' &&
+      !root.querySelector('input:focus,select:focus,textarea:focus');
+    if (refreshing || !idle()) return;
+    const generation = actionId;
+    refreshing = true;
+    try {
+      // Background reads must never eat a click or overwrite a later sign-in.
+      const next = await request('state', { code: s.room.code }, null, true);
+      if (generation !== actionId || !idle()) return;
+      const reconnect = !s.ready;
+      s.ready = true;
+      if (
+        reconnect ||
+        next.me?.id !== s.me.id ||
+        JSON.stringify(next.room) !== JSON.stringify(s.room) ||
+        JSON.stringify(next.rooms) !== JSON.stringify(s.rooms)
+      ) {
+        apply(next);
+        draw('keep');
+        if (next.me) toast(t('Class updated', 'تحدّث الصف'));
+      }
+    } catch {
+      if (generation !== actionId || !idle()) return;
+      s.ready = false;
+      const status = id('dbstatus');
+      if (status) {
+        status.classList.add('notReady');
+        status.textContent = t(
+          'Could not refresh. Try again.',
+          'تعذّر تحديث الصف. اضغط للمحاولة مجدداً.',
+        );
+      }
+    } finally {
+      refreshing = false;
+    }
+  }
+  if (shared && typeof window.setInterval === 'function') {
+    window.setInterval(syncDashboard, 30000);
+    document.addEventListener('visibilitychange', syncDashboard);
+  }
   draw();
   return guarded(async () => {
-    let result = await request('state');
-    if (!result.me && shared && params.get('sample') === '1') {
-      result = await request('demo', { role: 'student' });
-      cleanLocation();
-    }
+    const result = await request('state');
     if (result.me) await signed(result);
     else {
       apply(result);

@@ -70,7 +70,7 @@ test('Private preview • two active users, upload playback, role separation, pr
     env.close();
   }
 });
-test('Exact compiled worker starts, renders private mode and switches an isolated demo pair', async () => {
+test('Exact compiled worker starts, renders private mode and refuses old guest URLs', async () => {
   const env = testSpace();
   try {
     const entry = (
@@ -79,13 +79,16 @@ test('Exact compiled worker starts, renders private mode and switches an isolate
     const page = await (await entry.fetch(new Request('https://test.example/'), env)).text();
     assert.ok(page.includes(',true,true);'));
     const call = user(env, 'one', entry.fetch);
-    const t = await call('demo', { role: 'teacher' });
+    await assert.rejects(call('demo', { role: 'student' }), { code: 'auth' });
+    assert.equal((await call('state')).me, null);
+    await call('register', person('testuser', 'teacher'));
     const b = await call('createRoom', group);
-    await call('publish', { ...task, code: b.room.code });
-    const s = await call('demo', { role: 'student' });
-    assert.equal(s.rooms.length, 2);
-    assert.notEqual(s.room.code, t.room.code);
-    assert.equal(s.room.lessons.length, 1);
+    const post = await call('publish', { ...task, code: b.room.code });
+    assert.equal(post.room.lessons.length, 1);
+    const student = user(env, 'one', entry.fetch);
+    await student('register', person('learner'));
+    const enrolled = await student('join', { code: b.room.code });
+    assert.equal(enrolled.room.lessons.length, 1);
   } finally {
     env.close();
   }

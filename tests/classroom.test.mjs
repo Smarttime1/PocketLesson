@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { createSchool } from '../server/database.mjs';
 import { handler } from '../server/http.mjs';
 import { portable } from '../src/local.mjs';
-import { classroom, demoClass, cleanCode, randomCode, videoSource } from '../src/core.mjs';
+import { demoClass } from './fixture.mjs';
+import { classroom, cleanCode, randomCode, videoSource } from '../src/core.mjs';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'pocketlesson-test-'));
 const profile = (name, role = 'student') => ({
@@ -41,14 +42,25 @@ function memoryStore() {
   };
 }
 async function walkthrough(call) {
-  const teacher = await call('demo', { role: 'teacher' });
+  const t = profile('creator', 'teacher'),
+    u = profile('learner');
+  await call('register', t);
+  await call('createRoom', group);
+  await call('publish', lesson);
+  const teacher = await call('publish', lesson);
+  const switchTo = async (who) => {
+    await call('logout');
+    return call('login', who);
+  };
   assert.equal(teacher.room.lessons.length, 2);
   const code = teacher.room.code;
   const after = await call('publish', lesson);
   assert.equal(after.room.code, code);
   assert.equal(after.room.lessons.length, 3);
   const id = after.room.lessons[0].id;
-  const learner = await call('demo', { role: 'student' });
+  await call('logout');
+  await call('register', u);
+  const learner = await call('join', { code });
   assert.equal(learner.room.lessons[0].id, id);
   assert.equal(learner.room.code, code);
   assert.ok(!learner.room.members);
@@ -58,7 +70,7 @@ async function walkthrough(call) {
   const first = await call('submit', { ...ctx, answer: 'It goes faster.' });
   assert.equal(first.room.lessons[0].mine.state, 'sent');
   await assert.rejects(call('submit', { ...ctx, answer: 'Second' }), { code: 'submitted' });
-  const dashboard = await call('demo', { role: 'teacher' });
+  const dashboard = await switchTo(t);
   const published = dashboard.room.lessons[0];
   assert.equal(published.work[student].answer, 'It goes faster.');
   assert.equal(published.questions[0].second, 6);
@@ -68,18 +80,18 @@ async function walkthrough(call) {
     text: 'Keep the force constant.',
   });
   await call('review', { ...ctx, student, decision: 'revise', attempt: 1, feedback: 'Use a = F/m.' });
-  const back = await call('demo', { role: 'student' });
+  const back = await switchTo(u);
   assert.equal(back.room.lessons[0].questions[0].reply, 'Keep the force constant.');
   assert.equal(back.room.lessons[0].mine.feedback, 'Use a = F/m.');
   const second = await call('submit', { ...ctx, answer: 'The acceleration halves.' });
   assert.equal(second.room.lessons[0].mine.attempt, 2);
-  await call('demo', { role: 'teacher' });
+  await switchTo(t);
   await assert.rejects(
     call('review', { ...ctx, student, attempt: 1, decision: 'done', feedback: 'Outdated' }),
     { code: 'stale' },
   );
   await call('review', { ...ctx, student, attempt: 2, decision: 'done', feedback: 'Exactly.' });
-  const finished = await call('demo', { role: 'student' });
+  const finished = await switchTo(u);
   assert.equal(finished.room.lessons[0].mine.state, 'done');
   assert.equal(finished.room.lessons[0].mine.feedback, 'Exactly.');
   assert.equal(finished.room.code, teacher.room.code);
@@ -90,7 +102,7 @@ test('Both roles complete the entire review loop in the portable file', async ()
   const reopened = await portable(store)('state');
   assert.equal(reopened.room.lessons[0].mine.state, 'done');
 });
-test('Restricted storage still permits an explicitly temporary guest run', async () => {
+test('Registration in temporary memory is labelled and isolated', async () => {
   const guest = portable(undefined);
   assert.ok((await guest('state')).volatile);
   await walkthrough(guest);
@@ -187,18 +199,23 @@ test('Two student sessions and teacher session share a card but never see each o
     s.close();
   }
 });
-test('Independent demo visits are isolated and class requests reject invalid inputs', async () => {
+test('Anonymous use is refused, account membership and input checks are enforced', async () => {
   const s = createSchool();
   try {
-    const a = await s.act('demo', { role: 'teacher' }),
-      b = await s.act('demo', { role: 'student' });
-    assert.notEqual(a.value.room.code, b.value.room.code);
+    await assert.rejects(s.act('demo', { role: 'teacher' }), { code: 'auth' });
+    const t = await s.act('register', profile('test1', 'teacher')),
+      a = await s.act('createRoom', group, t.token),
+      b = await s.act('register', profile('test2'));
     await assert.rejects(s.act('state', { code: a.value.room.code }, b.token), { code: 'access' });
-    await assert.rejects(s.act('publish', { ...lesson, due: '2027-02-30' }, a.token), { code: 'date' });
-    await assert.rejects(s.act('publish', { ...lesson, title: '  ' }, a.token), { code: 'invalid' });
-    const ctx = { lesson: b.value.room.lessons[0].id };
-    await assert.rejects(s.act('ask', { ...ctx, text: '?', second: 15 }, b.token), { code: 'invalid' });
-    assert.equal((await s.act('state', {}, a.token)).value.room.lessons.length, 2);
+    await assert.rejects(s.act('publish', { ...lesson, due: '2027-02-30' }, t.token), { code: 'date' });
+    await assert.rejects(s.act('publish', { ...lesson, title: ' ' }, t.token), { code: 'invalid' });
+    const fresh = await s.act('publish', lesson, t.token);
+    await s.act('join', { code: a.value.room.code }, b.token);
+    await assert.rejects(
+      s.act('ask', { lesson: fresh.value.room.lessons[0].id, text: '?', second: 15 }, b.token),
+      { code: 'invalid' },
+    );
+    assert.equal((await s.act('state', {}, t.token)).value.room.lessons.length, 1);
   } finally {
     s.close();
   }
@@ -229,7 +246,7 @@ test('HTTP handler uses a scoped session, does not expose storage and rejects fo
       method: 'POST',
       url: '/api',
       headers,
-      body: JSON.stringify({ op: 'demo', data: { role: 'teacher' } }),
+      body: JSON.stringify({ op: 'register', data: profile('httpuser', 'teacher') }),
     };
     assert.equal((await f({ method: 'GET', url: '/?join=ABCDEFGH', headers: {} })).body, 'test shell');
     assert.equal((await f({ method: 'GET', url: '/.data/school.sqlite', headers: {} })).status, 404);
@@ -257,7 +274,10 @@ test('Uploaded MP4 stays in the room and supports byte ranges, including suffix 
   const s = createSchool(),
     f = handler(s, 'test shell');
   try {
-    const owner = await s.act('demo', { role: 'teacher' });
+    const owner = await s.act('register', profile('uploader', 'teacher'));
+    owner.value = (await s.act('createRoom', group, owner.token)).value;
+    await s.act('publish', lesson, owner.token);
+    await s.act('publish', lesson, owner.token);
     const file = readFileSync(new URL('../public/assets/force.mp4', import.meta.url));
     const form = new FormData();
     form.set('data', JSON.stringify({ ...lesson, media: 'file' }));
@@ -277,7 +297,7 @@ test('Uploaded MP4 stays in the room and supports byte ranges, including suffix 
     assert.equal(posted.status, 200);
     const fresh = JSON.parse(posted.body).room.lessons[0];
     assert.equal(fresh.media, 'file');
-    const other = await s.act('demo', { role: 'student' });
+    const other = await s.act('register', profile('vidlearner'));
     const req = { method: 'GET', url: '/media/' + fresh.id, headers: {} };
     const media = (token, range) => f({ ...req, headers: { range, cookie: 'plsid=' + token } });
     assert.equal((await media(other.token)).status, 404);
@@ -309,7 +329,10 @@ test('Local video adapter stores a clip separately, rejects unsupported clips an
   const blobs = new Map();
   const store = { put: async (k, v) => blobs.set(k, v), remove: async (k) => blobs.delete(k) };
   const call = portable(memoryStore(), globalThis.crypto, store);
-  await call('demo', { role: 'teacher' });
+  await call('register', profile('testUpload', 'teacher'));
+  await call('createRoom', group);
+  await call('publish', lesson);
+  await call('publish', lesson);
   const file = readFileSync(new URL('../public/assets/speed.mp4', import.meta.url));
   const l = await call('publish', { ...lesson, media: 'file' }, new Blob([file]));
   const id = l.room.lessons[0].id;

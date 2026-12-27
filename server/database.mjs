@@ -2,15 +2,7 @@ import { clipType } from '../src/media.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, randomUUID, scrypt, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
-import {
-  check,
-  ClassroomError,
-  credentials,
-  demoClass,
-  account,
-  classroom,
-  randomCode,
-} from '../src/core.mjs';
+import { check, ClassroomError, credentials, account, classroom, randomCode } from '../src/core.mjs';
 const derive = promisify(scrypt);
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 const LIFE = 7 * 86400 * 1000;
@@ -101,23 +93,18 @@ export function createSchool(path = ':memory:') {
       });
     }
     return tx(() => {
-      const s = sql('SELECT * FROM sessions WHERE token=? AND expiry>?').get(hash, Date.now());
+      const s = sql('SELECT * FROM sessions WHERE token=? AND expiry>? AND pair IS NULL').get(
+        hash,
+        Date.now(),
+      );
       if (op === 'logout') {
         sql('DELETE FROM sessions WHERE token=?').run(hash);
         return { token: '', value: { me: null } };
       }
-      if (op === 'demo') {
-        check(['teacher', 'student'].includes(p.role));
-        check(!s || s.pair, 'access');
-        let pair;
-        if (s?.pair) {
-          pair = JSON.parse(s.pair);
-        } else {
-          const ex = demoClass(unique(), randomUUID, Date.now());
-          repo.put(ex.room);
-          pair = ex.pair;
-        }
-        return start(pair[p.role], pair);
+      check(op !== 'demo', 'auth');
+      if (s?.pair) {
+        if (op === 'state') return { token: '', value: { me: null } };
+        throw new ClassroomError('auth');
       }
       if (!s && op === 'state') return { value: { me: null } };
       check(s, 'auth');
@@ -139,7 +126,7 @@ export function createSchool(path = ':memory:') {
     });
   }
   function recording(lesson, raw = '') {
-    const actor = sql('SELECT identity FROM sessions WHERE token=? AND expiry>?').get(
+    const actor = sql('SELECT identity FROM sessions WHERE token=? AND expiry>? AND pair IS NULL').get(
       digest(raw),
       Date.now(),
     );

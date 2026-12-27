@@ -1,8 +1,8 @@
-import { credentials, account, demoClass, randomCode, check, classroom } from './core.mjs';
+import { credentials, account, randomCode, check, classroom } from './core.mjs';
 
 import { clipType } from './media.mjs';
 // A local classroom is a sandbox. Its owner can inspect or change all browser data.
-export function portable(storage, webCrypto = globalThis.crypto, clips = null) {
+export function portable(storage, webCrypto = globalThis.crypto, clips = null, sessions = null) {
   const key = 'pocketlesson.v1';
   let saved = '',
     volatile = false;
@@ -33,20 +33,15 @@ export function portable(storage, webCrypto = globalThis.crypto, clips = null) {
   async function run(op, p = {}, clip = null) {
     if (!volatile) saved = storage.getItem(key) || '';
     const db = saved ? JSON.parse(saved) : { accounts: [], rooms: [], me: null, pair: null };
-    // Preserve the student's original membership when upgrading a v1 demo.
-    if (db.pair && !db.pair.teacher.peer) {
-      const t = db.pair.teacher;
-      t.peer = db.pair.student.id;
-      t.school ??= 'مدرسة الأفق';
-      t.kind ??= 'public';
-      const original = db.rooms.find((x) => x.code === 'PL8K4M72' && x.owner === t.id);
-      if (original) {
-        original.school ??= ['Horizon School', 'مدرسة الأفق'];
-        original.kind ??= 'public';
-        original.section ??= ['A', 'أ'];
-      }
-      if (db.me?.id === t.id) db.me = t;
+    if (sessions) {
+      let session;
+      try {
+        session = sessions.getItem('pl.offline.user');
+      } catch {}
+      db.me = db.accounts.find((x) => x.me.id === session)?.me || null;
     }
+    if (db.me?.demo) db.me = null;
+    check(op !== 'demo', 'auth');
     const repo = {
       unique: () => unique(),
       list(id) {
@@ -67,15 +62,6 @@ export function portable(storage, webCrypto = globalThis.crypto, clips = null) {
       return code;
     };
     if (op === 'logout') db.me = null;
-    if (op === 'demo') {
-      check(['teacher', 'student'].includes(p.role) && (!db.me || db.me.demo), 'access');
-      if (!db.pair) {
-        const ex = demoClass('PL8K4M72', uid, Date.now());
-        repo.put(ex.room);
-        db.pair = ex.pair;
-      }
-      db.me = db.pair[p.role];
-    }
     if (op === 'register' || op === 'login') {
       const login = credentials(p);
       const old = db.accounts.find((a) => a.login === login);
@@ -91,7 +77,7 @@ export function portable(storage, webCrypto = globalThis.crypto, clips = null) {
         db.me = old.me;
       }
     }
-    const action = ['login', 'register', 'demo', 'logout'].includes(op) ? 'state' : op;
+    const action = ['login', 'register', 'logout'].includes(op) ? 'state' : op;
     if (!db.me) check(action === 'state', 'auth');
     const result = db.me
       ? classroom(repo, db.me, action, action === op ? p : {}, uid, Date.now(), Boolean(clip))
@@ -103,6 +89,8 @@ export function portable(storage, webCrypto = globalThis.crypto, clips = null) {
       fileId = result.room.lessons[0].id;
       await clips.put(fileId, new Blob([clip], { type: mime }));
     }
+    const currentAccount = db.me;
+    if (sessions) db.me = null;
     if (op !== 'state') {
       if (!volatile) {
         if ((storage.getItem(key) || '') !== saved) {
@@ -118,6 +106,10 @@ export function portable(storage, webCrypto = globalThis.crypto, clips = null) {
         }
         saved = next;
       } else saved = JSON.stringify(db);
+    }
+    if (sessions && ['register', 'login', 'logout'].includes(op)) {
+      if (currentAccount) sessions.setItem('pl.offline.user', currentAccount.id);
+      else sessions.removeItem('pl.offline.user');
     }
     return { ...result, volatile };
   }

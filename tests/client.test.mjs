@@ -1,3 +1,4 @@
+import { person, group } from './scenarios.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -54,7 +55,9 @@ test('Both languages render class, student, teacher, upload, invite, sign-in and
   });
   const qr = (code) => qrImage('PocketLesson:' + code, encode),
     assets = { logo: 'logo.svg', forcePoster: 'a', speedPoster: 'b', force: 'f', speed: 's' };
-  const x = { ...(await call('demo', { role: 'teacher' })) };
+  const t = person('Teacher', 'teacher');
+  await call('register', t);
+  const x = await call('createRoom', group);
   const title = 'A < B & "</h1><img src=x>';
   const { room } = await call('publish', {
     media: 'speed',
@@ -63,20 +66,26 @@ test('Both languages render class, student, teacher, upload, invite, sign-in and
     body: 'Speed is distance over time.',
   });
   const ctx = { code: room.code, lesson: room.lessons[0].id };
-  const s = await call('demo', { role: 'student' });
+  await call('logout');
+  await call('register', person('Student'));
+  const s = await call('join', { code: room.code });
   await call('ask', { ...ctx, second: 4, text: 'Why?' });
   const a = await call('submit', { ...ctx, answer: '<script>unsafe</script>' });
-  const reviewed = await call('demo', { role: 'teacher' });
+  await call('logout');
+  const reviewed = await call('login', t);
   for (const lang of ['en', 'ar']) {
     for (const item of [{ me: null }, x, s, a, reviewed]) {
       const page = (lesson) => screens({ ...item, lang, lesson }, assets, qr).screen();
       const base = page();
       assert.match(base, /PocketLesson/);
       assert.doesNotMatch(base, /undefined|NaN|<img src=x>/);
-      if (!item.me) assert.match(base, /data-do="demo-teacher"/);
+      if (!item.me) {
+        assert.match(base, /data-form="login"/);
+        assert.doesNotMatch(base, /data-do="demo-/);
+      }
       if (item.me?.role === 'teacher') assert.match(base, /data-do="share"/);
       if (item.me?.role === 'student') assert.match(base, /data-do="filter"/);
-      if (item.room?.lessons[0].id === ctx.lesson) {
+      if (item.room?.lessons[0]?.id === ctx.lesson) {
         const detail = page(ctx.lesson);
         assert.match(detail, /<video controls playsinline/);
         assert.doesNotMatch(detail, /<script>|<img src=x>/);
@@ -121,7 +130,7 @@ test('Single-file output ships its own scripts, fonts, licensed assets and both 
 });
 
 // Pure Node event-handler integration. This is not a browser or layout test.
-test('Built application boots, publishes, switches roles, submits and reconnects to a review in Node', async () => {
+test('Built application requires two logins for a publish, submit and review cycle', async () => {
   const html = buildPage();
   const listeners = {};
   const el = () => ({
@@ -176,7 +185,21 @@ test('Built application boots, publishes, switches roles, submits and reconnects
   ctx.window = ctx;
   ctx.self = ctx;
   for (const [, js] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) runInNewContext(js, ctx);
-  const settle = () => new Promise((resolve) => setImmediate(resolve));
+  let busy = false;
+  doc.body.setAttribute = (k) => {
+    if (k === 'aria-busy') busy = true;
+  };
+  doc.body.removeAttribute = (k) => {
+    if (k === 'aria-busy') busy = false;
+  };
+  const settle = async () => {
+    const deadline = Date.now() + 15000;
+    do {
+      await new Promise((r) => setTimeout(r, 5));
+      assert.ok(Date.now() < deadline);
+    } while (busy);
+  };
+
   const click = async (cmd, opts = {}) => {
     listeners.click({ target: { closest: () => ({ dataset: { do: cmd, ...opts } }) } });
     await settle();
@@ -186,8 +209,14 @@ test('Built application boots, publishes, switches roles, submits and reconnects
     await settle();
   };
   await settle();
-  assert.match(app.innerHTML, /Missed class/);
-  await click('demo-teacher');
+  assert.match(app.innerHTML, /data-form="login"/);
+  const t = person('Owner1', 'teacher'),
+    u = person('Student2');
+  await click('register');
+  await submit('register', t);
+  await submit('createRoom', group);
+  const code = panel.innerHTML.match(/classCode">([A-Z2-9]{8})/)[1];
+  await click('close');
   assert.match(app.innerHTML, /New lesson/);
   await click('new');
   assert.ok(panel.open);
@@ -200,22 +229,31 @@ test('Built application boots, publishes, switches roles, submits and reconnects
   });
   assert.match(app.innerHTML, /Today’s test/);
   assert.equal(panel.open, false);
-  await click('demo-student');
+  await click('logout');
+  await submit('register', u);
+  await submit('join', { join: code });
+  const first = async () =>
+    click('lesson', { id: app.innerHTML.match(/data-do="lesson" data-id="([^"]+)"/)[1] });
+  await first();
   assert.match(app.innerHTML, /data-form="submit"/);
   await submit('submit', { answer: 'Test answer' });
   assert.match(app.innerHTML, /Test answer/);
-  await click('demo-teacher');
+  await click('logout');
+  await submit('login', t);
+  await first();
   assert.match(app.innerHTML, /Test answer/);
   const id = app.innerHTML.match(/data-student="([^"]+)"/)[1];
   await submit('review', { decision: 'done', feedback: 'Well done' }, { student: id, attempt: '1' });
-  await click('demo-student');
+  await click('logout');
+  await submit('login', u);
+  await first();
   assert.match(app.innerHTML, /Well done/);
   await click('lang');
   assert.match(app.innerHTML, /تم التصحيح/);
   await click('home');
   assert.match(app.innerHTML, /اللي فاتني/);
   await click('logout');
-  assert.match(app.innerHTML, /غبت عن الحصة/);
+  assert.match(app.innerHTML, /تسجيل الدخول/);
 });
 
 test('The downloadable demo exactly matches a fresh build of the source', () => {

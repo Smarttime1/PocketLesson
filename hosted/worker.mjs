@@ -6,7 +6,6 @@ import {
   roomKey,
   credentials,
   randomCode,
-  demoClass,
 } from '../src/core.mjs';
 import { clipLimit, clipType } from '../src/media.mjs';
 
@@ -71,7 +70,8 @@ export async function serve(request, env, page) {
           now,
         ).first()
       : null;
-    const actor = session ? JSON.parse(session.profile) : null;
+    const actor = session && !session.pair ? JSON.parse(session.profile) : null;
+    if (actor?.demo) throw new ClassroomError('auth');
     const film = /^\/media\/([A-Z2-9]{8})\/([0-9a-f-]{36})$/.exec(url.pathname);
     if (request.method === 'GET' && film) {
       check(actor, 'auth');
@@ -117,23 +117,16 @@ export async function serve(request, env, page) {
       if (session) await sql('DELETE FROM pl_profile_session WHERE space=? AND ticket=?', ticket).run();
       return reply({ me: null, profileTicket: '' });
     }
-    if (!actor && op === 'state') return reply({ me: null, profileTicket: '' });
+    check(op !== 'demo', 'auth');
+    if (!actor && op === 'state') {
+      await sql('SELECT 1 AS available FROM pl_account WHERE space=? LIMIT 1').first();
+      return reply({ me: null, profileTicket: '' });
+    }
     let me = actor,
-      pair = session?.pair ? JSON.parse(session.pair) : null,
-      newSession = false,
-      extra = null;
+      newSession = false;
     const uid = () => crypto.randomUUID();
     const unique = () => randomCode(randomBytes(8));
-    if (op === 'demo') {
-      check(['student', 'teacher'].includes(p.role) && (!me || !!pair), 'access');
-      if (!pair) {
-        const demo = demoClass(unique(), uid, now);
-        pair = demo.pair;
-        extra = demo.room;
-      }
-      me = pair[p.role];
-      newSession = true;
-    } else if (op === 'login' || op === 'register') {
+    if (op === 'login' || op === 'register') {
       const login = credentials(p);
       const old = await sql('SELECT * FROM pl_account WHERE space=? AND login=?', login).first();
       const salt = op === 'login' && old ? old.salt : hex(randomBytes(16));
@@ -153,7 +146,6 @@ export async function serve(request, env, page) {
         ).run();
         check(made.meta.changes === 1, 'taken');
       }
-      pair = null;
       newSession = true;
     }
     check(me, 'auth');
@@ -167,8 +159,7 @@ export async function serve(request, env, page) {
       ).all()
     ).results;
     const all = rows.map((o) => ({ ...o, room: JSON.parse(o.body) }));
-    let dirty = extra;
-    if (extra) all.unshift({ version: 0, room: extra });
+    let dirty = null;
     const repo = {
       unique,
       list: (id) =>
@@ -215,7 +206,7 @@ export async function serve(request, env, page) {
           'INSERT INTO pl_profile_session(space,ticket,profile,pair,expiry) VALUES (?,?,?,?,?)',
           await hash(token),
           JSON.stringify(me),
-          pair ? JSON.stringify(pair) : null,
+          null,
           now + 86400000,
         ),
       ]);

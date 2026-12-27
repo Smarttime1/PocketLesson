@@ -1,6 +1,7 @@
 // Optional full card round trip using a software canvas. No requests leave this process.
 // Run from the repository root with the optional renderer described in README.md.
 import { createCanvas, loadImage, Image, GlobalFonts } from '@napi-rs/canvas';
+import { writeFileSync } from 'node:fs';
 import { testSpace } from './adapter.mjs';
 import { bundle } from '../hosted/build.mjs';
 
@@ -44,6 +45,8 @@ function session(url) {
       if (n === 'aria-busy') busy = false;
     },
     focus() {},
+    click() {},
+    remove() {},
     append(...items) {
       for (const el of items) if (el.download) result.link = el;
     },
@@ -67,7 +70,11 @@ function session(url) {
     createElement(kind) {
       if (kind !== 'canvas') return elem(kind);
       const c = createCanvas(1, 1);
-      c.toBlob = (cb) => {
+      c.toBlob = (cb, mime) => {
+        if (mime === 'image/jpeg') {
+          cb(new Blob([c.toBuffer('image/jpeg', 98)], { type: mime }));
+          return;
+        }
         latestPNG = c.toBuffer('image/png');
         cb(new Blob([latestPNG], { type: 'image/png' }));
       };
@@ -166,7 +173,7 @@ function session(url) {
 try {
   const T = session(site);
   await T.settle();
-  assert.ok(T.screen().includes('جرّب كمدرّس'));
+  assert.ok(T.screen().includes('تسجيل الدخول'));
   await T.click('register');
   const teacher = {
     role: 'teacher',
@@ -191,6 +198,11 @@ try {
     subject: 'الفيزياء',
   };
   const { room } = await T.submit('createRoom', klass);
+  await T.click('pdf');
+  assert.match(T.link.download, /\.pdf$/);
+  const bytes = Buffer.from(await (await fetch(T.link.href)).arrayBuffer());
+  assert.equal(bytes.subarray(0, 8).toString(), '%PDF-1.4');
+  if (process.env.PL_TEST_PDF) writeFileSync(process.env.PL_TEST_PDF, bytes);
   await T.click('saveCard');
   assert.ok(latestPNG?.length > 5000, T.fields.toast.textContent || 'PNG missing');
   assert.equal(T.link.download, 'PocketLesson-Card-' + room.code + '.png');
@@ -242,11 +254,25 @@ try {
   assert.equal(joined.room.code, room.code);
   assert.equal(joined.rooms.length, 1);
   assert.equal(joined.room.lessons[0].id, lesson.id);
+  await S.click('identity');
+  assert.match(S.fields.panel.innerHTML, /طباعة الهوية/);
+  await S.click('saveCard');
+  const idCard = await loadImage(latestPNG);
+  scanCtx.getContext('2d').drawImage(idCard, 0, 0);
+  const idPayload = S.ctx.jsQR(
+    scanCtx.getContext('2d').getImageData(0, 0, 1200, 1660).data,
+    1200,
+    1660,
+  ).data;
+  assert.equal(idPayload, 'PLID:' + joined.room.pass);
+  assert.ok(!idPayload.includes(room.code));
+  await S.click('close');
+  console.log('PASS 3: Saved classroom PDF and read the membership-only payload of the student ID.');
   await S.click('lesson', { id: lesson.id });
   await S.submit('ask', { text: 'هل تغيّرت القوة؟' }, { second: '9' });
   await S.submit('submit', { answer: 'ينخفض التسارع إلى نصف قيمته' });
   console.log(
-    'PASS 3: A second profile signed up with this card, saw the new lesson, asked at 00:09 and submitted a solution.',
+    'PASS 4: A second profile signed up with this card, saw the new lesson, asked at 00:09 and submitted a solution.',
   );
   assert.equal((await T.click('chooseRoom', { code: b.code })).room.lessons.length, 0);
   const refreshed = await T.click('chooseRoom', { code: room.code });
@@ -254,8 +280,15 @@ try {
   const uid = Object.keys(latest.work)[0];
   assert.equal(latest.questions[0].second, 9);
   await T.click('lesson', { id: lesson.id });
+  await T.click('attendance');
+  await T.submit('attendance', { [uid]: 'absent' }, { version: '0' });
+  assert.ok(T.screen().includes('الغياب 1'));
   await T.submit('reply', { text: 'القوة ثابتة' }, { question: latest.questions[0].id });
-  await T.submit('review', { decision: 'done', feedback: 'جواب صحيح' }, { student: uid, attempt: '1' });
+  await T.submit(
+    'review',
+    { decision: 'done', feedback: 'جواب صحيح', score: '10' },
+    { student: uid, attempt: '1' },
+  );
   await S.click('logout');
   const back = await S.submit('login', { username: student.username, password: student.password });
   assert.equal(back.room.lessons[0].mine.feedback, 'جواب صحيح');
@@ -263,17 +296,23 @@ try {
   await S.click('lesson', { id: lesson.id });
   assert.ok(S.screen().includes('جواب صحيح') && S.screen().includes('القوة ثابتة'));
   console.log(
-    'PASS 4: Section B stayed empty. After logout and login, section A student saw the review and the timestamped reply.',
+    'PASS 5: Section B stayed empty. After logout and login, section A student saw the review and the timestamped reply.',
   );
   await T.click('logout');
   assert.equal((await T.submit('login', teacher)).rooms.length, 2);
   const L = session(url);
   await L.settle();
   await L.click('login');
+  assert.equal(back.room.lessons[0].mine.score, 10);
+  assert.equal(back.room.lessons[0].attendance, 'absent');
+  assert.ok(S.screen().includes('10 / 10'));
+  console.log(
+    'PASS 6: Saved an absence, confirmed student-visible grade 10/10 and persisted the feedback across sessions.',
+  );
   const viaURL = await L.submit('login', student);
   assert.equal(viaURL.room.code, room.code);
   console.log(
-    'PASS 5: Teacher login restored both classes. Direct link in a fresh session opened the correct class on student login.',
+    'PASS 7: Teacher login restored both classes. Direct link in a fresh session opened the correct class on student login.',
   );
 } finally {
   env.close();
