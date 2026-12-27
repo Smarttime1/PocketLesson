@@ -11,7 +11,7 @@ export function init(assets, shared, privateSite = false) {
   try {
     memory = window.localStorage;
   } catch {}
-  let lang = (navigator.language || '').startsWith('ar') ? 'ar' : 'en';
+  let lang = privateSite || (navigator.language || '').startsWith('ar') ? 'ar' : 'en';
   try {
     lang = memory?.getItem('pl.language') || lang;
   } catch {}
@@ -31,7 +31,7 @@ export function init(assets, shared, privateSite = false) {
     pending: inviteCode(params.get('join') || '').slice(0, 40),
   };
   const t = (a, b) => (s.lang === 'ar' ? b : a);
-  let clipURL, store;
+  let clipURL, imageURL, store;
   try {
     store = clipStore(globalThis.indexedDB);
   } catch {}
@@ -222,13 +222,20 @@ export function init(assets, shared, privateSite = false) {
     }
     window.scrollTo(0, at === 'keep' ? y : 0);
   }
+  function clearExport() {
+    if (imageURL) URL.revokeObjectURL(imageURL);
+    imageURL = null;
+    if (dialog.classList) dialog.classList.remove('exporting');
+  }
   function close() {
+    clearExport();
     if (id('toast').parentNode === dialog) document.body.append(id('toast'));
     id('toast').hidden = true;
     s.modal = '';
     dialog.close();
   }
   function open(name) {
+    clearExport();
     if (id('toast').parentNode === dialog) document.body.append(id('toast'));
     id('toast').hidden = true;
     s.modal = name;
@@ -403,25 +410,58 @@ export function init(assets, shared, privateSite = false) {
       window.print();
       return;
     }
+    if (op === 'backToCard') {
+      open('share');
+      return;
+    }
     if (op === 'download' || op === 'saveCard') {
-      const image = new Image();
-      const source = dialog.querySelector('.qr').cloneNode(true);
-      const size = source.viewBox.baseVal.width * 24;
-      source.setAttribute('width', String(size));
-      source.setAttribute('height', String(size));
-      const src = new XMLSerializer().serializeToString(source);
-      image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src);
-      await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = size;
-      canvas.getContext('2d').drawImage(image, 0, 0, size, size);
-      const link = document.createElement('a');
       const chosen = s.selected || s.room;
-      link.download = 'PocketLesson-' + (op === 'saveCard' ? 'Card-' : 'QR-') + chosen.code + '.png';
-      link.href = op === 'saveCard' ? await renderCard(chosen, canvas) : canvas.toDataURL();
-      dialog.append(link);
-      link.click();
-      link.remove();
+      const full = op === 'saveCard';
+      const code = window.qrcode(0, 'M');
+      code.addData(shared ? inviteTarget(location.href, chosen.code) : 'PocketLesson:' + chosen.code);
+      code.make();
+      const n = code.getModuleCount();
+      const matrix = document.createElement('canvas');
+      matrix.width = matrix.height = (n + 8) * 24;
+      const pen = matrix.getContext('2d');
+      pen.fillStyle = '#fff';
+      pen.fillRect(0, 0, matrix.width, matrix.height);
+      pen.fillStyle = '#000';
+      for (let y = 0; y < n; y++)
+        for (let x = 0; x < n; x++)
+          if (code.isDark(y, x)) pen.fillRect((x + 4) * 24, (y + 4) * 24, 24, 24);
+      const canvas = full ? await renderCard(chosen, matrix) : matrix;
+      const file = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!file) throw Error('PNG');
+      if (!dialog.open) return;
+      clearExport();
+      imageURL = URL.createObjectURL(file);
+      const preview = document.createElement('section');
+      preview.className = 'cardPreview';
+      const image = new Image();
+      image.src = imageURL;
+      image.alt = (full ? t('Class card ', 'بطاقة الصف ') : 'QR ') + chosen.code;
+      const note = document.createElement('p');
+      note.className = 'soft';
+      note.textContent = t(
+        'On a phone you can also press and hold the image to save it.',
+        'بالموبايل تگدر هم تحفظ الصورة بالضغط المطوّل عليها.',
+      );
+      const link = document.createElement('a');
+      link.download = 'PocketLesson-' + (full ? 'Card-' : 'QR-') + chosen.code + '.png';
+      link.href = imageURL;
+      link.textContent = t('Download PNG', 'تنزيل الصورة');
+      link.className = 'btn main';
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'btn outline';
+      back.dataset.do = 'backToCard';
+      back.textContent = t('Back to card', 'رجوع للبطاقة');
+      preview.append(image, note, link, back);
+      dialog.append(preview);
+      dialog.classList.add('exporting');
+      dialog.scrollTop = 0;
+      link.focus({ preventScroll: true });
       return;
     }
     if (op === 'copy') {
@@ -522,7 +562,7 @@ export function init(assets, shared, privateSite = false) {
       '#365f59',
       610,
     );
-    return canvas.toDataURL('image/png');
+    return canvas;
   }
   async function onSubmit(form) {
     const op = form.dataset.form,
@@ -541,6 +581,7 @@ export function init(assets, shared, privateSite = false) {
           return;
         }
         s.page = 'login';
+        close();
         draw();
         return;
       }

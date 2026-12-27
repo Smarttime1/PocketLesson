@@ -4,7 +4,7 @@
 
 A student misses a physics lesson. The link to the recording has disappeared into a busy group chat. The teacher posted the assignment somewhere else. Even after finding both, the student still needs to explain which part of the recording was confusing.
 
-PocketLesson gives the teacher one printable QR card. Every new lesson and its assignment appear behind that same card. A student can pause at a particular second, ask a private question and submit an answer. The teacher can jump straight to that moment, reply and request a revision.
+PocketLesson gives each section its own reusable, printable QR card. Every new lesson and its assignment appear behind that same card. A student can pause at a particular second, ask a private question and submit an answer. The teacher can jump straight to that moment, reply and request a revision.
 
 [Arabic instructions • دليل بالعراقي](docs/AR.md) · [Build notes and AI disclosure](docs/BUILD.md)
 
@@ -30,7 +30,7 @@ node server/start.mjs
 
 Open [the local classroom](http://127.0.0.1:3000/) in two **separate browser profiles**. A regular window and a private window also work. Two regular tabs usually share a session.
 
-1. In the first profile create a **Teacher** account with a test name, a subject and a class. Open the card and copy the code.
+1. In the first profile create a **Teacher** account with a test name, school and school type. In **Settings → New class** choose grade, section and subject. Confirm the school or enter another one. Save the card and note its code.
 2. In the other profile create a **Student** account. Enter the code, paste the invitation URL or load a saved PNG of the QR. Press **Join**.
 3. Publish a lesson from the first profile. Choose **Refresh** in the second to see the new assignment. Repeat in reverse for submissions, questions and reviews.
 4. Restart the server from the same directory to verify that registered accounts and the classroom persist in `.data/school.sqlite`. A server demo pair belongs to its session. Sign out of a demo to start fresh on the server.
@@ -47,16 +47,25 @@ For a second device on a **trusted private network**, bind the server to a reach
 | Uploaded clips | IndexedDB, subject to browser policy and quota | Room-scoped SQLite recordings with range playback |
 | Best use | One person exploring both sides | Multiple people or devices on the same server |
 
-A teacher has one room. Students can join several. Each lesson has a video and a written task. Optional dates serve as reminders. A revision keeps the last feedback and increments the attempt number. The list updates on actions and manual refresh. Videos can be included samples, a browser-playable MP4 or WebM upload up to 12 MiB, or a direct public HTTPS media link ending in .mp4 or .webm. External links need connectivity and may disclose a viewer's IP address to their host.
+Teachers can manage multiple classes. A school, school type, grade, section and subject identify each class for its teacher. Its code stays the same after an edit or a new lesson. Students can join multiple classes. Each lesson has a video and a written task. Optional dates serve as reminders. A revision keeps the last feedback and increments the attempt number. The list updates on actions and manual refresh. Videos can be included samples, a browser-playable MP4 or WebM upload up to 12 MiB, or a direct public HTTPS media link ending in .mp4 or .webm. External links need connectivity and may disclose a viewer's IP address to their host.
+
+## Owner-only ChatGPT preview
+
+The private preview opens in Arabic on first visit. English is available in the header. Only the owner's signed-in ChatGPT account can access this preview. Use fictional profiles with disposable passwords. Never type your ChatGPT password into PocketLesson.
+
+The private Worker separates profiles within the signed-in visitor's space. Its D1 tables store profiles, sessions and versioned classroom records. R2 stores uploaded recordings. A tab holds a short-lived profile ticket. A fresh session can log back into a registered profile. To test a single device, register a teacher, create a class, copy its link and publish a lesson. Sign out, paste the link in the join field and create a student profile. Submit an answer. Sign out and return as the teacher to review it. The sample pair also supports switching roles inside one tab.
+
+The local shared server and the standalone demo have their own data. The disposable Worker harness in `tests/preview.mjs` is for isolated development only. It simulates the identity header and storage. Never expose it as a service. For the hosted build the private checkout supplies a site-specific `.openai/hosting.json` with its assigned project ID and the D1 and R2 bindings `DB` and `BUCKET`. The portable edition omits that identity. Use the standalone or SQLite instructions above to run the project without a cloud account.
 
 ## Source and verification
 
 | Path | Responsibility |
 |---|---|
-| `src/core.mjs` | Membership, visibility, submissions, decisions, timestamps and input checks shared by both modes |
-| `src/app.mjs`, `src/ui.mjs`, `src/base.css` | Events, playback, bilingual screens, card export, responsive and print styles |
+| `src/core.mjs` | Membership, visibility, submissions, decisions, timestamps and input checks shared by all modes |
+| `src/app.mjs`, `src/ui.mjs`, `src/school-ui.mjs`, `src/base.css` | Events, playback, bilingual screens, card export, responsive and print styles |
 | `src/local.mjs`, `src/media.mjs` | Local profiles, browser storage and media checks |
 | `server/` | HTTP handlers, cookie sessions, SQLite transactions and protected recordings |
+| `hosted/`, `drizzle/` | Private preview Worker, D1 records, R2 media and database migration |
 | `scripts/` | Standalone HTML build and optional reproduction of the two clips |
 | `tests/` | Automated domain, storage, media, QR, API and interface checks |
 
@@ -73,4 +82,4 @@ The build produces `dist/index.html`. The last command also refreshes `demo/Pock
 - The static configuration in `netlify.toml` builds the single-browser experience. A shared classroom requires the server and persistent storage.
 - The standalone owner can inspect browser data. Storage-restricted viewers may keep changes only until the tab closes or prevent local registration and file uploads. Use the included clips and role switch for this case.
 - The server checks room membership and role, stores salted scrypt verifiers and uses HttpOnly session cookies. Student responses contain that student's own work and questions. A class code grants enrollment to anyone with a student account, so use fictional details and keep invitations private.
-- This is a local hackathon prototype. Public school use would need HTTPS with secure cookies, a stronger enrollment policy, account recovery, managed video storage, backups, retention controls and a privacy review. It has no production hosting or measured learning outcomes.
+- This is a hackathon prototype. Public school use would need HTTPS with secure cookies, a stronger enrollment policy, account recovery, managed video storage, backups, retention controls and a privacy review. School deployment and learning outcomes have not been tested.

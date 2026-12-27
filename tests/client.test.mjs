@@ -127,7 +127,7 @@ test('Built application boots, publishes, switches roles, submits and reconnects
   const el = () => ({
     dataset: {},
     hidden: false,
-    classList: { toggle() {} },
+    classList: { toggle() {}, remove() {}, add() {} },
     addEventListener() {},
     setAttribute() {},
     removeAttribute() {},
@@ -221,4 +221,41 @@ test('Built application boots, publishes, switches roles, submits and reconnects
 test('The downloadable demo exactly matches a fresh build of the source', () => {
   const page = readFileSync(new URL('../demo/PocketLesson.html', import.meta.url), 'utf8');
   assert.equal(page === buildPage(), true, 'Run npm run demo to refresh the downloadable page');
+});
+
+test('School belongs to teacher registration, class and section belong in Settings', () => {
+  for (const lang of ['ar', 'en']) {
+    const s = {
+      lang,
+      shared: true,
+      privateSite: true,
+      page: 'register',
+      rooms: [],
+      me: null,
+      room: null,
+    };
+    const show = (patch) =>
+      screens({ ...s, ...patch }, { logo: 'logo', forcePoster: 'still' }, () => '<svg></svg>');
+    const teacher = show({}).screen();
+    assert.match(teacher, /name="school"[^>]+required/);
+    assert.match(teacher, /name="kind" required/);
+    assert.doesNotMatch(teacher, /name="(grade|section|subject)"/);
+    const fromCard = show({ pending: 'TRS2U569' }).screen();
+    assert.match(fromCard, /value="student" checked/);
+    assert.match(fromCard, /name="school"[^>]+disabled/);
+    assert.match(fromCard, /name="kind" disabled/);
+    assert.match(fromCard, /TRS2U569/);
+    const login = show({ page: 'login' }).screen();
+    assert.doesNotMatch(login, /name="(school|kind|grade|section|subject)"/);
+    const me = { role: 'teacher', name: 'Tester', school: 'Example School', kind: 'private' };
+    const setup = show({ me, page: 'settings', modal: 'createRoom' });
+    assert.match(setup.screen(), /data-do="createRoom"/);
+    assert.doesNotMatch(setup.screen(), /undefined|NaN/);
+    const editor = setup.modal();
+    for (const key of ['school', 'kind', 'grade', 'section', 'subject']) {
+      assert.match(editor, new RegExp('name="' + key + '"[^>]*required'));
+    }
+    assert.match(editor, /value="private" selected/);
+    assert.match(editor, /Example School/);
+  }
 });

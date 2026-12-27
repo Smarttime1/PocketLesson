@@ -33,6 +33,20 @@ export function portable(storage, webCrypto = globalThis.crypto, clips = null) {
   async function run(op, p = {}, clip = null) {
     if (!volatile) saved = storage.getItem(key) || '';
     const db = saved ? JSON.parse(saved) : { accounts: [], rooms: [], me: null, pair: null };
+    // Preserve the student's original membership when upgrading a v1 demo.
+    if (db.pair && !db.pair.teacher.peer) {
+      const t = db.pair.teacher;
+      t.peer = db.pair.student.id;
+      t.school ??= 'مدرسة الأفق';
+      t.kind ??= 'public';
+      const original = db.rooms.find((x) => x.code === 'PL8K4M72' && x.owner === t.id);
+      if (original) {
+        original.school ??= ['Horizon School', 'مدرسة الأفق'];
+        original.kind ??= 'public';
+        original.section ??= ['A', 'أ'];
+      }
+      if (db.me?.id === t.id) db.me = t;
+    }
     const repo = {
       unique: () => unique(),
       list(id) {
