@@ -516,7 +516,7 @@ export function init(assets, shared, privateSite = false) {
       g.roundRect(x, y, w, h, r);
       g.fill();
     };
-    const text = (value, y, size, color = '#005953', weight = 750, max = 1020) => {
+    const text = (value, y, size, color = '#005953', weight = 700, max = 1020) => {
       g.textAlign = 'center';
       g.direction = ar ? 'rtl' : 'ltr';
       g.fillStyle = color;
@@ -532,7 +532,7 @@ export function init(assets, shared, privateSite = false) {
     g.drawImage(logo, 282, 109, 636, (636 * logo.naturalHeight) / logo.naturalWidth);
     const type =
       x.kind === 'public' ? t('Public', 'حكومية') : x.kind === 'private' ? t('Private', 'أهلية') : '';
-    text([local(x.school), type].filter(Boolean).join(' · '), 354, 49, '#365f59', 650);
+    text([local(x.school), type].filter(Boolean).join(' · '), 354, 49, '#365f59', 600);
     text(
       [local(x.grade), x.section ? t('Section ', 'شعبة ') + local(x.section) : '']
         .filter(Boolean)
@@ -560,7 +560,7 @@ export function init(assets, shared, privateSite = false) {
       1542,
       39,
       '#365f59',
-      610,
+      600,
     );
     return canvas;
   }

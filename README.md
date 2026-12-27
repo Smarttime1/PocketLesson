@@ -77,6 +77,17 @@ npm run demo
 
 The build produces `dist/index.html`. The last command also refreshes `demo/PocketLesson.html`. After changing the client or its assets, run that command before testing. The suite compares the downloadable version byte for byte with a new build. The optional clip generator uses Python with Pycairo, DejaVu Sans and FFmpeg with libx264. Both clips are already included.
 
+## Optional card round trip
+
+The main test suite uses Node alone. An additional test renders the branded card through a software canvas, decodes the PNG at two sizes, checks the QR-only export and exercises two profiles against the in-memory Worker. It uses the bundled fonts. To run it on a development machine with npm access, use the commands below.
+
+```sh
+npm install --no-save --package-lock=false --ignore-scripts @napi-rs/canvas@0.1.80
+node tests/card-roundtrip.mjs
+```
+
+The optional environment variable `PL_TEST_ORIGIN` only sets the origin encoded in the test card. All requests are handled in memory. No browser automation or live user records are involved.
+
 ## Scope of this prototype
 
 - The static configuration in `netlify.toml` builds the single-browser experience. A shared classroom requires the server and persistent storage.
