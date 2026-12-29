@@ -896,6 +896,13 @@ export function init(assets, shared, privateSite = false) {
     }
     let clip = null;
     if (op === 'publish') {
+      d.shelves = new FormData(form).getAll('shelf');
+      delete d.shelf;
+      if (!d.shelves.length) {
+        toast(t('Choose at least one collection.', 'اختار قسم واحد على الأقل.'));
+        form.querySelector('[name=shelf]').focus();
+        return;
+      }
       if (d.media === 'url') d.media = d.url;
       if (d.media === 'file') {
         clip = d.recording;
@@ -1029,17 +1036,29 @@ export function init(assets, shared, privateSite = false) {
   document.addEventListener('click', (ev) => {
     const b = ev.target.closest('button[data-do]');
     if (b) guarded(() => act(b));
+    else filterShelf(ev);
   });
   document.addEventListener('submit', (ev) => {
     ev.preventDefault();
     guarded(() => onSubmit(ev.target));
   });
+  function filterShelf(ev) {
+    const shelf = ev.target.closest('[data-shelf]');
+    if (!shelf) return;
+    const selected = shelf.getAttribute('aria-pressed') !== 'true';
+    for (const el of root.querySelectorAll('[data-shelf]'))
+      el.setAttribute('aria-pressed', String(el===shelf && selected));
+    id('lookup4').dispatchEvent(new Event('input', {bubbles:true}));
+  }
   document.addEventListener('input', (ev) => {
     if (ev.target.id === 'lookup4') {
       const words = ev.target.value.toLocaleLowerCase().trim().split(/\s+/);
       const rows = [...root.querySelectorAll('.lessonRow')];
+      const shelf = root.querySelector('[data-shelf][aria-pressed=true]')?.dataset.shelf;
       for (const el of rows)
-        el.hidden = !words.every((w) => el.textContent.toLocaleLowerCase().includes(w));
+        el.hidden = (shelf && !el.dataset.collections.split(' ').includes(shelf)) || !words.every((w) => el.textContent.toLocaleLowerCase().includes(w));
+      const count = root.querySelector('.sectionHead h2 small');
+      if (count) count.textContent = rows.filter(x=>!x.hidden).length;
       id('none4').hidden = !rows.length || rows.some((el) => !el.hidden);
     }
     if (ev.target.id === 'rosterSearch') {

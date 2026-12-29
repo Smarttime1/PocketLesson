@@ -109,3 +109,9 @@ The optional environment variable `PL_TEST_ORIGIN` only sets the origin encoded 
 - The standalone owner can inspect browser data. Storage-restricted viewers may keep changes only until the tab closes or prevent local registration and file uploads. Switch to a full browser or run the SQLite edition if storage or Web Crypto is unavailable.
 - The server checks room membership and role, stores salted scrypt verifiers and uses HttpOnly session cookies. Student responses contain that student's own work and questions. When enrollment is open, a code grants entry to any registered student who has it. Keep invitations private and close enrollment under **Student IDs** when the class is full. Existing members retain access. The visual identity card is a classroom reference, not a way to prove legal identity.
 - This is a hackathon prototype. Real school use would need HTTPS with secure cookies, a stronger enrollment policy, account recovery, managed video storage, backups, retention controls and a privacy review. Limits include 40 classes per teacher, 120 members and 120 lessons per class. Storage limits can be reached sooner, especially on the hosted preview with its per-class record size cap. School deployment and learning outcomes have not been tested.
+
+## Lesson collections
+
+Teachers can put one lesson in Homework, Full material and Exam material. The class list filters one copy by tag and search term. Selecting the active tag clears it. Older lessons remain available in Homework and Full material. Each lesson keeps one practice task, recording, attendance record and submission history.
+
+المدرس يحدد قسم واحد أو أكثر وقت نشر الحصة. الطالب يقدر يفلتر الدروس حسب الواجبات والمادة الكاملة ومادة الامتحان. الحصة المشتركة تحتفظ بتسليم واحد حتى إذا ظهرت بأكثر من قسم. كل حصة تتضمن تمرين.

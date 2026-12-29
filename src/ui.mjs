@@ -296,6 +296,16 @@ export function screens(s, assets, qr) {
       '</div>'
     );
   }
+  const collections = [['work',t('Homework','الواجبات')], ['full',t('Full material','المادة الكاملة')], ['exam',t('Exam material','مادة الامتحان')]];
+  const inCollection = (l,k) => (l.shelves || ['work','full']).includes(k);
+  const topics = l => '<span class="shelfNames">' + collections.filter(([k])=>inCollection(l,k)).map(([,n]) =>n).join(' · ') + '</span>';
+  function shelves(publishing, list=[]) {
+    return '<fieldset class="shelves"><legend>'+ (publishing ? t('Where should this lesson appear?', 'وين تظهر الحصة؟') : t('Browse by collection', 'تصفح حسب القسم'))+'</legend><div>' +
+      collections.map(([k,n]) => publishing ?
+        `<label><input type="checkbox" name="shelf" value="${k}" ${k==='exam'?'':'checked'}> ${n}</label>` :
+        `<button type="button" data-shelf="${k}" aria-pressed="false">${n} <b>${list.filter(l=>inCollection(l,k)).length}</b></button>`
+      ).join('') + '</div><small>'+(publishing ? t('Choose one or more. Each lesson includes a practice task.','اختار قسما واحدا أو أكثر. كل حصة بيها تمرين.') : t('Select a collection again to clear it.','اضغط على نفس القسم حتى تعرض الكل.'))+'</small></fieldset>';
+  }
   function row(l) {
     const c = counts(l),
       built = Object.hasOwn(units, l.media);
@@ -307,7 +317,7 @@ export function screens(s, assets, qr) {
       : badge(l.mine) +
         (l.questions.some((q) => q.reply) ? tag(t('Teacher replied', 'ردّ المدرّس'), 'blue') : '');
     return (
-      '<button class="lessonRow paper" type="button" data-do="lesson" data-id="' +
+      '<button class="lessonRow paper" type="button" data-collections="' + (l.shelves || ['work','full']).join(' ') + '" data-do="lesson" data-id="' +
       l.id +
       '"><span class="cover">' +
       src +
@@ -316,7 +326,7 @@ export function screens(s, assets, qr) {
       '</span>' +
       (built ? '<time>0:14</time>' : '') +
       '</span><span class="summary"><span class="small">' +
-      date(l.published) +
+      topics(l) + date(l.published) +
       (l.due ? ' · ' + t('Due ', 'التسليم ') + date(l.due) : '') +
       '</span><strong>' +
       bi(l.title) +
@@ -400,7 +410,7 @@ export function screens(s, assets, qr) {
         ? `<section class="journey"><strong>${t('Your first lesson', 'أول حصة')}</strong><span>${t('You can start with the included physics clip. Invite a student with your class card to test an offline return.', 'ابدأ بفيديو الفيزياء المرفق. خلي طالب ينضم ببطاقة الصف حتى تجرب التسليم بدون نت.')}</span>${btn('new', t('Add a lesson', 'إضافة حصة'), 'main', 'plus')}</section>`
         : '') +
       (r.lessons.length
-        ? `<div class="search4">${icon('search' in drawings ? 'search' : 'book')}<input type="search" id="lookup4" placeholder="${t('Find a lesson or assignment', 'ابحث عن حصة أو واجب')}" aria-label="${t('Find a lesson or assignment', 'ابحث عن حصة أو واجب')}"></div>`
+        ? shelves(false, list) + `<div class="search4">${icon('search' in drawings ? 'search' : 'book')}<input type="search" id="lookup4" placeholder="${t('Find a lesson or assignment', 'ابحث عن حصة أو واجب')}" aria-label="${t('Find a lesson or assignment', 'ابحث عن حصة أو واجب')}"></div>`
         : '') +
       campus.progress() +
       (teacher ? teacherReport() : r.lessons.length ? studentActions() : '') +
@@ -622,7 +632,7 @@ export function screens(s, assets, qr) {
       '</div><h1 class="lessonTitle">' +
       bi(l.title) +
       '</h1>' +
-      campus.lessonTools(l) +
+      topics(l) + campus.lessonTools(l) +
       (teacher
         ? `<section class="offlineBar">${icon('qr')}<div><b>${t('No internet at home?', 'الطالب ما عنده نت بالبيت؟')}</b><p>${t('Pack this lesson for one student, then collect their answer in person.', 'جهز نسخة للطالب واستلم الجواب من يرجع للصف.')}</p></div>${btn('handoff', t('Offline lesson', 'حصة بدون نت'), 'lime', 'book')}${btn('pilot', t('Trial results', 'قياس التجربة'), 'outline', 'homework')}</section>`
         : l.attendance === 'absent'
@@ -705,7 +715,7 @@ export function screens(s, assets, qr) {
         groupInfo(r) +
         '</b><small>' +
         school.place(r) +
-        '</small></div></div><form data-form="publish">' +
+        '</small></div></div><form data-form="publish">' + shelves(true) +
         btn(
           'example',
           t('Fill with a sample assignment', 'استخدم مثال جاهز للحصة'),

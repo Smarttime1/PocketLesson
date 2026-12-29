@@ -256,7 +256,11 @@ export function classroom(
     check(teacher, 'access');
     check(r.lessons.length < 120, 'limit');
     const media = hasClip ? 'file' : videoSource(p.media);
+    const shelves = p.shelves === undefined ? ['work', 'full'] : p.shelves;
+    check(Array.isArray(shelves) && shelves.length >= 1 && shelves.length <= 3 &&
+      shelves.every((v) => ['work','full','exam'].includes(v)) && new Set(shelves).size === shelves.length);
     const fresh = {
+      shelves: [...shelves],
       id: uid(),
       media,
       title: field(p.title, 88),

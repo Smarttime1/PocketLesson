@@ -178,7 +178,9 @@ test('Built application requires two logins for a publish, submit and review cyc
     clearTimeout() {},
     FormData: class {
       constructor(el) {
-        return Object.entries(el.values);
+        const entries = Object.entries(el.values);
+        entries.getAll = key => entries.filter(([k])=>k===key).flatMap(([,v])=>v);
+        return entries;
       }
     },
   };
@@ -222,12 +224,16 @@ test('Built application requires two logins for a publish, submit and review cyc
   assert.ok(panel.open);
   await submit('publish', {
     title: 'Today’s test',
+    shelf: ['full', 'exam'],
     body: 'Short',
     task: 'Answer this',
     media: 'force',
     due: '',
   });
   assert.match(app.innerHTML, /Today’s test/);
+  assert.match(app.innerHTML, /Full material · Exam material/);
+  await click("home");
+  assert.match(app.innerHTML, /data-collections="full exam"/);
   assert.equal(panel.open, false);
   await click('logout');
   await submit('register', u);
