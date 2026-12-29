@@ -26,3 +26,9 @@ A separate software-canvas check renders a class PNG at full resolution and deco
 The local Chrome check used the standalone build at widths of 320, 370 and 410 CSS pixels. It exercised Arabic teacher registration, school selection, creating a section and card, publishing the included clip and homework, signing out, registering a student, joining with the displayed code, opening the student ID and submitting the answer. The English signup form and language controls were also checked.
 
 These are functional checks. No pupil data, external judge access, physical printer, two physical phones or school learning outcomes were tested. A future school pilot should use approved test profiles and voluntary participation. Record whether each participant can find a missed lesson, send a timed question and submit an answer without coaching. Separate technical failures from learning outcomes and report the sample size.
+
+## What changed in v4
+
+The offline handoff, optional first-attempt timer, classroom pilot totals, sample-lesson shortcut, rendered class art, bilingual presentation and new checks were built with substantial ChatGPT and Codex assistance. The presentation uses original Blender scenes and a Three.js cart experiment. The presentation examples are fictional. The separate code kit includes the slide source and third-party notices.
+
+The main test suite now covers issuance, duplicate, cancelled and wrong-lesson responses, student access restrictions, Unicode questions, optional timing and subsequent approval in SQLite, the browser model and the simulated Worker. An additional test evaluates the generated offline client's script in a network-free JavaScript context and reads the pixels of the actual QR. These checks do not substitute for a physical classroom trial. See [the field protocol](TRIAL.md).

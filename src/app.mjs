@@ -1,3 +1,5 @@
+import { units } from './core.mjs';
+import { makeSheet, readReturn, pilotSummary } from './handoff.mjs';
 import { cardPDF } from './pdf-card.mjs';
 import { csvTable } from './campus.mjs';
 import { clipStore, clipType, clipLimit } from './media.mjs';
@@ -78,6 +80,18 @@ export function init(assets, shared, privateSite = false) {
   }
   function errorMsg(err) {
     const messages = {
+      expired: [
+        'This return is for another lesson, was cancelled or was already accepted.',
+        'هذا الحل لحصة ثانية أو تم إلغاء ملفه أو استلامه من قبل.',
+      ],
+      wrongReturn: [
+        'Use a return QR photo or the saved answer file.',
+        'اختار صورة رمز الحل أو ملف الجواب المحفوظ.',
+      ],
+      offline: [
+        'Could not include the video. Check the recording and try again.',
+        'ما كدرت أحفظ التسجيل. افحص الفيديو وجرب من جديد.',
+      ],
       locked: [
         'Your teacher has closed enrollment. Ask them to reopen it.',
         'المدرّس مغلق الانضمام حالياً. اطلب منه يفتح الصف.',
@@ -260,6 +274,7 @@ export function init(assets, shared, privateSite = false) {
     clearExport();
     if (id('toast').parentNode === dialog) document.body.append(id('toast'));
     id('toast').hidden = true;
+    s.incoming = null;
     s.modal = '';
     dialog.close();
   }
@@ -348,8 +363,125 @@ export function init(assets, shared, privateSite = false) {
       history.replaceState(null, '', location.pathname);
     } catch {}
   }
+  function updateLesson(data) {
+    apply(data);
+    // Refresh counts without discarding the teacher's unfinished feedback.
+    const drafts = [...root.querySelectorAll('form[data-form]')].map((f) => [
+      f.dataset,
+      { ...Object.fromEntries(new FormData(f)) },
+    ]);
+    draw('keep');
+    for (const f of root.querySelectorAll('form[data-form]')) {
+      const row = drafts.find(([d]) =>
+        ['form', 'student', 'question', 'attempt'].every((k) => d[k] === f.dataset[k]),
+      );
+      if (row)
+        for (const [name, value] of Object.entries(row[1])) {
+          const el = f.elements.namedItem(name);
+          if (el && typeof value === 'string') el.value = value;
+        }
+    }
+  }
+  async function downloadLesson(student, issue, measure = false) {
+    const l = current(),
+      old = l.tickets?.[student],
+      w = l.work[student];
+    if (
+      issue &&
+      old &&
+      !window.confirm(
+        t('Cancel the earlier file and issue a new one?', 'تلغي الملف السابق وتصدر ملف جديد؟'),
+      )
+    )
+      return;
+    if (issue && measure && w) throw { code: 'invalid' };
+    let video = Object.hasOwn(units, l.media) ? assets[l.media] : '';
+    if (l.media === 'file') {
+      try {
+        let blob;
+        if (!shared) blob = await store.get(l.id);
+        else {
+          const result = await fetch('/media/' + (privateSite ? s.room.code + '/' : '') + l.id, {
+            headers: profileHeaders(),
+            cache: 'no-store',
+          });
+          if (!result.ok) throw Error();
+          blob = await result.blob();
+        }
+        if (!blob?.size) throw Error();
+        const type = clipType(new Uint8Array(await blob.slice(0, 16).arrayBuffer()));
+        video = await new Promise((ok, fail) => {
+          const reader = new FileReader();
+          reader.onerror = fail;
+          reader.onload = () => ok(reader.result);
+          reader.readAsDataURL(blob.slice(0, blob.size, type));
+        });
+      } catch {
+        throw { code: 'offline' };
+      }
+    }
+    if (issue)
+      updateLesson(
+        await request('issue', {
+          code: s.room.code,
+          lesson: l.id,
+          student,
+          measure,
+          previous: old?.serial || '',
+        }),
+      );
+    const ticket = current().tickets?.[student];
+    if (!ticket) throw { code: 'expired' };
+    const html = makeSheet(l, { ...ticket, feedback: w?.feedback }, video, assets, s.lang === 'ar');
+    open('handoff');
+    saveFile(
+      new Blob([html], { type: 'text/html;charset=utf-8' }),
+      'PocketLesson-' + s.room.passes[student].slice(-4) + '.html',
+    );
+    toast(t('File prepared. Use Save again if needed.', 'الملف جاهز، تگدر تحفظه مجددا.'));
+  }
   async function act(button) {
     const op = button.dataset.do;
+    if (op === 'example') {
+      const f = button.closest('form'),
+        fields = f.elements;
+      if (
+        (fields.title.value || fields.task.value || fields.body.value) &&
+        !window.confirm(t('Replace the text with the sample?', 'تبدل النص بالمثال؟'))
+      )
+        return;
+      const name = Object.hasOwn(units, fields.media.value) ? fields.media.value : 'force';
+      fields.media.value = name;
+      fields.media.dispatchEvent(new Event('change', { bubbles: true }));
+      for (const field of ['title', 'body', 'task'])
+        fields[field].value = units[name][field][s.lang === 'ar' ? 1 : 0];
+      return;
+    }
+    if (op === 'handoff' || op === 'pilot') {
+      apply(await request('state', { code: s.room.code }));
+      open(op);
+      return;
+    }
+    if (op === 'again') {
+      await downloadLesson(button.dataset.member, false);
+      return;
+    }
+    if (op === 'revoke') {
+      const student = button.dataset.member,
+        serial = current().tickets[student]?.serial;
+      if (!window.confirm(t('Stop accepting this file?', 'تلغي استلام هذا الملف؟'))) return;
+      updateLesson(await request('revoke', { student, serial, code: s.room.code, lesson: s.lesson }));
+      open('handoff');
+      return;
+    }
+    if (op === 'pilotCSV') {
+      const m = pilotSummary(current());
+      saveFile(
+        new Blob([csvTable([Object.keys(m), Object.values(m)])], { type: 'text/csv;charset=utf-8' }),
+        'PocketLesson-trial.csv',
+      );
+      return;
+    }
     const unsent = Array.from(root.querySelectorAll('textarea')).some(
       (box) => box.value.trim() !== box.defaultValue.trim(),
     );
@@ -694,6 +826,28 @@ export function init(assets, shared, privateSite = false) {
       await signed(await request(op, d));
       return;
     }
+    if (op === 'issue') {
+      await downloadLesson(d.student, true, d.measure === 'on');
+      return;
+    }
+    if (op === 'returnWork') {
+      if (!s.incoming) throw { code: 'expired' };
+      const a = s.incoming;
+      const data = await request('returnWork', {
+        ...a,
+        helped: d.support === 'yes',
+        code: s.room.code,
+        lesson: s.lesson,
+      });
+      s.incoming = null;
+      close();
+      updateLesson(data);
+      toast(t('Received. Review the answer below.', 'استلمت الحل، راجعه بالأسفل.'));
+      root
+        .querySelector('form[data-form="review"]')
+        ?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      return;
+    }
     if (op === 'attendance') {
       apply(
         await request(op, {
@@ -823,6 +977,18 @@ export function init(assets, shared, privateSite = false) {
     if (!f) return;
     input.value = '';
     try {
+      if (input.id === 'scanReturn' && /\.json$/i.test(f.name)) {
+        if (f.size > 24000) throw { code: 'wrongReturn' };
+        let raw;
+        try {
+          raw = JSON.parse(await f.text()).pocketlesson;
+        } catch {
+          throw { code: 'wrongReturn' };
+        }
+        s.incoming = readReturn(raw, current());
+        open('incoming');
+        return;
+      }
       if (!/^image\/(png|jpe?g|webp|bmp)$/i.test(f.type) || f.size > 12e6) throw Error();
       const im = await createImageBitmap(f);
       const c = document.createElement('canvas'),
@@ -833,6 +999,11 @@ export function init(assets, shared, privateSite = false) {
       ctx.drawImage(im, 0, 0, c.width, c.height);
       im.close();
       const found = window.jsQR(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+      if (input.id === 'scanReturn') {
+        s.incoming = readReturn(found?.data, current());
+        open('incoming');
+        return;
+      }
       if (input.id === 'scanID') {
         const serial = /^PLID:([A-F0-9]{12})$/.exec(found?.data || '')?.[1];
         const match =
@@ -851,7 +1022,7 @@ export function init(assets, shared, privateSite = false) {
       id('join').value = code;
       toast(t('Code ready. Choose Join.', 'انقرا الرمز. اضغط انضم.'));
     } catch (error) {
-      if (error?.code === 'wrongID') throw error;
+      if (['expired', 'wrongReturn', 'wrongID'].includes(error?.code)) throw error;
       throw { code: 'qr' };
     }
   }
@@ -864,6 +1035,13 @@ export function init(assets, shared, privateSite = false) {
     guarded(() => onSubmit(ev.target));
   });
   document.addEventListener('input', (ev) => {
+    if (ev.target.id === 'lookup4') {
+      const words = ev.target.value.toLocaleLowerCase().trim().split(/\s+/);
+      const rows = [...root.querySelectorAll('.lessonRow')];
+      for (const el of rows)
+        el.hidden = !words.every((w) => el.textContent.toLocaleLowerCase().includes(w));
+      id('none4').hidden = !rows.length || rows.some((el) => !el.hidden);
+    }
     if (ev.target.id === 'rosterSearch') {
       const term = ev.target.value.toLowerCase().trim();
       const items = Array.from(dialog.querySelectorAll('.memberRow'));
@@ -899,7 +1077,7 @@ export function init(assets, shared, privateSite = false) {
         s.lesson = '';
         draw();
       });
-    if (a.id === 'readQR' || a.id === 'scanID') guarded(() => readPhoto(a));
+    if (a.id === 'readQR' || a.id === 'scanID' || a.id === 'scanReturn') guarded(() => readPhoto(a));
   });
   dialog.addEventListener('cancel', (e) => {
     e.preventDefault();

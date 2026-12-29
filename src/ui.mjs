@@ -1,3 +1,4 @@
+import { fieldPanel } from './handoff.mjs';
 import { campusUI } from './campus.mjs';
 import { schoolUI } from './school-ui.mjs';
 import { units } from './core.mjs';
@@ -395,9 +396,17 @@ export function screens(s, assets, qr) {
     return (
       classHeader() +
       campus.toolsRow() +
+      (teacher && !r.lessons.length
+        ? `<section class="journey"><strong>${t('Your first lesson', 'أول حصة')}</strong><span>${t('You can start with the included physics clip. Invite a student with your class card to test an offline return.', 'ابدأ بفيديو الفيزياء المرفق. خلي طالب ينضم ببطاقة الصف حتى تجرب التسليم بدون نت.')}</span>${btn('new', t('Add a lesson', 'إضافة حصة'), 'main', 'plus')}</section>`
+        : '') +
+      (r.lessons.length
+        ? `<div class="search4">${icon('search' in drawings ? 'search' : 'book')}<input type="search" id="lookup4" placeholder="${t('Find a lesson or assignment', 'ابحث عن حصة أو واجب')}" aria-label="${t('Find a lesson or assignment', 'ابحث عن حصة أو واجب')}"></div>`
+        : '') +
       campus.progress() +
       (teacher ? teacherReport() : r.lessons.length ? studentActions() : '') +
-      '<div class="sectionHead"><h2>' +
+      '<p id="none4" hidden>' +
+      t('No matching lessons', 'ماكو حصة مطابقة') +
+      '</p><div class="sectionHead"><h2>' +
       (s.filter ? t('Needs attention', 'يحتاج متابعة') : t('Lessons', 'الحصص')) +
       ' <small>' +
       list.length +
@@ -444,6 +453,7 @@ export function screens(s, assets, qr) {
             '</strong>' +
             badge(w) +
             '</div><small>' +
+            (w.source === 'handoff' ? t('Offline return · ', 'حل بدون نت · ') : '') +
             t('Attempt ', 'المحاولة ') +
             w.attempt +
             '</small><p class="long">' +
@@ -613,6 +623,24 @@ export function screens(s, assets, qr) {
       bi(l.title) +
       '</h1>' +
       campus.lessonTools(l) +
+      (teacher
+        ? `<section class="offlineBar">${icon('qr')}<div><b>${t('No internet at home?', 'الطالب ما عنده نت بالبيت؟')}</b><p>${t('Pack this lesson for one student, then collect their answer in person.', 'جهز نسخة للطالب واستلم الجواب من يرجع للصف.')}</p></div>${btn('handoff', t('Offline lesson', 'حصة بدون نت'), 'lime', 'book')}${btn('pilot', t('Trial results', 'قياس التجربة'), 'outline', 'homework')}</section>`
+        : l.attendance === 'absent'
+          ? '<div class="journey"><b>' +
+            t('Catch up', 'عوض الحصة') +
+            '</b><span>' +
+            (!l.mine
+              ? t(
+                  'Watch or read the lesson. Then send your answer.',
+                  'شوف الحصة أو اقرأ الشرح، بعدها سلم الحل.',
+                )
+              : l.mine.state === 'sent'
+                ? t('Your teacher is reviewing your answer.', 'حلك بانتظار التصحيح.')
+                : l.mine.state === 'revise'
+                  ? t('Read the feedback and try again.', 'اقرأ الملاحظة وجرب مرة ثانية.')
+                  : t('Your teacher approved your work.', 'مدرسك اعتمد الحل.')) +
+            '</span></div>'
+          : '') +
       '<div class="detail"><div><section class="paper player"><video controls playsinline preload="metadata" id="video" aria-label="' +
       t('Lesson recording', 'فيديو الحصة') +
       '" ' +
@@ -645,7 +673,15 @@ export function screens(s, assets, qr) {
   function modal() {
     let body = '',
       title = '';
-    if (s.modal === 'help') {
+    if (['handoff', 'incoming', 'pilot'].includes(s.modal)) {
+      title =
+        s.modal === 'handoff'
+          ? t('Offline lesson', 'حصة بدون نت')
+          : s.modal === 'pilot'
+            ? t('Trial results', 'قياس التجربة')
+            : t('Check this return', 'تأكد من الحل');
+      body = fieldPanel(s, current, { t, e, btn, icon, submit });
+    } else if (s.modal === 'help') {
       title = t('How to use PocketLesson', 'شلون تستخدم PocketLesson؟');
       body = help();
     } else if (s.modal === 'roster') {
@@ -670,6 +706,12 @@ export function screens(s, assets, qr) {
         '</b><small>' +
         school.place(r) +
         '</small></div></div><form data-form="publish">' +
+        btn(
+          'example',
+          t('Fill with a sample assignment', 'استخدم مثال جاهز للحصة'),
+          'outline',
+          'book',
+        ) +
         inp(
           'title',
           t('Lesson title', 'عنوان الحصة'),

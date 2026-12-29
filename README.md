@@ -24,6 +24,16 @@ Download [PocketLesson.html](demo/PocketLesson.html) and open the saved file in 
 
 Teachers can print class cards, individual IDs or the roster's IDs together. A student can print their own ID. Teachers can read an ID image from the attendance screen, check who is present and explicitly save the roll. A printed worksheet includes the task and space to work on paper. Paper results need to be recorded separately. No attendance is inferred from scanning the class invitation.
 
+## Take a lesson home without internet
+
+After enrollment, open a published lesson as the teacher. Select **Offline lesson**, choose a student and download their HTML file. Move it directly to the student's device. The included sample and uploaded clips travel in the file. Linked web videos stay online and only their notes and assignment travel. Test the file in a full browser.
+
+The student can disconnect, watch, pause to ask a question, write an answer and select **Prepare return**. Save the QR image or the answer file before closing. Long answers need the file. Nothing is sent automatically. Back at school the teacher loads the QR photo or file in the same lesson, verifies the student in person, then accepts it for review. Approval is separate and preserves the original attendance.
+
+Each issued code works once for that learner and lesson. The teacher can cancel it. Anyone with a copy can read the lesson or the answer and could write a response. These files are neither confidential nor proof of authorship. Avoid sensitive data and distribute only authorized materials. The illustration on the welcome screen is an example, use the generated class card to enroll.
+
+**Trial results** supports voluntary timed first attempts and anonymous totals. Read the [field protocol and limitations](docs/TRIAL.md) before testing. No classroom results are claimed.
+
 ## Run a shared classroom
 
 Use Node.js 24 with the built-in SQLite module. The app needs no npm package installation, API key, paid service or external account. From the project root run

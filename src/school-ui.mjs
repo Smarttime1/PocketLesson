@@ -39,13 +39,10 @@ export function schoolUI(s, assets, tools) {
    <div class="authSwitch">${reg ? t('Already registered?', 'عندك حساب؟') : t('First time here?', 'أول مرة هنا؟')} ${btn(reg ? 'login' : 'register', reg ? t('Sign in', 'دخول') : t('Create a new account', 'أنشئ حساب جديد'), 'link')}</div>
    ${s.pending ? btn('clearInvite', t('Remove invitation', 'إلغاء دعوة الصف'), 'link') : ''}
    </section>
-   <aside class="story"><div class="storyHead"><span>${icon('clock')} ${t('A moment from class', 'مثال من داخل الصف')}</span>
-   <h2>${t('Replay the exact second you missed.', 'غبت عن الدرس؟ ارجع لنفس اللحظة.')}</h2></div>
-   <div class="storyStack">
-   <div class="still"><img src="${assets.forcePoster}" alt="${t('Two carts under the same force', 'عربتان تحت تأثير نفس القوة')}"><div class="timeline" dir="ltr">${icon('play')}<span></span>00:09</div></div>
-   <div class="bubble q"><b>${t('Omar', 'عمر')} <bdi>00:09</bdi></b><div>${t('Why did the second cart move less?', 'ليش العربة الثانية قطعت مسافة أقل؟')}</div></div>
-   <div class="bubble a"><b>${icon('teacher')}${t('Ms. Mariam', 'أ. مريم')}</b><div>${t('Same force, twice the mass. Its acceleration is half as large.', 'نفس القوة، بس كتلتها ضعف الأولى. لهذا تسارعها صار النص.')}</div></div>
-   </div><span class="storyFoot">${icon('qr')} ${t('Every section has its own class card.', 'لكل شعبة بطاقة خاصة بيها.')}</span></aside></main>`;
+   <aside class="story art4"><div class="storyHead"><span>${icon('qr')} ${t('One card for every lesson', 'بطاقة وحدة لكل الحصص')}</span>
+   <h2>${t('Missed class? Take the lesson home.', 'غبت عن الحصة؟ خذها وياك للبيت.')}</h2></div>
+   <img alt="${t('Example physics class card and recording', 'مثال لبطاقة صف الفيزياء وتسجيل الحصة')}" src="${assets.hero || assets.forcePoster || assets.logo}">
+   <p>${t('Open your teacher’s file without internet. Bring your answer back as a QR code.', 'افتح ملف المدرس بدون نت، ورجع حلك برمز QR من تروح للمدرسة.')}</p></aside></main>`;
   }
   function settings() {
     const cards = rooms

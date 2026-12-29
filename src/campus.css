@@ -669,3 +669,256 @@ body:has(.authGrid) footer {
     font-size: 0.81rem;
   }
 }
+
+/* PocketLesson 4, files that work away from the school connection. */
+.art4.story {
+  gap: 12px;
+  justify-content: center;
+  position: relative;
+  background: radial-gradient(ellipse at 63% 45%, #197b69, #005953 55%, #003e39);
+  padding: clamp(22px, 3vw, 42px);
+}
+.art4 img {
+  display: block;
+  width: min(100%, 328px);
+  margin: 0 auto;
+  filter: drop-shadow(0 22px 15px #0028236b);
+  transform: rotate(-3deg);
+}
+.art4 p {
+  font-size: 1.04rem;
+  color: #eef8ec;
+  line-height: 1.65;
+  max-width: 38ch;
+  margin-block: 8px 0;
+}
+.art4 h2 {
+  color: white;
+  line-height: 1.35;
+}
+.story.art4:after {
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  border: 1px solid #cef47848;
+  inset: 23% -10% auto auto;
+  box-shadow:
+    0 0 0 52px #cef47807,
+    0 0 0 95px #cef47806;
+}
+.art4 .storyHead > span {
+  color: #cef478;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art4 img {
+    animation: land4 740ms cubic-bezier(0.15, 0.83, 0.33, 1) both;
+  }
+  .paper.lessonRow {
+    transition:
+      box-shadow 0.24s,
+      transform 0.24s;
+  }
+  .paper.lessonRow:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px #00595317;
+  }
+}
+@keyframes land4 {
+  from {
+    transform: translateY(12px) rotate(4deg) scale(0.93);
+    opacity: 0;
+  }
+}
+.offlineBar,
+.journey,
+.search4,
+.live4,
+.meter4 > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.offlineBar,
+.journey {
+  background: linear-gradient(112deg, #005953, #033d39);
+  color: white;
+  border-radius: 20px;
+  margin-block: 14px 22px;
+  padding: 20px 24px;
+  flex-wrap: wrap;
+}
+.offlineBar b,
+.journey strong {
+  color: #cef478;
+  font-size: 1.09rem;
+}
+.offlineBar > .ic {
+  width: 38px;
+  height: 38px;
+  color: #cef478;
+}
+.offlineBar > div,
+.journey span {
+  flex: 1 1 270px;
+}
+.offlineBar p {
+  font-size: 1rem;
+  margin: 3px 0;
+  color: #e3f3ec;
+}
+.offlineBar .outline,
+.journey .main {
+  background: white;
+  color: #005953;
+}
+.search4 {
+  margin-top: 22px;
+  border: 1px solid #d5e5de;
+  background: white;
+  padding-inline: 16px;
+  border-radius: 15px;
+}
+.search4 input {
+  border: none;
+  background: none;
+  min-height: 48px;
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+}
+.search4 .ic {
+  color: #005953;
+}
+.journey {
+  border: 1px solid #c8dfd3;
+  background: #e1f3e7;
+  color: #154338;
+}
+.journey strong,
+.journey b {
+  color: #005953;
+}
+.search4 + .absentStrip {
+  margin-block: 14px;
+}
+.opt4 {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 0.95rem;
+  line-height: 1.58;
+  margin: 16px 0;
+}
+.opt4 input {
+  min-width: 20px;
+  max-width: 20px;
+  height: 20px;
+  accent-color: #005953;
+  margin-top: 3px;
+}
+#panel .note4 {
+  font-size: 0.98rem;
+  line-height: 1.62;
+  color: #355852;
+  margin: 10px 0;
+}
+.handoff4 .main,
+.returnArea .btn,
+#panel [data-do='pilotCSV'],
+#panel [data-do='handoff'],
+.handoff4 [data-do='pilot'] {
+  width: 100%;
+  margin: 9px 0 0;
+}
+.handoff4 form,
+.received4,
+.returnArea {
+  border: 1px solid #cfe2d9;
+  background: #f2f9f4;
+  border-radius: 18px;
+  padding: 15px;
+  margin-block: 16px;
+}
+.received4 p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.live4 {
+  gap: 6px;
+  border-bottom: 1px solid #dce8df;
+  padding-block: 6px;
+}
+.live4 bdi {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.live4 .btn {
+  font-size: 0.88rem;
+  padding-inline: 6px;
+}
+.live4 [data-do='revoke'] {
+  color: #953a32;
+}
+.meter4 {
+  background: #ecf6ef;
+  border-radius: 16px;
+  padding: 8px 18px;
+}
+.meter4 > div {
+  padding-block: 11px;
+  justify-content: space-between;
+}
+.meter4 dd {
+  color: #005953;
+  font-weight: 800;
+  margin: 0;
+}
+.meter4 > div + div {
+  border-top: 1px solid #d3e6dc;
+}
+#panel [data-do='example'] {
+  margin-bottom: 5px;
+  width: 100%;
+  white-space: normal;
+  background: #edfadf;
+}
+[hidden].lessonRow {
+  display: none !important;
+}
+@media (max-width: 740px) {
+  .art4.story {
+    display: grid;
+    grid-template-columns: 1fr minmax(88px, 29%);
+    gap: 10px;
+    padding: 20px;
+  }
+  .art4 .storyHead > span {
+    font-size: 0.92rem;
+  }
+  .art4 h2 {
+    font-size: 1.26rem;
+    margin-top: 8px;
+  }
+  .art4 p {
+    grid-column: 1/-1;
+    margin: 0;
+    font-size: 0.98rem;
+  }
+  .offlineBar,
+  .journey {
+    padding: 16px;
+    gap: 9px;
+  }
+  .offlineBar > .ic {
+    display: none;
+  }
+  .offlineBar .btn,
+  .journey .btn {
+    flex: 1 1 auto;
+    padding-inline: 9px;
+  }
+  .offlineBar .btn .ic {
+    display: none;
+  }
+}

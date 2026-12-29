@@ -142,8 +142,8 @@ function view(me, room, rooms) {
   const owner = room.owner === me.id && me.role === 'teacher';
   check(owner || (me.role === 'student' && Object.hasOwn(room.members, me.id)), 'access');
   const lessons = room.lessons.map((l) => {
-    const { work, questions, attendance = {}, ...info } = l;
-    if (owner) return { ...info, work, questions, attendance };
+    const { work, questions, attendance = {}, tickets = {}, trials = {}, ...info } = l;
+    if (owner) return { ...info, work, questions, attendance, tickets, trials };
     return {
       ...info,
       attendance: attendance[me.id] || '',
@@ -175,7 +175,20 @@ export function classroom(
 ) {
   check(me, 'auth');
   const teacher = me.role === 'teacher';
-  if (['publish', 'review', 'reply', 'editRoom', 'createRoom', 'attendance', 'enrollment'].includes(op))
+  if (
+    [
+      'publish',
+      'review',
+      'reply',
+      'editRoom',
+      'createRoom',
+      'attendance',
+      'enrollment',
+      'issue',
+      'returnWork',
+      'revoke',
+    ].includes(op)
+  )
     check(teacher, 'access');
   if (['join', 'submit', 'ask'].includes(op)) check(!teacher, 'access');
   const assigned = repo.list(me.id);
@@ -247,7 +260,7 @@ export function classroom(
       id: uid(),
       media,
       title: field(p.title, 88),
-      body: field(p.body, 1200, false),
+      body: field(p.body ?? '', 1200, false),
       task: field(p.task, 650),
       due: validateDate(p.due),
       published: now,
@@ -258,7 +271,73 @@ export function classroom(
     r.lessons.unshift(fresh);
   } else {
     check(lesson, 'lesson');
-    if (op === 'attendance') {
+    if (op === 'issue' || op === 'revoke' || op === 'returnWork') {
+      check(teacher, 'access');
+      const id = p.student;
+      check(typeof id === 'string' && Object.hasOwn(r.members, id), 'missing');
+      const old = lesson.work[id];
+      lesson.tickets ??= {};
+      lesson.trials ??= {};
+      const current = lesson.tickets[id];
+      if (op === 'issue') {
+        check(!old || old.state === 'revise', 'submitted');
+        check(typeof p.measure === 'boolean');
+        if (p.measure) check(!old, 'invalid');
+        check((current?.serial ?? '') === p.previous, 'stale');
+        if (p.measure) lesson.trials[id] ??= { issued: now };
+        else if (!old) delete lesson.trials[id];
+        lesson.tickets[id] = { serial: uid().replace(/-/g, ''), at: now, measure: p.measure };
+      } else {
+        check(current && current.serial === p.serial, 'expired');
+        if (op === 'returnWork') {
+          check(!old || old.state === 'revise', 'submitted');
+          const answer = field(p.answer, 1800);
+          const asked = field(p.question ?? '', 260, false);
+          const second = p.second;
+          check(
+            Number.isInteger(second) &&
+              second >= 0 &&
+              second <= (Object.hasOwn(units, lesson.media) ? 14 : 43200),
+          );
+          if (asked) {
+            check(lesson.questions.filter((q) => q.from === id).length < 10, 'limit');
+            lesson.questions.push({
+              id: uid(),
+              from: id,
+              second,
+              text: asked,
+              at: now,
+              reply: '',
+              source: 'handoff',
+            });
+          }
+          if (current.measure) {
+            check(
+              typeof p.helped === 'boolean' &&
+                (p.elapsed === null ||
+                  (Number.isInteger(p.elapsed) && p.elapsed >= 0 && p.elapsed <= 86400)),
+            );
+            if (p.elapsed === null) delete lesson.trials[id];
+            else
+              lesson.trials[id] = {
+                issued: current.at,
+                received: now,
+                elapsed: p.elapsed,
+                helped: p.helped,
+              };
+          }
+          lesson.work[id] = {
+            answer,
+            source: 'handoff',
+            at: now,
+            attempt: (old?.attempt || 0) + 1,
+            state: 'sent',
+            previous: old?.feedback || '',
+          };
+        } else if (!old) delete lesson.trials[id];
+        delete lesson.tickets[id];
+      }
+    } else if (op === 'attendance') {
       check(teacher, 'access');
       check(p.records && typeof p.records === 'object' && !Array.isArray(p.records));
       const rows = Object.entries(p.records);
@@ -279,6 +358,8 @@ export function classroom(
       check(!teacher, 'access');
       const old = lesson.work[me.id];
       check(!old || old.state === 'revise', 'submitted');
+      if (lesson.tickets) delete lesson.tickets[me.id];
+      if (!old && lesson.trials) delete lesson.trials[me.id];
       lesson.work[me.id] = {
         answer: field(p.answer, 1800),
         at: now,

@@ -12,12 +12,21 @@ export function buildPage(mode = 'local') {
     /url\(assets\/([a-z]+\.woff2)\)/g,
     (_, name) => 'url(' + asset(name, 'font/woff2') + ')',
   );
-  const assets = { logo: asset('logo.svg', 'image/svg+xml'), mark: asset('mark.svg', 'image/svg+xml') };
+  const assets = {
+    hero: asset('hero.webp', 'image/webp'),
+    reader:
+      file('public/vendor/qr.js') +
+      '\n/*' +
+      file('licenses/qrcode-generator.txt').replaceAll('*/', '* /') +
+      '*/',
+    logo: asset('logo.svg', 'image/svg+xml'),
+    mark: asset('mark.svg', 'image/svg+xml'),
+  };
   for (const unit of ['speed', 'force']) {
     assets[unit] = asset(unit + '.mp4', 'video/mp4');
     assets[unit + 'Poster'] = asset(unit + '.png', 'image/png');
   }
-  const js = ['core', 'media', 'local', 'school-ui', 'campus', 'pdf-card', 'ui', 'app']
+  const js = ['core', 'media', 'local', 'school-ui', 'campus', 'pdf-card', 'handoff', 'ui', 'app']
     .map((n) => strip(file('src/' + n + '.mjs')))
     .join('\n');
   const scripts = ['qr', 'read']
@@ -26,7 +35,7 @@ export function buildPage(mode = 'local') {
       '(()=>{"use strict";\n' +
         js +
         '\ninit(' +
-        JSON.stringify(assets) +
+        JSON.stringify(assets).replaceAll('<', '\\u003c') +
         ',' +
         (mode === 'shared' || mode === 'private') +
         ',' +
