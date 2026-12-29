@@ -8,7 +8,7 @@ const asset = (file, mime) =>
 const strip = (text) =>
   text.replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"];\s*$/gm, '').replace(/^export /gm, '');
 export function buildPage(mode = 'local') {
-  const css = (file('src/base.css') + '\n' + file('src/campus.css')).replace(
+  const css = (file('src/base.css') + '\n' + file('src/campus.css') + '\n' + file('src/studio.css')).replace(
     /url\(assets\/([a-z]+\.woff2)\)/g,
     (_, name) => 'url(' + asset(name, 'font/woff2') + ')',
   );
@@ -22,11 +22,13 @@ export function buildPage(mode = 'local') {
     logo: asset('logo.svg', 'image/svg+xml'),
     mark: asset('mark.svg', 'image/svg+xml'),
   };
+  for(const name of ['hero6','data6','pack6'])assets[name]=asset(name+'.webp','image/webp');
+  assets.presentation=mode==='presentation';
   for (const unit of ['speed', 'force']) {
     assets[unit] = asset(unit + '.mp4', 'video/mp4');
     assets[unit + 'Poster'] = asset(unit + '.png', 'image/png');
   }
-  const js = ['core', 'media', 'local', 'school-ui', 'campus', 'pdf-card', 'handoff', 'ui', 'app']
+  const js = ['core', 'media', 'local', 'school-ui', 'campus', 'pdf-card', 'handoff', 'entry', 'lab', 'ui', 'studio', 'app']
     .map((n) => strip(file('src/' + n + '.mjs')))
     .join('\n');
   const scripts = ['qr', 'read']

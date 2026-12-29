@@ -1,3 +1,6 @@
+import { launchStudio } from './studio.mjs';
+import { cartLab } from './lab.mjs';
+import { totalsSheet } from './entry.mjs';
 import { units } from './core.mjs';
 import { makeSheet, readReturn, pilotSummary } from './handoff.mjs';
 import { cardPDF } from './pdf-card.mjs';
@@ -20,11 +23,14 @@ export function init(assets, shared, privateSite = false) {
     lang = memory?.getItem('pl.language') || lang;
   } catch {}
   if (['en', 'ar'].includes(params.get('lang'))) lang = params.get('lang');
+  const showFirst=assets.presentation||params.get('show')==='1';
+  if(showFirst&&!params.has('lang'))lang='ar';
+  let labStop=null, showing=false;
   const s = {
     lang,
     shared,
     privateSite,
-    page: 'login',
+    page: params.get('join')?'login':'welcome',
     member: '',
     selected: null,
     me: null,
@@ -271,6 +277,7 @@ export function init(assets, shared, privateSite = false) {
     if (dialog.classList) dialog.classList.remove('exporting');
   }
   function close() {
+    labStop?.();labStop=null;
     clearExport();
     if (id('toast').parentNode === dialog) document.body.append(id('toast'));
     id('toast').hidden = true;
@@ -331,7 +338,8 @@ export function init(assets, shared, privateSite = false) {
     if (!current()) s.lesson = '';
   }
   async function signed(result) {
-    s.page = result.me ? '' : 'login';
+    s.page = result.me ? (s.afterLogin==='field'?'field':'') : 'welcome';
+    s.afterLogin='';s.roleChoice='';
     apply(result);
     s.lesson = '';
     s.filter = false;
@@ -440,8 +448,46 @@ export function init(assets, shared, privateSite = false) {
     );
     toast(t('File prepared. Use Save again if needed.', 'الملف جاهز، تگدر تحفظه مجددا.'));
   }
+  function present(step=0){
+    if(showing)return;
+    id('video')?.pause?.();
+    showing=true;
+    launchStudio(assets,s.lang,step,(destination)=>{
+      showing=false;
+      if(params.has('show')&&!s.pending&&location.protocol!=='file:'){
+        try{const u=new URL(location.href);u.searchParams.delete('show');history.replaceState(null,'',u.href)}catch{}
+      }
+      if(destination && !s.me){
+        if(destination==='field')s.page='field';
+        else if(destination==='teacher'||destination==='student'){s.roleChoice=destination;s.page='register'}
+        else s.page=s.pending?'login':'welcome';
+        draw();
+      }else if(destination==='field'&&s.me)guarded(()=>act({dataset:{do:'field'}}));
+    });
+  }
   async function act(button) {
     const op = button.dataset.do;
+    if(op==='tour'||op==='trialTour'){present(op==='trialTour'?6:0);return}
+    if(op==='teacher'||op==='student'||op==='trialLogin'){
+      s.afterLogin=op==='trialLogin'?'field':'';
+      s.page=op==='trialLogin'?'login':'register';s.roleChoice=op==='student'?'student':'teacher';
+      draw();return;
+    }
+    if(op==='physics'&&current()?.media==='force'){
+      id('video')?.pause?.();open('physics');labStop=cartLab(id('lab6'),t);return;
+    }
+    if(op==='shareCurrent'&&s.room&&s.me?.role==='teacher'){s.selected=s.room;open('share');return}
+    if(op==='trialTotals'&&s.room&&s.me?.role==='teacher'){
+      saveFile(new Blob([totalsSheet(s.room.lessons)],{type:'text/csv;charset=utf-8'}),'PocketLesson-class.csv');return;
+    }
+    if(['trialIssue','trialRead','trialReview'].includes(op)&&s.me?.role==='teacher'&&s.room){
+      apply(await request('state',{code:s.room.code}));
+      s.lesson=button.dataset.lesson;
+      if(!current()){s.lesson='';throw {code:'lesson'}}
+      s.page='';draw();if(op!=='trialReview')open(op==='trialRead'?'pilot':'handoff');
+      else root.querySelector('form[data-form="review"]')?.scrollIntoView?.({block:'center'});
+      return;
+    }
     if (op === 'example') {
       const f = button.closest('form'),
         fields = f.elements;
@@ -485,13 +531,17 @@ export function init(assets, shared, privateSite = false) {
     const unsent = Array.from(root.querySelectorAll('textarea')).some(
       (box) => box.value.trim() !== box.defaultValue.trim(),
     );
-    if (unsent && ['lang', 'home', 'refresh', 'settings', 'logout', 'chooseRoom'].includes(op)) {
+    if (unsent && ['lang', 'field', 'home', 'refresh', 'settings', 'logout', 'chooseRoom'].includes(op)) {
       if (
         !window.confirm(
           t('Leave without sending your draft?', 'تريد تغادر بدون ما ترسل النص اللي كتبته؟'),
         )
       )
         return;
+    }
+    if(op==='field'){
+      if(s.me) apply(await request('state',{code:s.room?.code}));
+      s.page='field';s.lesson='';s.filter=false;close();draw();return;
     }
     if (op === 'register' || op === 'login' || op === 'settings') {
       if (op === 'settings' && s.me?.role === 'teacher')
@@ -562,7 +612,7 @@ export function init(assets, shared, privateSite = false) {
       return;
     }
     if (op === 'home') {
-      s.page = s.me ? '' : 'login';
+      s.page = s.me ? '' : s.pending?'login':'welcome';s.afterLogin='';s.roleChoice='';
       s.filter = false;
       s.lesson = '';
       draw();
@@ -955,7 +1005,7 @@ export function init(assets, shared, privateSite = false) {
     apply(await request(op, { ...d, code: s.room.code, lesson: s.lesson }, clip));
     close();
     if (op === 'publish') {
-      s.filter = false;
+      s.page='';s.filter = false;
       s.lesson = s.room.lessons[0].id;
     }
     draw(op === 'publish' ? 0 : 'keep');
@@ -1089,6 +1139,7 @@ export function init(assets, shared, privateSite = false) {
       id('urlbox').hidden = a.value !== 'url';
       id('urlbox').querySelector('input').required = a.value === 'url';
     }
+    if(a.id==='trialClass'&&s.me?.role==='teacher')guarded(async()=>{apply(await request('state',{code:a.value}));s.page='field';s.lesson='';draw()});
     if (a.id === 'roomselect')
       guarded(async () => {
         apply(await request('state', { code: a.value }));
@@ -1110,7 +1161,7 @@ export function init(assets, shared, privateSite = false) {
       !!s.me &&
       !!s.room &&
       !s.lesson &&
-      !busy &&
+      !showing && !busy &&
       !dialog.open &&
       !document.hidden &&
       s.page !== 'settings' &&
@@ -1154,6 +1205,7 @@ export function init(assets, shared, privateSite = false) {
     document.addEventListener('visibilitychange', syncDashboard);
   }
   draw();
+  if(showFirst&&!s.pending)present();
   return guarded(async () => {
     const result = await request('state');
     if (result.me) await signed(result);

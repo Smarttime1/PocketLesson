@@ -8,15 +8,21 @@ PocketLesson gives each section its own reusable, printable QR card. Every new l
 
 [Arabic instructions • دليل بالعراقي](docs/AR.md) · [Build notes and AI disclosure](docs/BUILD.md)
 
+## Explore PocketLesson
+
+The home page has teacher, student and field-trial entrances. The interactive tour is built into the same client. Its example uses an isolated, in-memory classroom with the same permission, lesson, return and review functions. The tour never issues a real invitation. Open the platform from the tour to work with accounts. Append `?show=1&lang=ar` on a server to open the Arabic tour directly, or use `?show=1&lang=en` for English.
+
+A teacher can open **Field trial** after signing in. Choose a section to see totals and use the lesson actions to prepare a file, check returns or review homework. The aggregate export has no names. Timing is optional. The Newton lesson also has the same interactive cart experiment as the tour.
+
 ## Try the complete cycle
 
-**Use two separate PocketLesson accounts.** There is no guest button. Choose names and passwords just for testing. Pick an English username with 3 to 32 characters and a password of 8 to 128 characters. Use different usernames for the teacher and student.
+**Use two separate PocketLesson accounts.** The isolated tour does not sign you in. Choose names and passwords just for testing. Pick an English username with 3 to 32 characters and a password of 8 to 128 characters. Use different usernames for the teacher and student.
 
 Download [PocketLesson.html](demo/PocketLesson.html) and open the saved file in a current browser. Use **Download raw file** on GitHub. English and Arabic are available in the header. The file contains both sample clips, fonts and the QR reader. Keep the same file path and browser for both profiles. Some phone file viewers cannot run scripts. Use the shared server below to test a real database.
 
-1. Choose **Create account → Teacher**. Enter a test school, choose public or private, then open **Settings → New class**. Try Grade 11, Section A, Physics. Save the reusable class card and write down the eight-character code.
+1. Choose **For teachers**. Enter a test school, choose public or private, then open **Settings → New class**. Try Grade 11, Section A, Physics. Save the reusable class card and write down the eight-character code.
 2. Select **New lesson**. Use the included force clip and set the task “What happens to acceleration when mass doubles at the same net force?” Publish. The same card now points to the new lesson.
-3. **Sign out**. Choose **Create account → Student**. Enter the code, or read the saved class card image. Choose **Join**. Compare the class card with **Create my ID**. The personal QR contains a membership reference only.
+3. **Sign out**. Choose **For students**. Enter the code, or read the saved class card image. Choose **Join**. Compare the class card with **Create my ID**. The personal QR contains a membership reference only.
 4. Sign back in as the teacher. Open the lesson, choose **Take attendance**, mark that learner absent and save. Check the report before the homework is approved.
 5. Sign back in as the student. Use **Catch up**, pause the clip at about 9 seconds and ask why the heavier cart moved less. Submit a solution. The work awaits review.
 6. As the teacher, jump to the question's timestamp and reply. Request a revision, have the student resubmit, then give feedback and select **Mark complete**. An optional whole-number grade ranges from 0 to 10.

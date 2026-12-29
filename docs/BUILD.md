@@ -23,7 +23,7 @@ The main suite exercises local profiles, a real SQLite database, HTTP routes, th
 
 A separate software-canvas check renders a class PNG at full resolution and decodes it again at half size. It also generates a PDF, reads the personal QR, joins with a separate account, asks a question at 00:09, saves an absence and reopens the graded work. All requests in this check run in memory.
 
-The local Chrome check used the standalone build at widths of 320, 370 and 410 CSS pixels. It exercised Arabic teacher registration, school selection, creating a section and card, publishing the included clip and homework, signing out, registering a student, joining with the displayed code, opening the student ID and submitting the answer. The English signup form and language controls were also checked.
+An earlier Chrome check used the standalone build at widths of 320, 370 and 410 CSS pixels. It exercised Arabic teacher registration, school selection, creating a section and card, publishing the included clip and homework, signing out, registering a student, joining with the displayed code, opening the student ID and submitting the answer. The English signup form and language controls were also checked.
 
 These are functional checks. No pupil data, external judge access, physical printer, two physical phones or school learning outcomes were tested. A future school pilot should use approved test profiles and voluntary participation. Record whether each participant can find a missed lesson, send a timed question and submit an answer without coaching. Separate technical failures from learning outcomes and report the sample size.
 
@@ -32,3 +32,10 @@ These are functional checks. No pupil data, external judge access, physical prin
 The offline handoff, optional first-attempt timer, classroom pilot totals, sample-lesson shortcut, rendered class art, bilingual presentation and new checks were built with substantial ChatGPT and Codex assistance. The presentation uses original Blender scenes and a Three.js cart experiment. The presentation examples are fictional. The separate code kit includes the slide source and third-party notices.
 
 The main test suite now covers issuance, duplicate, cancelled and wrong-lesson responses, student access restrictions, Unicode questions, optional timing and subsequent approval in SQLite, the browser model and the simulated Worker. An additional test evaluates the generated offline client's script in a network-free JavaScript context and reads the pixels of the actual QR. These checks do not substitute for a physical classroom trial. See [the field protocol](TRIAL.md).
+
+
+## Version 6
+
+The interactive presentation and application use the same local build. The presentation flag only chooses the initial screen. Real sign-in, cross-account actions and the on-device lesson are separate from practice memory. The app includes a shared 3D cart experiment, an explicit field-trial entry, per-lesson controls and an anonymous totals export. The experiment is a constant-force model with adjustable mass and time. The standalone classroom uses local browser storage. In the hosted classroom, the server supplies the teacher view. Practice records are never sent there.
+
+The companion film uses views rendered from a disposable SQLite classroom, motion graphics, original instrumental music generated with OpenAI Sound and an embedded physics simulation. There is no spoken narration. Edited views are illustrative. No live pupil measurements or public access are implied. OpenAI ChatGPT and Codex assisted with design, code, testing and visuals.

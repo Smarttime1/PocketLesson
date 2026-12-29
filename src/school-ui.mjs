@@ -13,10 +13,11 @@ export function schoolUI(s, assets, tools) {
   };
   function auth() {
     const reg = s.page === 'register',
-      student = !!s.pending;
+      student = !!s.pending || s.roleChoice==='student';
     const role = (key, label) =>
       `<label class="roleOption"><input type="radio" name="role" value="${key}" ${(key === 'student') === student ? 'checked' : ''}><span>${icon(key)}${label}</span></label>`;
     return `<main class="wrap entry authGrid paper"><section class="authBody">
+   <div class="authback">${btn('home',t('Home','الرئيسية'),'lite','book')}${btn('tour',t('Interactive tour','العرض التفاعلي'),'outline','play')}</div>
    <div class="authPitch"><span>${icon('book')} ${t('Your classroom, in your pocket', 'صفّك بجيبك')}</span><p>${t('One card for every lesson, assignment and teacher reply. If you miss a class, pick up where you left off.', 'بطاقة واحدة تجمع دروسك وواجباتك وردود المدرّس. إذا غبت، تعرف شنو فاتك وشلون تعوّضه.')}</p></div>
    <nav class="tabs">${btn('login', t('Sign in', 'دخول'), reg ? 'tab' : 'tab active')}${btn('register', t('Create account', 'إنشاء حساب'), reg ? 'tab active' : 'tab')}</nav>
    <h1>${reg ? t('Create your account', 'إنشاء حساب جديد') : t('Sign in to your classroom', 'تسجيل الدخول إلى صفّك')}</h1>

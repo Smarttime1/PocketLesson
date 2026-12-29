@@ -1,3 +1,4 @@
+import { frontDoor } from './entry.mjs';
 import { fieldPanel } from './handoff.mjs';
 import { campusUI } from './campus.mjs';
 import { schoolUI } from './school-ui.mjs';
@@ -161,6 +162,7 @@ export function screens(s, assets, qr) {
             'Local edition · accounts are stored in this browser.',
             'نسخة محلية · الحسابات محفوظة بهذا المتصفح فقط.',
           );
+  const door = frontDoor(s, assets, {t,btn,icon,bi,e});
   const head = () =>
     '<header><nav class="wrap top"><button type="button" class="brand" data-do="home"><img src="' +
     assets.logo +
@@ -197,6 +199,8 @@ export function screens(s, assets, qr) {
       (teacher
         ? btn('settings', t('Settings', 'الإعدادات'), 'outline settingsButton', 'settings')
         : '') +
+      btn('field',t('Field trial','التجربة الميدانية'),'outline','homework') +
+      btn('tour',t('Interactive tour','العرض التفاعلي'),'lite','play') +
       btn('help', t('Guide', 'دليل الاستخدام'), 'lite', 'book') +
       btn('refresh', t('Refresh', 'تحديث'), 'lite refresh', 'refresh') +
       '</div></section>'
@@ -633,6 +637,7 @@ export function screens(s, assets, qr) {
       bi(l.title) +
       '</h1>' +
       topics(l) + campus.lessonTools(l) +
+      (l.media==='force' ? '<section class="physics6"><div><strong>'+t('Physics lab · 3D','مختبر الفيزياء ثلاثي الأبعاد')+'</strong><p>'+t('What changes if both carts have the same mass?','شنو يتغير لو صارت كتلة العربتين متساوية؟')+'</p></div>'+btn('physics',t('Run the experiment','جرب العربتين'),'main','play')+'</section>':'') +
       (teacher
         ? `<section class="offlineBar">${icon('qr')}<div><b>${t('No internet at home?', 'الطالب ما عنده نت بالبيت؟')}</b><p>${t('Pack this lesson for one student, then collect their answer in person.', 'جهز نسخة للطالب واستلم الجواب من يرجع للصف.')}</p></div>${btn('handoff', t('Offline lesson', 'حصة بدون نت'), 'lime', 'book')}${btn('pilot', t('Trial results', 'قياس التجربة'), 'outline', 'homework')}</section>`
         : l.attendance === 'absent'
@@ -691,6 +696,9 @@ export function screens(s, assets, qr) {
             ? t('Trial results', 'قياس التجربة')
             : t('Check this return', 'تأكد من الحل');
       body = fieldPanel(s, current, { t, e, btn, icon, submit });
+    } else if (s.modal === 'physics') {
+      title=t('Same force, different masses','نفس القوة وكتلتين مختلفتين');
+      body='<div id="lab6"></div>';
     } else if (s.modal === 'help') {
       title = t('How to use PocketLesson', 'شلون تستخدم PocketLesson؟');
       body = help();
@@ -787,8 +795,8 @@ export function screens(s, assets, qr) {
     screen: () =>
       head() +
       (me
-        ? '<main class="wrap">' + bar() + (current ? detail(current) : dashboard()) + '</main>'
-        : school.auth()) +
+        ? '<main class="wrap">' + bar() + (s.page==='field'?door.trial():current ? detail(current) : dashboard()) + '</main>'
+        : s.page==='welcome'?door.overview():s.page==='field'?'<main class="wrap">'+door.trial()+'</main>':school.auth()) +
       '<footer class="wrap"><span>' +
       env +
       '</span>' +

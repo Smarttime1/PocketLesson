@@ -211,6 +211,8 @@ test('Built application requires two logins for a publish, submit and review cyc
     await settle();
   };
   await settle();
+  assert.match(app.innerHTML, /data-do="tour"/);
+  await click("login");
   assert.match(app.innerHTML, /data-form="login"/);
   const t = person('Owner1', 'teacher'),
     u = person('Student2');

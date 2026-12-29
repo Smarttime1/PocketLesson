@@ -166,7 +166,7 @@ export function campusUI(s, assets, tools) {
   function report() {
     const [heads, ...rows] = reportData();
     return `<article class="printReport">${subhead()}
-   <h3>${teacher ? t('Class progress', 'متابعة الصف') : bi(me.name)} · ${r.lessons.length} ${t('lessons', 'حصة')}</h3>
+   <h3>${teacher ? t('Class progress', 'متابعة الصف') : bi(me.name)} · ${r.lessons.length} ${t(r.lessons.length===1?'lesson':'lessons', 'حصة')}</h3>
    <div class="tableScroll"><table><thead><tr>${heads.map((h) => '<th>' + e(h) + '</th>').join('')}</tr></thead><tbody>
    ${rows.map((row) => '<tr>' + row.map((v) => '<td>' + bi(v) + '</td>').join('') + '</tr>').join('')}</tbody></table></div>
    ${!rows.length ? `<p>${teacher ? t('No students yet.', 'ما انضم أي طالب بعد.') : t('No lessons yet.', 'ماكو حصص بعد.')}</p>` : ''}
