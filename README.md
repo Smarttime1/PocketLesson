@@ -1,18 +1,28 @@
-<p align="center"><img src="public/assets/logo.svg" width="270" alt="PocketLesson"></p>
+# PocketLesson
 
-# One class card for every lesson
+**Cosmo Hacks 2026 · Middle/High School · Iraq**  |  [دليل الاستخدام بالعراقي](docs/AR.md)  |  [Build history and AI use](docs/BUILD.md)
 
-A student misses a physics lesson. The link to the recording has disappeared into a busy group chat. The teacher posted the assignment somewhere else. Even after finding both, the student still needs to explain which part of the recording was confusing.
+[![PocketLesson home page with a physics lesson paused at nine seconds and a button to try the interactive classroom](docs/home.jpg)](demo/PocketLesson.html)
 
-PocketLesson gives each section its own reusable, printable QR card. Every new lesson and its assignment appear behind that same card. A student can pause at a particular second, ask a private question and submit an answer. The teacher can jump straight to that moment, reply and request a revision.
+**What happens when a student misses class and has no internet at home?** A teacher hands over one file containing a recording, notes and homework. The student can pause at **00:09**, ask a question about that moment and bring the answer back on a QR code or in a file. The teacher checks the student's identity, reviews the work and can jump to the same second. The original absence stays on the register.
 
-[Arabic instructions • دليل بالعراقي](docs/AR.md) · [Build notes and AI disclosure](docs/BUILD.md)
+The class uses one printed invitation all year. The teacher can add lessons without printing a new code. A separate, single-use code brings an offline answer back to the right student and lesson.
 
-## Cosmo Hacks 2026 · Middle/High School
+## Try it
 
-[Video walkthrough and submission checks](docs/DEMO.md) · [Field trial instructions](docs/TRIAL.md)
+| Goal | Start here |
+| --- | --- |
+| Explore both roles | **[Download the interactive HTML](https://github.com/Smarttime1/PocketLesson/raw/refs/heads/main/demo/PocketLesson.html)**. Open it in a full browser and select **Try the interactive demo**. No account needed for the tour. |
+| Check the physics | On the home page choose **Physics lesson**. Jump to the question at 00:09. Set the two carts to the same mass and compare their distances. |
+| Run a shared class | Use **Node.js 24** and run `node server/start.mjs` from the repository root. [Create two accounts](#run-a-shared-classroom) in separate browser profiles. SQLite stores this classroom. |
+| Test a disconnected handoff | [Issue a lesson file](#take-a-lesson-home-without-internet), disconnect and prepare a return. Scan the result twice. Only the first return should enter review. |
+| Verify the implementation | Run `npm test`. [Inspect the source map](#source-and-verification), [demo timeline](docs/DEMO.md) and [field protocol](docs/TRIAL.md). |
 
-Use **Try the interactive demo** for the isolated presentation. On the home page, press **Physics lesson** to jump to 00:09, try the cart experiment and compare a revision versus approval in the sample report. The software demonstration uses fictional records.
+The tour uses fictional records. The downloadable app stores data in one browser. The shared server supports separate sessions. Please use test data only. No classroom impact figures are claimed.
+
+## How to read the report
+
+If a student misses one class and sends back homework, the absence stays open while a revision is pending. Only teacher approval adds one recovered lesson. This tells a teacher who still needs follow-up. It cannot establish how much anyone learned.
 
 ## Explore PocketLesson
 
@@ -75,13 +85,17 @@ For a second device on a **trusted private network**, bind the server to a reach
 
 Teachers can manage multiple classes. A school, school type, grade, section and subject identify each class for its teacher. Its code stays the same after an edit or a new lesson. Students can join multiple classes. Each lesson has a video and a written task. Optional dates serve as reminders. A revision keeps the last feedback and increments the attempt number. The shared dashboard checks for changes every 30 seconds when idle. Open lessons can be refreshed manually. Save text before leaving a form. Videos can be included samples, a browser-playable MP4 or WebM upload up to 12 MiB, or a direct public HTTPS media link ending in .mp4 or .webm. External links need connectivity and may disclose a viewer's IP address to their host.
 
-## Owner-only ChatGPT preview
+<details>
+<summary>Optional private hosting adapter for development</summary>
+
 
 The private preview opens in Arabic on first visit. English is available in the header. Only the owner's signed-in ChatGPT account can access this preview. Use fictional profiles with disposable passwords. Never type your ChatGPT password into PocketLesson.
 
 The private Worker separates profiles within the signed-in visitor's space. Its D1 tables store profiles, sessions and versioned classroom records. R2 stores uploaded recordings. A tab holds a short-lived profile ticket. A fresh session can log back into a registered profile. To test a single device, register a teacher, create a class, copy its link and publish a lesson. Sign out of PocketLesson, create a student profile and enter the class code or link. Submit an answer. Sign out and return as the teacher to review it. The outer ChatGPT account restricts access. An outside judge needs their own copy of this project.
 
 The local shared server and the standalone demo have their own data. The disposable Worker harness in `tests/preview.mjs` is for isolated development only. It simulates the identity header and storage. Never expose it as a service. For the hosted build the private checkout supplies a site-specific `.openai/hosting.json` with its assigned project ID and the D1 and R2 bindings `DB` and `BUCKET`. The portable edition omits that identity. Use the standalone or SQLite instructions above to run the project without a cloud account.
+
+</details>
 
 ## Source and verification
 
@@ -90,6 +104,8 @@ The local shared server and the standalone demo have their own data. The disposa
 | `src/core.mjs` | Membership, visibility, submissions, decisions, timestamps and input checks shared by all modes |
 | `src/app.mjs`, `src/ui.mjs`, `src/school-ui.mjs`, `src/base.css` | Events, playback, bilingual screens, card export, responsive and print styles |
 | `src/campus.mjs`, `src/campus.css`, `src/pdf-card.mjs` | Attendance, recovery, student IDs, printable worksheets, PDF cards and progress exports |
+| `src/handoff.mjs`, `src/campus.mjs` | Offline package generation, one-use returns, revision and voluntary measurements |
+| `src/landing.mjs`, `src/studio.mjs`, `src/lab.mjs` | Bilingual landing page, isolated tour and interactive cart model |
 | `src/local.mjs`, `src/media.mjs` | Local profiles, browser storage and media checks |
 | `server/` | HTTP handlers, cookie sessions, SQLite transactions and protected recordings |
 | `hosted/`, `drizzle/` | Private preview Worker, D1 records, R2 media and database migration |

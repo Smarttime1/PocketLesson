@@ -1,10 +1,14 @@
 # Build notes and disclosure
 
+## Development history
+
+The original project history runs from [December 26](https://github.com/Smarttime1/PocketLesson/commit/e370cf0938734f23bf82d3c5264d0320d3df2ec8) through [December 30, 2026](https://github.com/Smarttime1/PocketLesson/commit/bbee255fb70ffdf116bd4ed5aba12b76b1614d2d). The 20 development commits cover the class model, media, role permissions, attendance, offline returns and bilingual interface. The GitHub review guide and screenshot were prepared after the application build. The demo and application source are unchanged by this documentation update.
+
 ## Contributions
 
 The student selected PocketLesson, proposed a reusable printed QR linked to the teacher’s page, defined the recorded-lesson and homework flow, specified school type at registration, separate class creation, section-specific cards and two account roles and chose the name, palette and logo option 08 from design alternatives. The brand files come from the earlier December design session for this project.
 
-OpenAI ChatGPT and Codex were used extensively. The assistant proposed refinements such as timestamped questions, generated the implementation, tests, interface copy, graphics and animation code, prepared documentation, and ran technical checks. The local Git commits label this assistance. The student should review the code, test the flow personally and describe their actual contributions and AI use accurately to the organizers.
+OpenAI ChatGPT and Codex were used extensively. The assistant proposed refinements such as timestamped questions, generated the implementation, tests, interface copy, graphics and animation code, prepared documentation, and ran technical checks. The local Git commits label this assistance. The source records these changes from the first working files through the bilingual home page.
 
 The two silent physics clips are generated for this demo from the formulas in `scripts/record-lessons.py`. The replay of the force experiment uses a simulation clock. The heavier cart has half the acceleration for the same force. The other clip covers 12 metres in 4 seconds. No recording of a real class, external music or private student data is included.
 
