@@ -150,12 +150,12 @@ export function launchStudio(assets, lang, startStep, exit) {
       T('One card for', 'بطاقة وحدة'),
       T('each section.', 'لكل شعبة.'),
       T(
-        'Register with a school and its type. In Settings, add the grade, section and subject. Edit this example to see your card change.',
-        'حدد اسم المدرسة ونوعها بالتسجيل. من الإعدادات أضف الصف والشعبة والمادة. عدل الحقول وشوف شلون تتغير بطاقتك.',
+        'Register with a school and its type. Under Classes, add the grade, section and subject. Edit this example to see your card change.',
+        'حدد اسم المدرسة ونوعها بالتسجيل. من «صفوفي» أضف الصف والشعبة والمادة. عدل الحقول وشوف شلون تتغير بطاقتك.',
       ),
       T('Make the card', 'أنشئ البطاقة'),
       T(
-        'Use New class in Settings for another section. A teacher can manage several schools. Editing the room keeps the same invitation and lessons.',
+        'Use New class under Classes for another section. A teacher can manage several schools. Editing the room keeps the same invitation and lessons.',
         'كل شعبة لها رمز مستقل. لتضيف مدرسة ثانية افتح صف جديد وعدل اسم المدرسة. تعديل تفاصيل صف موجود يبقي الرمز والحصص والطلاب بنفس الصف.',
       ),
     ],

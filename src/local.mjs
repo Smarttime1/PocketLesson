@@ -1,4 +1,4 @@
-import { credentials, account, randomCode, check, classroom } from './core.mjs';
+import { credentials, account, correctedProfile, randomCode, check, classroom } from './core.mjs';
 
 import { clipType } from './media.mjs';
 // A local classroom is a sandbox. Its owner can inspect or change all browser data.
@@ -74,10 +74,25 @@ export function portable(storage, webCrypto = globalThis.crypto, clips = null, s
         db.me = me;
       } else {
         check(old && old.proof === (await digest(p.password, old.salt)), 'login');
+        check(!p.expectedRole || p.expectedRole===old.me.role, 'wrongRole');
         db.me = old.me;
       }
     }
-    const action = ['login', 'register', 'logout'].includes(op) ? 'state' : op;
+    if(op==='profile'){
+      const old=db.accounts.find(a=>a.me.id===db.me?.id);
+      check(old,'auth');
+      const rooms=repo.list(old.me.id);
+      const next=correctedProfile(old.me,p,rooms.length>0);
+      check(old.proof===await digest(p.password,old.salt),'login');
+      check(!db.accounts.some(a=>a!==old&&a.login===next.username),'taken');
+      old.login=next.username;
+      db.me=old.me=next;
+      for(const room of rooms){
+        if(next.role==='teacher')room.teacher=next.name;
+        else room.members[next.id]=next.name;
+      }
+    }
+    const action = ['login', 'register', 'logout', 'profile'].includes(op) ? 'state' : op;
     if (!db.me) check(action === 'state', 'auth');
     const result = db.me
       ? classroom(repo, db.me, action, action === op ? p : {}, uid, Date.now(), Boolean(clip))
@@ -111,7 +126,7 @@ export function portable(storage, webCrypto = globalThis.crypto, clips = null, s
       if (currentAccount) sessions.setItem('pl.offline.user', currentAccount.id);
       else sessions.removeItem('pl.offline.user');
     }
-    return { ...result, volatile };
+    return { ...result, volatile, profileEdit:true };
   }
   return run;
 }

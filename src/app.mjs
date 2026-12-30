@@ -91,6 +91,10 @@ export function init(assets, shared, privateSite = false) {
   }
   function errorMsg(err) {
     const messages = {
+      wrongRole:['This account has another role. Sign in from Home and check My profile.', 'هذا المعرف مسجل بنوع حساب ثاني. ادخل من الرئيسية وافتح «حسابي» لتصحيح النوع.'],
+      roleLocked:['A class is linked to your account. Use a separate account for the other role.', 'حسابك مرتبط بصف. استخدم حساب ثاني للنوع الآخر.'],
+      noPad:['Local saving unavailable. Keep a copy of your notes.', 'الحفظ المحلي غير متاح. احتفظ بنسخة من ملاحظاتك.'],
+      pickRole:['Choose your account type first.', 'اختار نوع حسابك أولا.'],
       expired: [
         'This return is for another lesson, was cancelled or was already accepted.',
         'هذا الحل لحصة ثانية أو تم إلغاء ملفه أو استلامه من قبل.',
@@ -291,6 +295,7 @@ export function init(assets, shared, privateSite = false) {
     if (id('toast').parentNode === dialog) document.body.append(id('toast'));
     id('toast').hidden = true;
     s.incoming = null;
+    id('preview8')?.pause();
     s.modal = '';
     dialog.close();
   }
@@ -339,11 +344,26 @@ export function init(assets, shared, privateSite = false) {
       document.body.removeAttribute('aria-busy');
     }
   }
+  function markKey(){
+    return ['pl.marks.v1',apiRoot||'local',s.me.id,s.room.code].join(':');
+  }
   function apply(data) {
     s.me = data.me;
+    if (typeof data.profileEdit === 'boolean') s.profileEdit = data.profileEdit;
+    if(!s.me) {s.practice='';s.workFilter='all';s.pad=null;}
     s.room = data.room || null;
     s.rooms = data.rooms || [];
     s.volatile = data.volatile;
+    s.marks={};
+    if(s.room && s.me){
+      try{
+        const marks=JSON.parse(memory?.getItem(markKey())||'{}');
+        for(const l of s.room.lessons){
+          const pos=marks[l.id];
+          if(Number.isSafeInteger(pos)&&pos>=0&&pos<=43200)s.marks[l.id]=pos;
+        }
+      }catch{}
+    }
     if (!current()) s.lesson = '';
   }
   async function signed(result) {
@@ -476,8 +496,18 @@ export function init(assets, shared, privateSite = false) {
       }else if(destination==='field'&&s.me)guarded(()=>act({dataset:{do:'field'}}));
     });
   }
+  const padKey=()=>['pl.draft.v1',apiRoot||'local',s.me.id,s.me.role].join(':');
+  function storePad(data) {
+    try{
+      if(!memory)throw Error();
+      if(data)memory.setItem(padKey(),JSON.stringify(data));
+      else memory.removeItem(padKey());
+      s.pad=data;
+    }catch{throw {code:'noPad'}}
+  }
   async function act(button) {
     const op = button.dataset.do;
+    id('more8')?.removeAttribute('open');
     if(!s.me && s.page==='welcome'){
       const menu = id('links7');
       if(op==='menu7'){
@@ -587,13 +617,82 @@ export function init(assets, shared, privateSite = false) {
     const unsent = Array.from(root.querySelectorAll('textarea')).some(
       (box) => box.value.trim() !== box.defaultValue.trim(),
     );
-    if (unsent && ['lang', 'field', 'home', 'refresh', 'settings', 'logout', 'chooseRoom'].includes(op)) {
+    if (unsent && ['lang', 'field', 'home', 'refresh', 'settings', 'logout', 'chooseRoom', 'queue', 'profile', 'classes8'].includes(op)) {
       if (
         !window.confirm(
           t('Leave without sending your draft?', 'تريد تغادر بدون ما ترسل النص اللي كتبته؟'),
         )
       )
         return;
+    }
+    if (op==='anyRole8') {s.roleChoice='';s.afterLogin='';draw();return}
+    if (['queue','profile','classes8'].includes(op) && s.me) {
+      s.page=op;s.lesson='';s.filter=false;s.workFilter='all';close();draw();return;
+    }
+    if(op==='workFilter'){
+      s.workFilter=button.dataset.value;draw('keep');return;
+    }
+    if(['mark8','unmark8','recall8'].includes(op) && current()){
+      const video=id('video'), lesson=current().id;
+      if(op==='recall8'){
+        if(Number.isInteger(s.marks[lesson])){
+          video.currentTime=s.marks[lesson];
+          video.scrollIntoView({block:'center'});
+          await video.play().catch(()=>{});
+        }
+        return;
+      }
+      if(op==='mark8' && (!video.readyState||video.error))throw {code:'clip'};
+      const next={...s.marks};
+      if(op==='mark8')next[lesson]=Math.floor(video.currentTime);
+      else delete next[lesson];
+      try{memory.setItem(markKey(),JSON.stringify(next))}catch{throw {code:'noPad'}}
+      s.marks=next;
+      id('saved8').hidden=op==='unmark8';
+      id('second8').textContent=stamp(next[lesson]||0);
+      toast(op==='mark8'?t('Moment saved','انحفظت اللحظة'):t('Marker removed','شلت علامة المراجعة'));
+      return;
+    }
+    if(op==='notes8' && s.me){
+      s.pad=null;
+      try {s.pad=JSON.parse(memory?.getItem(padKey())||'null')} catch{}
+      open('notes8');return;
+    }
+    if(op==='clearPad8'){
+      if(window.confirm(t('Clear this saved draft?', 'تمسح المسودة المحفوظة؟'))){storePad(null);open('notes8')}
+      return;
+    }
+    if(op==='usePad8' && s.room && s.me?.role==='teacher'){
+      const data=Object.fromEntries(new FormData(button.closest('form')));
+      storePad(data);open('new');
+      const f=dialog.querySelector('form[data-form="publish"]');
+      for(const k of ['title','body','task'])f.elements[k].value=data[k];
+      f.elements.media.value='url';
+      f.elements.media.dispatchEvent(new Event('change',{bubbles:true}));
+      return;
+    }
+    if(op==='practice8'){
+      s.practice=button.dataset.unit==='speed'?'speed':'force';
+      open('practice');return;
+    }
+    if(op==='answer8'){
+      const ok=button.dataset.answer==='yes';
+      for(const option of dialog.querySelectorAll('[data-do="answer8"]')) {
+        option.setAttribute('aria-pressed',String(option===button));
+      }
+      id('hint8').hidden=ok;id('correct8').hidden=!ok;
+      return;
+    }
+    if(op==='lab8'){
+      id('preview8')?.pause();open('physics');labStop=cartLab(id('lab6'),t);return;
+    }
+    if(op==='template8' && s.me?.role==='teacher' && s.room){
+      const unit=button.dataset.unit==='speed'?'speed':'force';
+      open('new');
+      const publish=dialog.querySelector('form[data-form="publish"]');
+      publish.elements.media.value=unit;
+      for(const field of ['title','body','task']) publish.elements[field].value=units[unit][field][s.lang==='ar'?1:0];
+      return;
     }
     if(op==='field'){
       if(s.me) apply(await request('state',{code:s.room?.code}));
@@ -654,11 +753,14 @@ export function init(assets, shared, privateSite = false) {
       return;
     }
     if (op === 'lang') {
+      const previous = id('authForm');
+      const saved = previous?.elements ? ['name','school','kind','username'].map(k=>[k,previous.elements.namedItem(k)?.value]) : [];
       s.lang = s.lang === 'ar' ? 'en' : 'ar';
       try {
         memory?.setItem('pl.language', s.lang);
       } catch {}
       draw('keep');
+      for(const [k,v] of saved) if(v && id('authForm')?.elements?.namedItem(k)) id('authForm').elements.namedItem(k).value=v;
       return;
     }
     if (op === 'clearInvite') {
@@ -708,6 +810,7 @@ export function init(assets, shared, privateSite = false) {
       return;
     }
     if (op === 'lesson') {
+      s.page='';
       s.lesson = button.dataset.id;
       draw();
       return;
@@ -929,7 +1032,33 @@ export function init(assets, shared, privateSite = false) {
     const op = form.dataset.form,
       d = Object.fromEntries(new FormData(form));
     if (['register', 'login'].includes(op)) {
-      await signed(await request(op, d));
+      const expected = s.pending ? 'student' : s.roleChoice;
+      if (op==='register' && (!['student','teacher'].includes(d.role) || (expected && expected!==d.role))) throw {code:'pickRole'};
+      if(op==='login' && expected) d.expectedRole=expected;
+      const result=await request(op,d);
+      const wanted=op==='register'?d.role:expected;
+      if(wanted && result.me?.role!==wanted){
+        await request('logout');
+        throw {code:'wrongRole'};
+      }
+      await signed(result);
+      return;
+    }
+    if(op==='notes8'){
+      storePad(d);close();toast(t('Notes saved on this device','انحفظت الملاحظات على جهازك'));return;
+    }
+    if (op === 'profile') {
+      const previous=s.room?.code;
+      const result=await request('profile',d);
+      const changed=s.me.role!==result.me.role;
+      apply(result);
+      s.selected=null;s.lesson='';s.member='';s.filter=false;s.workFilter='all';
+      s.page=changed?'':'profile';
+      if(previous && s.room?.code!==previous && s.rooms.some(c=>c.code===previous)){
+        try{apply(await request('state',{code:previous}))}catch{draw();toast(t('Profile saved. Refresh your class.','تم حفظ الحساب. حدث صفك.'),true);return}
+      }
+      draw();
+      toast(t('Profile saved. Sign in with @','حفظنا حسابك. معرف الدخول ')+s.me.username);
       return;
     }
     if (op === 'issue') {
@@ -979,7 +1108,7 @@ export function init(assets, shared, privateSite = false) {
         return;
       }
       apply(await request('join', { code }));
-      s.pending = '';
+      s.pending = '';s.page='';
       s.filter = false;
       s.lesson = '';
       cleanLocation();
@@ -1140,12 +1269,14 @@ export function init(assets, shared, privateSite = false) {
     }
   }
   document.addEventListener('keydown', (ev) => {
+    if(ev.key==='Escape')id('more8')?.removeAttribute('open');
     if(ev.key==='Escape' && id('links7')?.classList.contains('is-open')){
       id('links7').classList.remove('is-open');
       const toggle=root.querySelector('.pl7-menu');toggle.setAttribute('aria-expanded','false');toggle.focus();
     }
   });
   document.addEventListener('click', (ev) => {
+    if(!ev.target.closest('.utility8'))id('more8')?.removeAttribute('open');
     if(id('links7')?.classList.contains('is-open') && !ev.target.closest('.pl7-nav')){
       id('links7').classList.remove('is-open');
       root.querySelector('.pl7-menu').setAttribute('aria-expanded','false');
@@ -1188,6 +1319,14 @@ export function init(assets, shared, privateSite = false) {
   document.addEventListener('change', (ev) => {
     const a = ev.target;
     if (a.name === 'role') {
+      if (!s.me) {
+        s.roleChoice = s.pending ? 'student' : a.value;
+        const action = id('signup8');
+        if (action) {
+          action.disabled=false;
+          action.querySelector('span').textContent = s.roleChoice==='student' ? t('Create student account','إنشاء حساب طالب') : t('Create teacher account','إنشاء حساب مدرس');
+        }
+      }
       const needed = a.value === 'teacher';
       id('teacherFields').hidden = !needed;
       id('studentHint').hidden = needed;
@@ -1230,7 +1369,7 @@ export function init(assets, shared, privateSite = false) {
       !showing && !busy &&
       !dialog.open &&
       !document.hidden &&
-      s.page !== 'settings' &&
+      !['settings','profile','classes8'].includes(s.page) &&
       !root.querySelector('input:focus,select:focus,textarea:focus');
     if (refreshing || !idle()) return;
     const generation = actionId;
