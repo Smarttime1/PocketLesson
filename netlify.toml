@@ -1,5 +1,5 @@
 [build]
-  command = "node scripts/build.mjs"
+  command = "node scripts/build.mjs --cloudflare"
   publish = "dist"
 
 [build.environment]

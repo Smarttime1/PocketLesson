@@ -10,6 +10,12 @@ The class uses one printed invitation all year. The teacher can add lessons with
 
 ## Try it
 
+**[Open the shared classroom](https://pocetlesson.netlify.app/)** · [العربية](https://pocetlesson.netlify.app/?lang=ar) · [Service status](https://pocketlesson-api.bava600500.workers.dev/health)
+
+For a live test, choose **For teachers**, register with fictional details, create a class and publish a sample lesson. On another device or in a private window, choose **For students**, register a different username, join with the eight-character code and submit an answer. Refresh the class on the teacher's screen to review it. The interactive tour on the home page runs separately and leaves no student records.
+
+Use invented names, an invented school and unique test passwords. Information in this shared test persists. Keep real student data out of this prototype. Browser-only accounts from earlier versions stay on the original device. Register new test accounts for this site.
+
 | Goal | Start here |
 | --- | --- |
 | Explore both roles | **[Download the interactive HTML](https://github.com/Smarttime1/PocketLesson/releases/download/v0.7.0/PocketLesson.html)**. Open it in a full browser and select **Try the interactive demo**. No account needed for the tour. |
@@ -73,7 +79,22 @@ Open [the local classroom](http://127.0.0.1:3000/) in two **separate browser pro
 
 For a second device on a **trusted private network**, bind the server to a reachable interface. A Unix shell can use `HOST=0.0.0.0 node server/start.mjs`. In PowerShell, set `$env:HOST="0.0.0.0"` before running the start command. Open the host computer's LAN address and port 3000 in the teacher browser **before** generating the QR. A loopback link points back to the scanning device. Keep the same server address for a printed link to continue working. Use only disposable test data over local HTTP, then stop the process with Ctrl+C.
 
-## What each version stores
+## Hosted classroom
+
+The Netlify page sends classroom actions to a Cloudflare Worker. Its D1 binding stores accounts, expiring sessions and versioned class records. A tab keeps its own session ticket. Opening a new browser session may require signing in again. The Worker checks permissions on each request. A student who knows the invitation code can enroll in that section.
+
+Two built-in physics clips work in offline lesson packages. Direct HTTPS MP4 and WebM links require a connection. Direct video upload is hidden when the optional R2 binding is absent. The status endpoint checks the three expected table layouts without exposing records. It does not test writes.
+
+To reproduce the deployment with your own test infrastructure, follow these steps.
+
+1. Apply [the schema](drizzle/0000_pocketlesson.sql) to a new empty D1 database once. Bind it as `DB` to a module Worker.
+2. Run `npm run build:worker` and deploy [hosted/cloudflare.js](hosted/cloudflare.js). Set `SITE_ORIGIN` to your exact HTTPS frontend origin without a final slash if it differs from the default. Keep credentials out of this repository.
+3. Set the public Worker origin in [scripts/build.mjs](scripts/build.mjs) for your deployment. Run `npm run build:cloudflare` and publish only `dist`. Use the intended production origin for sign-in. Alternate preview domains are excluded from cross-origin access.
+4. Verify `/health`, then test registration, lesson publication, student submission and review with two disposable accounts. The sign-in burst guard is best effort per Worker isolate unless the optional `AUTH_LIMIT` binding is configured.
+
+The following table compares the two local alternatives.
+
+## Local versions
 
 | | Downloaded demo | Shared classroom |
 |---|---|---|
@@ -108,7 +129,7 @@ The local shared server and the standalone demo have their own data. The disposa
 | `src/landing.mjs`, `src/studio.mjs`, `src/lab.mjs` | Bilingual landing page, isolated tour and interactive cart model |
 | `src/local.mjs`, `src/media.mjs` | Local profiles, browser storage and media checks |
 | `server/` | HTTP handlers, cookie sessions, SQLite transactions and protected recordings |
-| `hosted/`, `drizzle/` | Private preview Worker, D1 records, R2 media and database migration |
+| `hosted/`, `drizzle/` | Public classroom Worker, separate private adapter, D1 schema and optional R2 media |
 | `scripts/` | Standalone HTML build and optional reproduction of the two clips |
 | `tests/` | Automated domain, storage, media, QR, API and interface checks |
 
@@ -118,7 +139,7 @@ npm run build
 npm run demo
 ```
 
-The build produces `dist/index.html`. The last command also refreshes `demo/PocketLesson.html`. After changing the client or its assets, run that command before testing. The suite compares the downloadable version byte for byte with a new build. The optional clip generator uses Python with Pycairo, DejaVu Sans and FFmpeg with libx264. Both clips are already included.
+The default local build produces `dist/index.html`. The last command also refreshes `demo/PocketLesson.html`. After changing the client or its assets, run that command before testing. The suite compares the downloadable version byte for byte with a new build. The optional clip generator uses Python with Pycairo, DejaVu Sans and FFmpeg with libx264. Both clips are already included.
 
 ## Optional card round trip
 
@@ -133,9 +154,9 @@ The optional environment variable `PL_TEST_ORIGIN` only sets the origin encoded 
 
 ## Scope of this prototype
 
-- The static configuration in `netlify.toml` builds the single-browser experience. A shared classroom requires the server and persistent storage.
+- Netlify builds the public client. The downloaded demo is separate. The public API requires a connection, and offline homework travels back via the teacher.
 - The standalone owner can inspect browser data. Storage-restricted viewers may keep changes only until the tab closes or prevent local registration and file uploads. Switch to a full browser or run the SQLite edition if storage or Web Crypto is unavailable.
-- The server checks room membership and role, stores salted scrypt verifiers and uses HttpOnly session cookies. Student responses contain that student's own work and questions. When enrollment is open, a code grants entry to any registered student who has it. Keep invitations private and close enrollment under **Student IDs** when the class is full. Existing members retain access. The visual identity card is a classroom reference, not a way to prove legal identity.
+- The local Node server checks room membership and role, stores salted scrypt verifiers and uses HttpOnly session cookies. Student responses contain that student's own work and questions. When enrollment is open, a code grants entry to any registered student who has it. Keep invitations private and close enrollment under **Student IDs** when the class is full. Existing members retain access. The visual identity card is a classroom reference, not a way to prove legal identity.
 - This is a hackathon prototype. Real school use would need HTTPS with secure cookies, a stronger enrollment policy, account recovery, managed video storage, backups, retention controls and a privacy review. Limits include 40 classes per teacher, 120 members and 120 lessons per class. Storage limits can be reached sooner, especially on the hosted preview with its per-class record size cap. School deployment and learning outcomes have not been tested.
 
 ## Lesson collections

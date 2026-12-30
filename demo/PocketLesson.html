@@ -19934,8 +19934,8 @@ function landing(s, a, { t, icon }) {
       t('Watch on your phone', 'شاهد الدرس على موبايلك'),
       t('The lesson goes home with you.', 'خذ الحصة وياك للبيت.'),
       t(
-        'Your teacher can give you a file containing an uploaded video, notes and homework. Open it in your browser without a connection. External video links still need internet.',
-        'المدرس ينقل إلك ملف بيه التسجيل المرفوع والشرح والواجب. افتحه بالمتصفح حتى لو ما عندك نت بالبيت. روابط الفيديو الخارجية تحتاج اتصال.',
+        'Your teacher can give you a file containing an included video, notes and homework. Open it in your browser without a connection. External video links still need internet.',
+        'المدرس ينقل إلك ملف بيه الفيديو المرفق والشرح والواجب. افتحه بالمتصفح حتى لو ما عندك نت بالبيت. روابط الفيديو الخارجية تحتاج اتصال.',
       ),
       a.pack6,
     ],
@@ -20521,6 +20521,8 @@ function screens(s, assets, qr) {
     '<input type="file" id="readQR" accept="image/*"></label></form>';
   const env = s.volatile
     ? t('Temporary preview • Keep this tab open.', 'معاينة مؤقتة · خلّي هالصفحة مفتوحة.')
+    : s.cloud
+      ? t('Shared test class · Use fictional accounts only', 'صف تجريبي مشترك · استخدم حسابات وهمية فقط')
     : s.privateSite
       ? t('Private classroom · ChatGPT', 'مساحة خاصة بحسابك على ChatGPT')
       : s.shared
@@ -21027,7 +21029,7 @@ function screens(s, assets, qr) {
       t('Lesson recording', 'فيديو الحصة') +
       '" ' +
       (built ? 'poster="' + assets[l.media + 'Poster'] + '"' : '') +
-      (l.media === 'file' && (!s.shared || s.privateSite)
+      (l.media === 'file' && (!s.shared || s.privateSite || s.cloud)
         ? ''
         : ' src="' +
           (built ? assets[l.media] : l.media === 'file' ? '/media/' + l.id : e(l.media)) +
@@ -21109,11 +21111,14 @@ function screens(s, assets, qr) {
         t('Force and mass · included', 'القوة والكتلة · مرفق') +
         '</option><option value="speed">' +
         t('Average speed · included', 'السرعة المتوسطة · مرفق') +
-        '</option><option value="file">' +
-        t('Upload a video · 12 MB', 'رفع فيديو · ١٢ ميغابايت') +
-        '</option><option value="url">' +
+        '</option>' +
+        (s.cloud && !s.uploads ? '' : '<option value="file">' +
+        t('Upload a video · 12 MB', 'رفع فيديو · ١٢ ميغابايت') + '</option>') +
+        '<option value="url">' +
         t('Direct video link', 'رابط فيديو مباشر') +
-        '</option></select></label><div id="clipbox" hidden><label class="field">' +
+        '</option></select></label>' +
+        (s.cloud && !s.uploads ? '<small>' + t('Includes two offline clips. An external link needs internet.', 'الفيديوهين المرفقين يشتغلون بدون نت بملف الحصة. الروابط الخارجية تحتاج إنترنت.') + '</small>' : '') +
+        '<div id="clipbox" hidden><label class="field">' +
         t('A short clip you own', 'فيديو قصير من تصويرك') +
         '<input name="recording" type="file" accept="video/mp4,video/webm,.mp4,.webm"></label><small>MP4 / WebM · 12 MiB</small></div><div id="urlbox" hidden>' +
         inp(
@@ -21174,7 +21179,7 @@ function screens(s, assets, qr) {
           (s.ready
             ? icon('check') +
               t('Connected to ', 'متصل بقاعدة البيانات · ') +
-              (s.privateSite ? 'D1' : 'SQLite')
+              (s.privateSite || s.cloud ? 'D1' : 'SQLite')
             : t('Checking connection…', 'جاري فحص الاتصال…')) +
           '</button>'
         : '<span>' + t('Local storage', 'تخزين محلي') + '</span>') +
@@ -22088,6 +22093,9 @@ function init(assets, shared, privateSite = false) {
   const id = (n) => document.getElementById(n),
     root = id('app'),
     dialog = id('panel');
+  const apiRoot = assets.classroomApi || '';
+  const usesTicket = privateSite || Boolean(apiRoot);
+  const tokenKey = apiRoot ? 'pocketlesson.d1.' + apiRoot : 'pl.profile';
   const params = new URLSearchParams(location.search);
   let memory;
   try {
@@ -22104,6 +22112,8 @@ function init(assets, shared, privateSite = false) {
   const s = {
     lang,
     shared,
+    cloud: Boolean(apiRoot),
+    uploads: !apiRoot,
     privateSite,
     page: params.get('join')?'login':'welcome',
     member: '',
@@ -22185,6 +22195,8 @@ function init(assets, shared, privateSite = false) {
       ],
       classFirst: ['Choose a class first.', 'اختار الصف أولاً.'],
       school: ['Choose public or private.', 'اختار نوع المدرسة حكومية أو أهلية.'],
+      rate: ['Too many attempts. Try again in a minute.', 'محاولات كثيرة. انتظر دقيقة وجرب مرة ثانية.'],
+      noUpload: ['Choose an included video or a direct link.', 'اختار فيديو مرفق أو رابط مباشر.'],
       server: [
         'Could not reach the class database. Please retry.',
         'تعذّر الوصول لقاعدة الصفوف. جرّب مرّة ثانية.',
@@ -22251,11 +22263,11 @@ function init(assets, shared, privateSite = false) {
   }
   let profileTicket = '';
   try {
-    if (privateSite) profileTicket = sessionStorage.getItem('pl.profile') || '';
+    if (usesTicket) profileTicket = sessionStorage.getItem(tokenKey) || '';
   } catch {}
   const profileHeaders = () => ({
     'X-PocketLesson': '1',
-    ...(privateSite && profileTicket ? { 'X-PL-Profile': profileTicket } : {}),
+    ...(usesTicket && profileTicket ? { 'X-PL-Profile': profileTicket } : {}),
   });
   async function request(op, data = {}, clip = null, quiet = false) {
     if (!shared) {
@@ -22275,8 +22287,9 @@ function init(assets, shared, privateSite = false) {
     }
     let response, reply;
     try {
-      response = await fetch('/api', { method: 'POST', headers, body, cache: 'no-store' });
+      response = await fetch(apiRoot + '/api', { method: 'POST', headers, body, cache: 'no-store', redirect: 'error', credentials: apiRoot ? 'omit' : 'same-origin' });
       reply = await response.json();
+      if (apiRoot && response.ok && (typeof reply !== 'object' || !reply || !Object.hasOwn(reply,'me'))) throw Error('Invalid classroom response');
     } catch {
       if (!quiet) s.ready = false;
       throw { code: 'server' };
@@ -22286,11 +22299,12 @@ function init(assets, shared, privateSite = false) {
       throw { code: reply.error };
     }
     if (!quiet) s.ready = true;
-    if (privateSite && !quiet && reply.profileTicket !== undefined) {
+    if (apiRoot && typeof reply.uploads === 'boolean') s.uploads = reply.uploads;
+    if (usesTicket && !quiet && reply.profileTicket !== undefined) {
       profileTicket = reply.profileTicket;
       try {
-        if (profileTicket) sessionStorage.setItem('pl.profile', profileTicket);
-        else sessionStorage.removeItem('pl.profile');
+        if (profileTicket) sessionStorage.setItem(tokenKey, profileTicket);
+        else sessionStorage.removeItem(tokenKey);
       } catch {}
       delete reply.profileTicket;
     }
@@ -22314,13 +22328,13 @@ function init(assets, shared, privateSite = false) {
       };
       v.addEventListener('error', unavailable);
       if (v.error) unavailable();
-      if ((!shared || privateSite) && current()?.media === 'file') {
+      if ((!shared || usesTicket) && current()?.media === 'file') {
         const path = '/media/' + s.room.code + '/' + current().id;
         const lessonId = current().id;
         Promise.resolve()
           .then(async () => {
-            if (!privateSite) return store.get(lessonId);
-            const res = await fetch(path, { headers: profileHeaders(), cache: 'no-store' });
+            if (!usesTicket) return store.get(lessonId);
+            const res = await fetch(apiRoot + path, { headers: profileHeaders(), cache: 'no-store', redirect:'error' });
             if (!res.ok) throw Error('missing');
             return res.blob();
           })
@@ -22484,7 +22498,8 @@ function init(assets, shared, privateSite = false) {
         let blob;
         if (!shared) blob = await store.get(l.id);
         else {
-          const result = await fetch('/media/' + (privateSite ? s.room.code + '/' : '') + l.id, {
+          const result = await fetch(apiRoot + '/media/' + (usesTicket ? s.room.code + '/' : '') + l.id, {
+            redirect:'error',
             headers: profileHeaders(),
             cache: 'no-store',
           });

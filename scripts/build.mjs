@@ -28,6 +28,9 @@ export function buildPage(mode = 'local') {
     assets[unit] = asset(unit + '.mp4', 'video/mp4');
     assets[unit + 'Poster'] = asset(unit + '.png', 'image/png');
   }
+  if (mode === 'cloudflare') {
+    assets.classroomApi = 'https://pocketlesson-api.bava600500.workers.dev';
+  }
   const js = ['core', 'media', 'local', 'school-ui', 'campus', 'pdf-card', 'handoff', 'landing', 'entry', 'lab', 'ui', 'studio', 'app']
     .map((n) => strip(file('src/' + n + '.mjs')))
     .join('\n');
@@ -39,7 +42,7 @@ export function buildPage(mode = 'local') {
         '\ninit(' +
         JSON.stringify(assets).replaceAll('<', '\\u003c') +
         ',' +
-        (mode === 'shared' || mode === 'private') +
+        (mode === 'shared' || mode === 'private' || mode === 'cloudflare') +
         ',' +
         (mode === 'private') +
         ');\n})();',
@@ -65,11 +68,12 @@ export function buildPage(mode = 'local') {
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   mkdirSync(new URL('dist/', root), { recursive: true });
-  const page = buildPage();
+  const online = process.argv.includes('--cloudflare') && !process.argv.includes('--demo');
+  const page = buildPage(online ? 'cloudflare' : 'local');
   writeFileSync(new URL('dist/index.html', root), page);
   if (process.argv.includes('--demo')) {
     mkdirSync(new URL('demo/', root), { recursive: true });
     writeFileSync(new URL('demo/PocketLesson.html', root), page);
   }
-  console.log('Built a self-contained, browser-local preview at dist/index.html');
+  console.log(online ? 'Built the Cloudflare classroom at dist/index.html' : 'Built the local demo at dist/index.html');
 }
