@@ -1,6 +1,6 @@
 // Public classroom API. Use only with synthetic data during the competition.
 // No ChatGPT identity headers or Cloudflare account credentials are used.
-import { check, ClassroomError, classroom, account, roomKey, credentials, randomCode } from '../src/core.mjs';
+import { check, ClassroomError, classroom, account, roomKey, credentials, correctedProfile, randomCode } from '../src/core.mjs';
 import { clipLimit, clipType } from '../src/media.mjs';
 
 const defaultSite = 'https://pocetlesson.netlify.app';
@@ -11,7 +11,7 @@ const hex = (bytes) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).p
 const hash = async (s) => hex(await crypto.subtle.digest('SHA-256',encoder.encode(s)));
 const expiryMS = 12 * 3600 * 1000;
 const statusFor = { auth:401, login:401, access:403, registered:403, missing:404,
-  taken:409, duplicate:409, stale:409, submitted:409, rate:429, noUpload:400, limit:413 };
+  roleLocked:409, wrongRole:409, taken:409, duplicate:409, stale:409, submitted:409, rate:429, noUpload:400, limit:413 };
 const attempts = new Map();
 // A short best-effort burst guard per isolate. No raw client address in D1.
 // For more sustained use add the Cloudflare rate-limiting binding AUTH_LIMIT.
@@ -94,7 +94,7 @@ async function api(req,env,url) {
   if(req.method==='GET' && (url.pathname==='/'||url.pathname==='/health')) {
     let ok=false;
     try {ok=await checkTables(db)} catch {}
-    return json({service:'PocketLesson',database:ok?'ready':db?'check_tables':'bind_DB',uploads:Boolean(env.BUCKET)},ok?200:503);
+    return json({service:'PocketLesson',database:ok?'ready':db?'check_tables':'bind_DB',profileEdit:true,uploads:Boolean(env.BUCKET)},ok?200:503);
   }
   const origin = env.SITE_ORIGIN || defaultSite;
   check(req.headers.get('Origin')===origin,'access');
@@ -108,7 +108,10 @@ async function api(req,env,url) {
   const raw=req.headers.get('X-PL-Profile')||'';
   check(!raw||/^[0-9a-f]{64}$/.test(raw),'auth');
   const ticket=await hash(raw);
-  const session=raw ? await sql('SELECT profile FROM pl_profile_session WHERE space=? AND ticket=? AND pair IS NULL AND expiry>?',ticket,now).first():null;
+  const session=raw ? await sql(`SELECT a.profile FROM pl_profile_session s
+    JOIN pl_account a ON a.space=s.space AND a.login=json_extract(s.profile,'$.username')
+      AND json_extract(a.profile,'$.id')=json_extract(s.profile,'$.id')
+    WHERE s.space=? AND s.ticket=? AND s.pair IS NULL AND s.expiry>?`,ticket,now).first():null;
   const actor=session?JSON.parse(session.profile):null;
   if(media && req.method==='GET'){
     check(actor,'auth');
@@ -134,11 +137,45 @@ async function api(req,env,url) {
   }
   if(op==='state'&&!actor){
     check(await checkTables(db),'server');
-    return json({me:null,profileTicket:'',uploads:Boolean(env.BUCKET)});
+    return json({me:null,profileTicket:'',profileEdit:true,uploads:Boolean(env.BUCKET)});
   }
   const uid=()=>crypto.randomUUID();
   const signing=op==='register'||op==='login';
-  let me=actor;
+  let me=actor, replacement='';
+  if(op==='profile'){
+    check(actor && !actor.demo,'auth');
+    await guard(req,env);
+    const current=await sql('SELECT salt,verifier,profile FROM pl_account WHERE space=? AND login=?',actor.username).first();
+    check(current && JSON.parse(current.profile).id===actor.id,'auth');
+    const memberPath='$.members."'+actor.id+'"';
+    const belongs=await sql('SELECT 1 AS found FROM pl_class WHERE space=? AND (teacher=? OR json_type(body,?) IS NOT NULL) LIMIT 1',actor.id,memberPath).first();
+    me=correctedProfile(actor,p,!!belongs);
+    check(same(await proof(p.password,current.salt),current.verifier),'login');
+    const collision=await sql('SELECT 1 AS used FROM pl_account WHERE space=? AND login=? AND login<>?',me.username,actor.username).first();
+    check(!collision,'taken');
+    // Correlate all writes with this exact reauthenticated update. A stale request cannot
+    // change a different account or write a class after losing a race with an enrollment.
+    const marker=crypto.randomUUID();
+    const stored=JSON.stringify({...me,revision:marker});
+    replacement=hex(randomBytes(32));
+    const guardSQL='EXISTS (SELECT 1 FROM pl_account WHERE space=? AND login=? AND profile=?)';
+    const guardArgs=[siteSpace,me.username,stored];
+    const results=await db.batch([
+      db.prepare(`UPDATE OR IGNORE pl_account SET login=?,profile=?
+        WHERE space=? AND login=? AND profile=? AND EXISTS (
+          SELECT 1 FROM pl_profile_session WHERE space=? AND ticket=? AND expiry>?)
+        AND (?=1 OR NOT EXISTS (SELECT 1 FROM pl_class WHERE space=? AND
+          (teacher=? OR json_type(body,?) IS NOT NULL)))`).bind(me.username,stored,siteSpace,actor.username,current.profile,
+             siteSpace,ticket,now,actor.role===me.role?1:0,siteSpace,actor.id,memberPath),
+      db.prepare(`UPDATE pl_class SET body=json_set(body,?,?),version=version+1 WHERE space=?
+          AND (teacher=? OR json_type(body,?) IS NOT NULL) AND ?<>? AND ${guardSQL}`)
+        .bind(me.role==='teacher'?'$.teacher':memberPath,me.name,siteSpace,actor.id,memberPath,me.name,actor.name,...guardArgs),
+      sql("DELETE FROM pl_profile_session WHERE space=? AND json_extract(profile,'$.id')=? AND "+guardSQL,actor.id,...guardArgs),
+      db.prepare('INSERT INTO pl_profile_session(space,ticket,profile,pair,expiry) SELECT ?,?,?,NULL,? WHERE '+guardSQL)
+        .bind(siteSpace,await hash(replacement),JSON.stringify(me),now+expiryMS,...guardArgs),
+    ]);
+    check(results[0].meta.changes===1 && results[3].meta.changes===1,'stale');
+  }
   if(signing){
     await guard(req,env);
     const login=credentials(p);
@@ -154,10 +191,12 @@ async function api(req,env,url) {
     }else{
       check(old&&same(verifier,old.verifier),'login');
       me=JSON.parse(old.profile);
+      check(!p.expectedRole || p.expectedRole===me.role,'wrongRole');
     }
   }
   check(me&&!me.demo,'auth');
-  const wanted=typeof p.code==='string'?p.code.toUpperCase().replace(/[\s-]/g,''):'';
+  delete me.revision;
+  const wanted=op!=='profile' && typeof p.code==='string'?p.code.toUpperCase().replace(/[\s-]/g,''):'';
   const rows=(await sql('SELECT version,body FROM pl_class WHERE space=? AND (teacher=? OR json_type(body,?) IS NOT NULL OR code=?) ORDER BY rowid DESC LIMIT 61',me.id,'$.members."'+me.id+'"',wanted).all()).results;
   const all=rows.map(x=>({version:x.version,room:JSON.parse(x.body)}));
   let dirty=null;
@@ -167,7 +206,9 @@ async function api(req,env,url) {
     get:code=>all.find(x=>x.room.code===code)?.room,
     put:r=>{dirty=r}
   };
-  const value=classroom(repo,me,signing?'state':op,signing?{}:p,uid,now,!!clip);
+  const value=classroom(repo,me,signing||replacement?'state':op,signing||replacement?{}:p,uid,now,!!clip);
+  if(replacement)value.profileTicket=replacement;
+  value.profileEdit=true;
   if(dirty){
     const old=all.find(x=>x.room===dirty);
     const body=JSON.stringify(dirty);
@@ -177,8 +218,9 @@ async function api(req,env,url) {
     if(clip)await env.BUCKET.put(object,clip,{httpMetadata:{contentType:mime}});
     try {
       const saved=old?
-        await db.prepare('UPDATE OR IGNORE pl_class SET label=?, body=?, version=version+1 WHERE space=? AND code=? AND version=?').bind(label,body,siteSpace,dirty.code,old.version).run():
-        await sql('INSERT OR IGNORE INTO pl_class(space,code,teacher,label,body) VALUES(?,?,?,?,?)',dirty.code,dirty.owner,label,body).run();
+        await db.prepare('UPDATE OR IGNORE pl_class SET label=?, body=?, version=version+1 WHERE space=? AND code=? AND version=? AND EXISTS (SELECT 1 FROM pl_profile_session WHERE space=? AND ticket=? AND expiry>?)').bind(label,body,siteSpace,dirty.code,old.version,siteSpace,ticket,now).run():
+        await sql(`INSERT OR IGNORE INTO pl_class(space,code,teacher,label,body) SELECT ?,?,?,?,?
+          WHERE EXISTS (SELECT 1 FROM pl_profile_session WHERE space=? AND ticket=? AND expiry>?)`,dirty.code,dirty.owner,label,body,siteSpace,ticket,now).run();
       check(saved.meta.changes===1,'stale');
     }catch(e){
       if(object)await env.BUCKET.delete(object);
