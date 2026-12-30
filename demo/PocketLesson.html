@@ -6301,6 +6301,204 @@ body.present6 {
     display: inline;
   }
 }
+
+/* Authenticated shell. Navigation has its own tracks regardless of the length of a name. */
+.workspace8{margin:20px 0 24px;display:grid;gap:18px;align-items:center;grid-template-columns:minmax(0,1fr) minmax(425px,1.15fr)}
+.row8,.user8,.utility8,.utility8 summary,.person8+ b,.intro8 b,.hd8,.action8,.top8,.first8,.id8>div,.id8 dl div,.choices8,.filters8{display:flex;align-items:center;gap:10px}
+.row8{display:contents}
+.user8{text-align:start;justify-self:start;max-width:100%;border-radius:14px}
+.avatar8,.action8 i,.cover8 i,.queue8 i{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:15px;font-size:1.1rem;background:#dcefe8;color:var(--p);font-weight:850}
+.avatar8{background:var(--p);color:var(--a);border:2px solid #fff;box-shadow:0 0 0 1px #bdd4c9}
+.person8{display:grid;line-height:1.55}
+.person8 strong{font-size:1rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.person8 bdi[dir=ltr]{font-size:.82rem;color:#49665e;justify-self:start}
+.person8+b{gap:4px;background:#e3f3cc;color:#1b4d34;padding:4px 10px;font-size:.77rem;white-space:nowrap;flex:none;border-radius:20px}
+.utility8{position:relative;grid-column:3;grid-row:1;gap:6px}
+.utility8 .btn,.utility8 summary{background:white;color:var(--p);font-weight:750;font-size:.85rem;padding:8px 12px;min-height:43px;cursor:pointer;border-radius:14px;justify-content:center;border:1px solid var(--line);list-style:none}
+.utility8 summary::-webkit-details-marker{display:none}
+.utility8 details>div{position:absolute;inset-inline-end:0;top:calc(100% + 8px);background:#fff;box-shadow:0 12px 30px #043d3426;z-index:10;border:1px solid var(--line);padding:6px;border-radius:16px;width:min(230px,88vw)}
+.utility8 details .btn{width:100%;justify-content:start;border:0}
+.workspace8 nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;gap:4px;background:white;border-radius:18px;border:1px solid var(--line);box-shadow:0 5px 16px #0c3c3306}
+.workspace8 .nav8{display:flex;border:0;gap:6px;align-items:center;justify-content:center;min-height:46px;font-size:.86rem;font-weight:780;padding:4px 1px;line-height:1.55;border-radius:14px;color:#40645d;white-space:nowrap;word-break:normal;overflow-wrap:normal}
+.utility8 .btn:hover,.utility8 summary:hover,.workspace8 .nav8:hover,.action8:hover{background:#e6f4ec}
+.workspace8 .nav8[aria-current]{background:var(--p);color:white}
+.workspace8 .nav8[aria-current] .ic{color:var(--a)}
+.workspace8 .ic{width:19px;height:19px}
+.workspace8 .user8 .ic{width:16px;height:16px}
+.start8,.account8,.units8,.extras8,.next8{display:grid;gap:18px}
+.start8{grid-template-columns:1.48fr 1fr}
+.intro8,.id8{background:radial-gradient(ellipse at 14% 90%,#12978877,transparent 55%),linear-gradient(115deg,#075e57,#003c38);border-radius:24px;position:relative;isolation:isolate;color:white;overflow:hidden}
+.intro8:before,.id8:before{content:"";position:absolute;inset:0;opacity:.36;z-index:-1;background-image:linear-gradient(90deg,#c9ffea2b 1px,transparent 1px),linear-gradient(#c9ffea2b 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(120deg,#000,transparent 88%)}
+.intro8{display:flex;align-items:center;min-height:290px;padding:clamp(22px,2.3vw,34px)}
+.intro8>div{position:relative;z-index:1;flex:0 0 65%}
+.intro8 b,.unit8 small{font-weight:800;color:var(--a);font-size:.84rem}
+.intro8 h1{font-size:clamp(1.6rem,2.6vw,2.18rem);margin:10px 0 6px;color:#fff}
+.intro8 p{color:#e0f7ef;font-size:.96rem;max-width:37ch}
+.intro8 img{width:48%;max-width:none;margin-inline-start:-6%;filter:drop-shadow(0 13px 14px #001c1840);object-fit:contain}
+.intro8 .btn{margin-top:20px}
+.start8>.paper,.account8>.paper,.join8{padding:22px;border-radius:22px}
+.hd8{font-size:1.18rem;color:var(--p);margin:0 0 10px}
+.steps8,.join8{display:grid;align-content:center}
+.action8{padding:12px;text-align:start;border-radius:16px;line-height:1.65;width:100%;background:white}
+.steps8 .action8{padding:11px 4px}
+.steps8 .action8+.action8{border-top:1px solid #e9efed;border-radius:3px}
+.action8 i,.queue8 i{font-size:.95rem;width:40px;height:40px;border-radius:13px}
+.action8:nth-of-type(2) i,.queue8 .level8-0{background:#e8f7c6;color:#386129}
+.action8:nth-of-type(3) i,.queue8 .level8-1{background:#fff0d7;color:#92550d}
+.action8:after{content:"";flex:none;width:7px;height:7px;transform:rotate(45deg);border:solid #6c9087;border-width:1.8px 1.8px 0 0;margin-inline-start:auto;margin-inline-end:5px}
+[dir=rtl] .action8:after{transform:rotate(-135deg)}
+.action8 strong{font-size:.96rem;display:block}
+.action8 small,.join8 small,.edit8 small,.queue8 small,.preview8>p{color:var(--sub);font-size:.84rem;display:block}
+.join8 .join{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
+.join8 .join .file{grid-column:1/-1}
+.join8 .join .btn{min-height:48px}
+.join8 .join input{letter-spacing:.08em}
+.join8 small{margin-top:12px}
+.library8{margin-top:30px}
+.library8 h2,.first8 h2{font-size:1.35rem}
+.library8 p,.first8 p,.top8 p,.queue8 p{font-size:.92rem;color:var(--sub);margin-top:4px}
+.units8{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+.unit8.paper{display:grid;grid-template-columns:minmax(120px,41%) 1fr;align-items:center;gap:16px;padding:16px;border-radius:20px}
+.cover8{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #043d3412;align-self:stretch;background:#f6fbee}
+.cover8 img{width:100%;height:100%;object-fit:contain}
+.cover8 i{position:absolute;bottom:8px;inset-inline-start:8px;border-radius:50%;width:30px;height:30px;font-size:.8rem;background:#005953ed;color:white}
+.unit8 small{color:#44726a}
+.unit8 h3{font-size:1.05rem;margin:4px 0 10px}
+.unit8>div>div{display:flex;gap:6px;flex-wrap:wrap}
+.unit8 .btn,.filters8 .btn{padding:7px 11px;min-height:39px;font-size:.86rem}
+.extras8,.next8{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.extras8 .action8,.next8 .action8,.account8 .action8{padding:16px;border:1px solid var(--line)}
+.account8{grid-template-columns:1fr 1.5fr;align-items:start}
+.account8 .action8{margin-top:12px}
+.id8{padding:24px}
+.id8 .avatar8{background:var(--a);color:var(--dark);height:54px;width:54px;font-size:1.4rem}
+.id8 .person8 strong{font-size:1.24rem;white-space:normal}
+.id8 .person8 bdi[dir=ltr],.id8 dt{color:#ceece4}
+.id8 .btn{background:var(--a);color:var(--dark)}
+.id8 dl div{border-top:1px solid #ffffff30;justify-content:space-between;align-items:start;padding:9px 0;font-size:.9rem}
+.id8 dt{flex:none}
+.id8 dd{margin:0;text-align:end;font-weight:800}
+.edit8 form,dialog[data-mode=notes8] form{display:grid;gap:13px}
+.edit8 [name=username]{direction:ltr;text-align:left}
+.edit8 .btn,.preview8 video{margin-top:12px}
+.preview8 video{border-radius:16px;width:100%;background:var(--bg);max-height:32vh;margin-bottom:14px}
+.choices8{margin:15px 0}
+.choices8 .btn{flex:1;padding:10px 4px}
+.choices8 [aria-pressed=true],.filters8 [aria-pressed=true]{background:var(--p);color:white}
+#correct8,#hint8{padding:10px;background:#ebf9cf;border-radius:12px;font-size:.95rem}
+#hint8{background:#fff2dc}
+.preview8 .actions{margin-top:14px}
+.first8,.top8{justify-content:space-between;margin:18px 0;flex-wrap:wrap}
+.first8{padding:18px;border-radius:18px;background:#e3f1eb}
+.filters8{flex-wrap:wrap;gap:8px;margin:20px 0}
+.filters8 b{padding:0 6px;border-radius:6px;background:#ecf5ef;color:var(--p)}
+.queue8 article{display:grid;align-items:start;grid-template-columns:auto 1fr auto;gap:12px;padding:19px;margin:12px 0}
+.queue8 p{white-space:pre-line}
+.empty8{padding:20px}
+.roleTitle8{font-size:.94rem;font-weight:800;margin-top:10px}
+.roleOption input:disabled+span{color:#7a8986;background:#f1f4f2;cursor:default}
+.roleOption input:checked+span{background:var(--p);color:white}
+.roleOption input:checked+span:after{content:'✓';font-weight:900;color:var(--a)}
+#signup8:disabled{background:#e8efeb;color:#426059;cursor:default;box-shadow:none}
+footer.wrap{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+@media(max-width:1000px){
+ .workspace8{grid-template-columns:1fr 1.4fr}
+ .utility8 .btn span,.utility8 summary span{display:none}
+ .utility8 .btn,.utility8 summary{padding:9px}
+ .intro8>div{flex:0 0 67%}
+ .unit8.paper{grid-template-columns:36% 1fr}
+ .extras8 .action8,.next8 .action8{padding:11px}
+}
+@media(max-width:860px){
+ .workspace8{display:block;margin:14px 0}
+ .row8{display:flex;justify-content:space-between;margin-bottom:13px}
+ .utility8{flex:none}
+ .start8{grid-template-columns:1fr}
+ .intro8{min-height:220px}
+ .intro8 img{width:38%;max-height:220px}
+ .intro8 p{max-width:44ch}
+ .units8{grid-template-columns:1fr}
+ .unit8.paper{grid-template-columns:minmax(120px,34%) 1fr}
+ .cover8{max-height:135px}
+ .extras8,.next8{grid-template-columns:1fr}
+ .account8{grid-template-columns:1fr}
+ .steps8{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .steps8 h2{grid-column:1/-1}
+ .steps8 .action8+.action8{border-top:none}
+ .steps8 .action8{flex-direction:column;text-align:center}
+ .steps8 .action8:after{display:none}
+ .steps8 .action8 small{display:none}
+ .queue8 article{padding:14px}
+}
+@media(max-width:560px){
+ .workspace8{margin:12px 0 16px}
+ .workspace8 .nav8{flex-direction:column;gap:3px;font-size:clamp(.74rem,3.4vw,.86rem);min-height:57px}
+ .workspace8 nav{gap:2px}
+ .top .brand{max-width:41%}
+ .top .topactions{flex-wrap:nowrap;gap:3px}
+ .row8,.user8{gap:7px}
+ .user8 .person8 bdi{font-size:.75rem}
+ .user8 .person8 strong{font-size:.94rem}
+ .person8+b{font-size:.72rem;gap:3px;padding:4px 7px}
+ .avatar8{width:38px;height:38px;border-radius:13px}
+ .utility8 .btn,.utility8 summary{min-width:39px;min-height:40px;padding:8px}
+ .start8,.units8,.account8{gap:12px}
+ .intro8{border-radius:21px;min-height:0;padding:19px}
+ .intro8>div{flex:1}
+ .intro8 h1{font-size:1.4rem;margin:4px 0}
+ .intro8 p{font-size:.88rem;max-width:65%;line-height:1.78}
+ .intro8 img{position:absolute;max-height:82%;width:39%;inset-inline-end:0%;bottom:9%}
+ .intro8 .btn{margin-top:14px;font-size:.89rem}
+ .learner8 .intro8 img{bottom:0}
+ .learner8 .intro8 p{max-width:63%}
+ .start8>.paper,.account8>.paper,.join8{padding:15px}
+ .steps8 .hd8{font-size:1rem;margin-bottom:0}
+ .steps8{gap:4px}
+ .steps8 .action8{padding:8px 3px;line-height:1.55}
+ .steps8 .action8 strong{font-size:.79rem}
+ .unit8.paper{grid-template-columns:36% 1fr;padding:12px;gap:12px}
+ .unit8 .btn{min-height:38px;padding:6px 9px;font-size:.79rem}
+ .unit8 .btn .ic{display:none}
+ .unit8 h3{margin:3px 0 7px;font-size:1rem}
+ .library8{margin-top:22px}
+ .library8 p,.top8 p,.first8 p{font-size:.88rem}
+ .queue8 article{grid-template-columns:auto 1fr}
+ .queue8 article .btn{grid-column:2;justify-self:start}
+ .queue8 i{width:33px;height:33px}
+ .account8>section:first-child>.action8{display:none}
+ .edit8 .schoolFields{grid-template-columns:1fr}
+ .id8{padding:18px}
+ .next8{grid-template-columns:1fr 1fr;gap:8px}
+ .next8 .action8:first-child{grid-column:1/-1}
+ .next8 .action8:not(:first-child) small,.next8 .action8:not(:first-child):after{display:none}
+ .next8 .action8 strong{font-size:.87rem}
+ .next8 .action8{padding:10px 8px;gap:7px}
+ .next8 i{height:34px;width:34px}
+ dialog[open]{max-height:88dvh}
+}
+@media(max-width:360px){
+ .workspace8 .user8 .ic{display:none}
+ .intro8 h1{font-size:1.27rem}
+ .intro8 img{width:38%}
+ .unit8.paper{grid-template-columns:32% 1fr}
+ .person8+b{padding:3px 5px}
+ .intro8 .btn{padding:9px 11px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .action8,.nav8,.cover8 img{transition:background-color .18s,transform .22s}
+ .cover8:hover img{transform:scale(1.04)}
+ .intro8 img{animation:enter8 .54s ease-out}
+ @keyframes enter8{from{transform:translateY(9px) rotate(-4deg);opacity:.35}}
+}
+@media print{.workspace8{display:none!important}}
+.join8 .join .field{grid-column:auto}.join8 .join .btn{margin:0}.join8 .join{grid-template-columns:minmax(0,1fr) minmax(78px,auto)}
+
+.bookmark8,.bookmark8>span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bookmark8{padding:12px 0}
+.bookmark8 small{font-size:.78rem;color:var(--sub);width:100%}
+.bookmark8 .btn{font-size:.82rem;padding:6px 10px;min-height:40px}
+.bookmark8 #second8{font-variant-numeric:tabular-nums}
+@media(max-width:560px){.intro8 img{inset-inline-end:1.6%}}
 </style></head><body><div id="app"><p style="padding:18px">Open PocketLesson in a browser with JavaScript enabled. <br> افتح الملف بمتصفّح يدعم جافاسكربت.</p></div><dialog id="panel" aria-label="PocketLesson"></dialog><div role="status" id="toast" hidden></div><script>//---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
@@ -18772,6 +18970,16 @@ function account(p, uid) {
   if (me.role === 'teacher') Object.assign(me, schoolDetails(p));
   return { me };
 }
+// A correction keeps the same account ID. No role changes after enrollment or class creation.
+function correctedProfile(old, p, joined) {
+  check(old && !old.demo, 'auth');
+  const role = p.role ?? old.role;
+  check(role === old.role || !joined, 'roleLocked');
+  const username = credentials(p);
+  const me = account({ ...p, role, username }, old.id).me;
+  check(!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(me.name), 'invalid');
+  return me;
+}
 function roomKey(r) {
   return JSON.stringify(
     [r.school, r.kind, r.grade, r.section, r.subject].map((x) =>
@@ -19240,10 +19448,25 @@ function portable(storage, webCrypto = globalThis.crypto, clips = null, sessions
         db.me = me;
       } else {
         check(old && old.proof === (await digest(p.password, old.salt)), 'login');
+        check(!p.expectedRole || p.expectedRole===old.me.role, 'wrongRole');
         db.me = old.me;
       }
     }
-    const action = ['login', 'register', 'logout'].includes(op) ? 'state' : op;
+    if(op==='profile'){
+      const old=db.accounts.find(a=>a.me.id===db.me?.id);
+      check(old,'auth');
+      const rooms=repo.list(old.me.id);
+      const next=correctedProfile(old.me,p,rooms.length>0);
+      check(old.proof===await digest(p.password,old.salt),'login');
+      check(!db.accounts.some(a=>a!==old&&a.login===next.username),'taken');
+      old.login=next.username;
+      db.me=old.me=next;
+      for(const room of rooms){
+        if(next.role==='teacher')room.teacher=next.name;
+        else room.members[next.id]=next.name;
+      }
+    }
+    const action = ['login', 'register', 'logout', 'profile'].includes(op) ? 'state' : op;
     if (!db.me) check(action === 'state', 'auth');
     const result = db.me
       ? classroom(repo, db.me, action, action === op ? p : {}, uid, Date.now(), Boolean(clip))
@@ -19277,7 +19500,7 @@ function portable(storage, webCrypto = globalThis.crypto, clips = null, sessions
       if (currentAccount) sessions.setItem('pl.offline.user', currentAccount.id);
       else sessions.removeItem('pl.offline.user');
     }
-    return { ...result, volatile };
+    return { ...result, volatile, profileEdit:true };
   }
   return run;
 }
@@ -19297,28 +19520,30 @@ function schoolUI(s, assets, tools) {
   };
   function auth() {
     const reg = s.page === 'register',
-      student = !!s.pending || s.roleChoice==='student';
+      choice = s.pending ? 'student' : s.roleChoice || '',
+      student = choice === 'student', teacher = choice === 'teacher';
     const role = (key, label) =>
-      `<label class="roleOption"><input type="radio" name="role" value="${key}" ${(key === 'student') === student ? 'checked' : ''}><span>${icon(key)}${label}</span></label>`;
+      `<label class="roleOption"><input type="radio" name="role" value="${key}" ${key === choice ? 'checked' : ''} required ${s.pending && key==='teacher' ? 'disabled':''}><span>${icon(key)}${label}</span></label>`;
     return `<main class="wrap entry authGrid paper"><section class="authBody">
    <div class="authback">${btn('home',t('Home','الرئيسية'),'lite','book')}${btn('tour',t('Interactive tour','العرض التفاعلي'),'outline','play')}</div>
-   <div class="authPitch"><span>${icon('book')} ${t('Your classroom, in your pocket', 'صفّك بجيبك')}</span><p>${t('One card for every lesson, assignment and teacher reply. If you miss a class, pick up where you left off.', 'بطاقة واحدة تجمع دروسك وواجباتك وردود المدرّس. إذا غبت، تعرف شنو فاتك وشلون تعوّضه.')}</p></div>
+   <div class="authPitch"><span>${icon('book')} ${t('Your classroom, in your pocket', 'صفّك بجيبك')}</span><p>${t('One card for every lesson, assignment and teacher reply. If you miss a class, pick up where you left off.', 'بطاقة واحدة تجمع دروسك وواجباتك وردود المدرس. إذا غبت، تعرف شنو فاتك وشلون تعوّضه.')}</p></div>
    <nav class="tabs">${btn('login', t('Sign in', 'دخول'), reg ? 'tab' : 'tab active')}${btn('register', t('Create account', 'إنشاء حساب'), reg ? 'tab active' : 'tab')}</nav>
    <h1>${reg ? t('Create your account', 'إنشاء حساب جديد') : t('Sign in to your classroom', 'تسجيل الدخول إلى صفّك')}</h1>
    ${s.pending ? '<p class="callout">' + icon('qr') + ' ' + t('Join as a student with code', 'انضم كطالب برمز') + ' <bdi>' + e(s.pending) + '</bdi></p>' : ''}
    <form data-form="${reg ? 'register' : 'login'}"  id="authForm">
    ${
      reg
-       ? `<div class="roles" role="group" aria-label="${t('Account type', 'نوع الحساب')}">${role('teacher', t('Teacher', 'مدرّس'))}${role('student', t('Student', 'طالب'))}</div>
+       ? `<p class="roleTitle8">${t('Which account do you want?', 'شنو نوع حسابك؟')}</p><div class="roles"  role="group" aria-label="${t('Account type', 'نوع الحساب')}">${role('teacher', t('Teacher', 'مدرس'))}${role('student', t('Student', 'طالب'))}</div>
    ${inp('name', t('Full name', 'الاسم الكامل'), 'required maxlength="48" autocomplete="nickname"', t('Your name in class', 'اسمك داخل الصف'))}
-   <div id="teacherFields" ${student ? 'hidden' : ''}>${schoolFields({}, student)}<small>${t('Add classes and sections in Settings after registration.', 'تضيف الصفوف والشُعب من الإعدادات بعد التسجيل.')}</small></div>
-   <small id="studentHint" ${student ? '' : 'hidden'}>${t('Your teacher’s card supplies the school and section.', 'بطاقة المدرّس تحدّد مدرستك وصفّك وشعبتك.')}</small>`
+   <div id="teacherFields" ${teacher ? '' : 'hidden'}>${schoolFields({}, !teacher)}<small>${t('Add classes and sections under Classes after registration.', 'تضيف الصفوف والشعب من «صفوفي» بعد التسجيل.')}</small></div>
+   <small id="studentHint" ${student ? '' : 'hidden'}>${t('Your teacher’s card supplies the school and section.', 'بطاقة المدرس تحدّد مدرستك وصفّك وشعبتك.')}</small>`
        : ''
    }
    ${inp('username', t('Username', 'اسم المستخدم'), 'required maxlength="32" minlength="3" autocapitalize="none" spellcheck="false" autocomplete="username"', t('English letters or numbers', 'حروف إنكليزية أو أرقام'))}
    <div class="pwd"><label class="field">${t('Password', 'كلمة المرور')}<input id="pass" dir="ltr" type="password" name="password" required minlength="8" maxlength="128" placeholder="${t('8 or more characters', '٨ أحرف أو أكثر')}" autocomplete="${reg ? 'new-password' : 'current-password'}"></label>${btn('reveal', t('Show', 'إظهار'), 'reveal')}</div>
    <p role="alert" id="authError" class="inlineError" hidden></p>
-   ${submit(reg ? t('Create account', 'إنشاء الحساب') : t('Sign in', 'تسجيل الدخول'), 'user')}
+   ${reg ? '<button type="submit" class="btn main" id="signup8" '+(choice?'':'disabled')+'>'+icon('user')+'<span>'+(teacher?t('Create teacher account','إنشاء حساب مدرس'):student?t('Create student account','إنشاء حساب طالب'):t('Choose an account type','اختار نوع الحساب أولا'))+'</span></button>' : submit(choice ? (teacher ? t('Sign in as teacher','دخول كمدرس') : t('Sign in as student','دخول كطالب')) : t('Sign in','تسجيل الدخول'),'user')}
+   ${!reg && choice && !s.pending ? btn('anyRole8',t('Sign in with another role','دخول بنوع حساب آخر'),'link'):''}
    </form>
    <small class="privacy">${s.privateSite ? t('Use test details and a separate PocketLesson password. Do not enter your ChatGPT credentials.', 'استخدم بيانات للفحص وكلمة مرور خاصة بـ PocketLesson. لا تدخل كلمة مرور ChatGPT.') : t('Use fictional names and a password just for this test.', 'للفحص، استخدم أسماء افتراضية وكلمة مرور تخصّ هالتجربة فقط.')}</small>
    <div class="authSwitch">${reg ? t('Already registered?', 'عندك حساب؟') : t('First time here?', 'أول مرة هنا؟')} ${btn(reg ? 'login' : 'register', reg ? t('Sign in', 'دخول') : t('Create a new account', 'أنشئ حساب جديد'), 'link')}</div>
@@ -19346,7 +19571,7 @@ function schoolUI(s, assets, tools) {
       })
       .join('');
     return `<div class="manage"><div class="manageHead">
-   <div><p class="manageLabel">${icon('settings')} ${t('Teacher settings', 'إعدادات المدرّس')}</p><h1>${t('My classes', 'صفوفي')} <span>${rooms.length}</span></h1>
+   <div><p class="manageLabel">${icon('settings')} ${t('Teacher settings', 'إعدادات المدرس')}</p><h1>${t('My classes', 'صفوفي')} <span>${rooms.length}</span></h1>
    <p>${me.school ? place(me) : t('Set up your school when creating a class.', 'حدّد مدرستك وأنت تضيف الصف.')}</p></div>
    <div class="actions">${btn('createRoom', t('New class', 'إضافة صف جديد'), 'main', 'plus')}${r ? btn('home', t('Back to class', 'رجوع للصف'), 'outline', 'book') : ''}</div></div>
    ${cards ? '<div class="classTiles">' + cards + '</div>' : `<section class="firstClass"><div><div class="over">${t('Your first classroom', 'صفّك الأول')}</div><h2>${t('Give each section a card of its own.', 'خلّي لكل شعبة بطاقتها.')}</h2><p>${t('Choose the school, grade, section and subject. New recordings and homework stay behind the same code.', 'حدّد المدرسة والصف والشعبة والمادة. كل حصة وواجب تنشره بعدين يبقى بنفس الرمز.')}</p>${btn('createRoom', t('Create first class', 'أنشئ أول صف'), 'lime', 'plus')}</div><div class="cardStack" aria-hidden="true"><div><img src="${assets.logo}" alt=""><b>${t('Grade 11 · A', 'الخامس العلمي · أ')}</b><i>${icon('qr')}</i></div></div></section>`}
@@ -19376,7 +19601,7 @@ function schoolUI(s, assets, tools) {
   <div class="actions cardButtons">${btn('pdf', t('Download PDF', 'تنزيل PDF'), 'outline', 'book')}${btn('saveCard', t('Save PNG', 'حفظ صورة'), 'main', 'save')}${btn('print', t('Print card', 'طباعة البطاقة'), 'outline', 'print')}${btn('copy', copy, 'outline', 'copy')}${btn('download', t('QR only', 'الرمز فقط'), 'outline', 'qr')}</div><input id="copyval" dir="ltr" readonly hidden>`)
     );
   }
-  return { title, place, settings, auth, editor, pass, local };
+  return { title, place, schoolFields, settings, auth, editor, pass, local };
 }
 
 // UI shared by the two roles. Every calculation uses the server-filtered view.
@@ -19976,8 +20201,8 @@ function landing(s, a, { t, icon }) {
     [
       t('How do I get started?', 'شلون أبدأ؟'),
       t(
-        'Teachers register their school and choose its type. In Settings they add a class, section and subject. Students sign up separately and join with the teacher’s code.',
-        'سجل كمدرس واكتب اسم المدرسة ونوعها. من الإعدادات أضف الصف والشعبة والمادة. الطالب ينشئ حساب منفصل وينضم برمز المدرس.',
+        'Teachers register their school and choose its type. Under Classes they add a class, section and subject. Students sign up separately and join with the teacher’s code.',
+        'سجل كمدرس واكتب اسم المدرسة ونوعها. من «صفوفي» أضف الصف والشعبة والمادة. الطالب ينشئ حساب منفصل وينضم برمز المدرس.',
       ),
     ],
   ];
@@ -20366,6 +20591,176 @@ function cartLab(host, t, auto = false) {
   };
 }
 
+// Account and class views. Only consume the role-filtered state provided by the classroom.
+
+function workspace(s,assets,{e,t,bi,btn,icon,school,inp,area,submit,date,joinForm,counts,stamp}) {
+  const {me,room:r,rooms=[]}=s, teacher=me?.role==='teacher';
+  const role=teacher?t('Teacher','مدرس'):t('Student','طالب');
+  const handle=()=>'<bdi dir="ltr">@'+e(me.username||'')+'</bdi>';
+  const person=()=>`<span class="avatar8">${e(Array.from(me.name.trim())[0])}</span><span class="person8"><strong>${bi(me.name)}</strong>${handle()}</span>`;
+  const title=(ico,text)=>`<h2 class="hd8">${icon(ico)}${text}</h2>`;
+  const sub=(head,text)=>`<div><h2>${head}</h2><p>${text}</p></div>`;
+  const pageHead=(head,text,actions='')=>`<div class="top8"><div><h1>${head}</h1><p>${text}</p></div>${actions}</div>`;
+  const classAction=()=>teacher?btn('createRoom',t('New class','إضافة صف'),'main','plus'):btn('join',t('Join class','انضم لصف'),'main','qr');
+  const classLabel=()=>bi(r.subject)+' · '+school.title(r);
+  const noteName=teacher?t('Lesson planner','تحضير حصة'):t('Study notes','دفتر المراجعة');
+  const action=(op,ico,label,extra='',a='')=>`<button type="button" class="action8" data-do="${op}" ${a}><i>${icon(ico)}</i><span><strong>${label}</strong>${extra?'<small>'+extra+'</small>':''}</span></button>`;
+  function bar(){
+    const tabs=[['home','home8',t('Home','الرئيسية')],[teacher?'settings':'classes8','book',t('Classes','صفوفي')],['queue','homework',teacher?t('Inbox','المتابعة'):t('My work','واجباتي')],['profile','user',t('Profile','حسابي')]];
+    return `<section class="workspace8">
+      <div class="row8"><button type="button" class="user8" data-do="profile">${person()}<b>${icon(me.role)}${role}</b></button>
+      <div class="utility8">${btn('refresh','<span>'+t('Refresh','تحديث')+'</span>','lite','refresh','aria-label="'+t('Refresh','تحديث')+'"')}
+      <details id="more8"><summary aria-label="${t('Tools','أدوات')}">${icon('menu8')}<span>${t('More','المزيد')}</span></summary>
+      <div>${btn('notes8',noteName,'lite','edit')}${btn('field',t('Field trial','التجربة الميدانية'),'lite','homework')}${btn('tour',t('Interactive tour','العرض التفاعلي'),'lite','play')}${btn('help',t('Guide','دليل الاستخدام'),'lite','book')}</div></details></div></div>
+      <nav aria-label="${t('My workspace','مساحتي')}">${tabs.map(([op,i,text])=>btn(op,'<span>'+text+'</span>','nav8',i,(s.page||'home')===op?'aria-current="page"':'')).join('')}</nav>
+    </section>`;
+  }
+  function start(){
+    const lead=teacher
+      ? [t('Teacher workspace','مساحة المدرس'),t('Get your class ready','جهز صفك الأول'),t('Create a class for each section. One printed card keeps working as you add lessons and assignments.','حدد المدرسة والشعبة والمادة. تطلع لك بطاقة QR واحدة توصل طلابك لكل حصة وواجب تضيفه.'),btn('createRoom',t('Create class & card','إنشاء صف وبطاقة'),'lime','plus')]
+      : [t('Student workspace','مساحة الطالب'),t('Open your classroom','افتح صفك'),t('Use the code on your teacher’s card. Your lessons, deadlines and replies will appear here.','اكتب رمز بطاقة المدرس أو ارفع صورتها حتى تشوف حصصك وواجباتك وردود المدرس.'),''];
+    return `<div class="start8 ${teacher?'educator8':'learner8'}">
+      <section class="intro8"><div><b>${icon(me.role)}${lead[0]}</b><h1>${lead[1]}</h1><p>${lead[2]}</p>${lead[3]}</div><img src="${(teacher?assets.hero6:assets.study)||assets.logo}" alt=""></section>
+      ${teacher?`<aside class="paper steps8">${title('check',t('First lesson checklist','خطوات أول حصة'))}
+       ${action('notes8','edit',noteName,t('Draft your notes and assignment now','اكتب الشرح والواجب قبل إنشاء الصف'))}
+       ${action('practice8','play',t('See the student view','جرب الحصة كطالب'),t('Watch a clip and solve a question','شاهد الفيديو وحل السؤال بنفسك'),'data-unit="force"')}
+       ${action('field','qr',t('Plan an offline hand-in','جرب التسليم بدون نت'),t('How to use a file and a return code','شلون تستلم حل الطالب برمز QR'))}</aside>`:
+       `<aside class="paper join8">${title('qr',t('Class card','بطاقة الصف'))}${joinForm()}<small>${t('No card yet? Try the practice lessons below.','ما عندك بطاقة بعد؟ جرب حصص التدريب بالأسفل.')}</small></aside>`}
+      </div>${library()}${extras()}`;
+  }
+  function extras(){
+    return `<div class="extras8">${action('notes8','edit',noteName,teacher?t('Keep a draft on this device','احفظ مسودة على هذا الجهاز'):t('Write your own reminders','اكتب الأسئلة اللي تريد تراجعها'))}
+      ${action('lab8','spark',t('Physics lab','مختبر الفيزياء'),t('Change the mass and compare','غير الكتلة وقارن النتائج'))}
+      ${action('tour','play',t('Interactive tour','العرض التفاعلي'),t('Explore both roles','شوف تجربة الطالب والمدرس'))}</div>`;
+  }
+  function library(){
+    return `<section class="library8">${sub(teacher?t('Lesson templates','حصص جاهزة للتحضير'):t('Practice room','ساحة التدريب'),teacher?t('Preview the student experience. Only publish after reviewing the draft.','عاين الحصة كطالب. تقدر تعدلها قبل نشرها بصفك.'):t('Practice here without adding a grade or changing attendance.','جرب براحتك. التدريب ما يغير درجاتك ولا حضورك.'))}
+      <div class="units8">${['force','speed'].map((k,i)=>`<article class="paper unit8">
+      <button class="cover8" data-do="practice8" data-unit="${k}" type="button" aria-label="${e(school.local(units[k].title))}"><img alt="" src="${assets[k+'Poster']||assets.logo}"><i>${icon('play')}</i></button>
+      <div><small>${t('Physics','فيزياء')} &nbsp; / &nbsp; 0${i+1}</small><h3>${bi(units[k].title)}</h3>
+      <div>${btn('practice8',teacher?t('Preview','معاينة'):t('Start','ابدأ التدريب'),'outline','play','data-unit="'+k+'"')}
+      ${teacher&&r?btn('template8',t('Use','استخدمها'),'main','edit','data-unit="'+k+'"'):''}</div></div></article>`).join('')}</div></section>`;
+  }
+  function practice(){
+    const k=s.practice==='speed'?'speed':'force', f=k==='force';
+    const question=f?t('A 4 N force pushes a 2 kg cart. What is the acceleration?','قوة محصلة ٤ نيوتن تدفع عربة كتلتها ٢ كغم. شكد تسارعها؟'):t('The cart covers 12 m in 4 seconds. How far does it go in 6 seconds at the same speed?','عربة تقطع ١٢ متر خلال ٤ ثواني. شكد تقطع خلال ٦ ثواني بنفس السرعة؟');
+    const options=f?['8 m/s²','2 m/s²','4 m/s²']:['18 m','12 m','24 m'];
+    return `<div class="preview8"><p>${t('Practice only · No records saved','تدريب فقط · ما ينحفظ بسجلات الصف')}</p>
+      <video id="preview8" preload="metadata" controls playsinline poster="${assets[k+'Poster']}" src="${assets[k]}"></video>
+      <h3>${question}</h3><div class="choices8">${options.map((o,i)=>btn('answer8','<bdi dir="ltr">'+o+'</bdi>','outline','','aria-pressed="false" data-answer="'+(i===(f?1:0)?'yes':'no')+'"')).join('')}</div>
+      <div aria-live="polite"><p hidden id="correct8">${t('Correct!','جواب صحيح!')} <bdi dir="ltr">${f?'a = F ÷ m = 4 ÷ 2 = 2 m/s²':'v = 12 ÷ 4 = 3 m/s · d = 3 × 6 = 18 m'}</bdi></p>
+      <p hidden id="hint8">${f?t('Try again. Divide the force by the mass.','حاول مرة ثانية. اقسم القوة على الكتلة.'):t('Calculate speed first, then multiply by 6.','احسب السرعة أولا وبعدها اضربها في ٦.')}</p></div>
+      <div class="actions">${teacher&&r?btn('template8',t('Edit for my class','تعديل لصفي'),'main','edit','data-unit="'+k+'"'):''}${btn('practice8',t('Next lesson','الحصة التالية'),'outline','play','data-unit="'+(f?'speed':'force')+'"')}${f?btn('lab8',t('Try the lab','افتح المختبر'),'outline','spark'):''}</div></div>`;
+  }
+  function profile(){
+    const canEdit=s.profileEdit&&!me.demo;
+    return `<div class="account8"><section><div class="id8"><div>${person()}</div>
+      <dl><div><dt>${t('Account type','نوع الحساب')}</dt><dd>${role}</dd></div><div><dt>${t('Classes','الصفوف')}</dt><dd>${rooms.length}</dd></div>
+      ${teacher?'<div><dt>'+t('School','المدرسة')+'</dt><dd>'+school.place(me)+'</dd></div>':r?'<div><dt>'+t('Current class','الصف الحالي')+'</dt><dd>'+classLabel()+'</dd></div><div><dt>'+t('Student number','رقم العضوية')+'</dt><dd><bdi>'+e(r.pass)+'</bdi></dd></div>':''}</dl>
+      ${r?btn(teacher?'roster':'identity',teacher?t('Student IDs','هويات الطلاب'):t('My student ID','بطاقة هويتي'),'lime','code'):classAction()}</div>
+      ${action(teacher?'settings':'classes8','book',t('My classes','إدارة صفوفي'))}
+      ${r?action('report','homework',t('Progress report','تقرير المتابعة'),classLabel()):''}
+      ${action('help','chat',t('Help','دليل الاستخدام'))}</section>
+      <section class="paper edit8">${title('user',t('My profile','ملفي الشخصي'))}
+      ${!canEdit?`<p>${t('Your profile is read only until the account service is updated. Refresh after the update.','حسابك حاليا للعرض فقط. بعد تحديث خدمة الحسابات اضغط تحديث لتعديل الاسم والمعرف ونوع الحساب.')}</p>${btn('refresh',t('Check again','تحقق من التحديث'),'outline','refresh')}`:
+      `<form data-form="profile">
+      ${inp('name',t('Full name','الاسم الكامل'),'required maxlength="48" autocomplete="nickname" value="'+e(me.name)+'"')}
+      ${inp('username',t('Login username','معرف تسجيل الدخول'),'required minlength="3" maxlength="32" autocapitalize="none" autocomplete="username" spellcheck="false" value="'+e(me.username)+'"')}
+      <small>${t('3–32 English letters, digits, dots, underscores or hyphens. Start with a letter or digit.','من ٣ إلى ٣٢ حرف إنكليزي أو رقم. ممكن تضيف نقطة أو شرطة بعد أول حرف أو رقم. اكتب المعرف بدون @.')}</small>
+      ${rooms.length?'<small>'+t('Your role is fixed because you have a class.','نوع حسابك ثابت لوجود ارتباط بصف.')+'</small>':
+      `<label class="field">${t('Correct account type','تصحيح نوع الحساب')}<select name="role"><option value="student" ${teacher?'':'selected'}>${t('Student','طالب')}</option><option value="teacher" ${teacher?'selected':''}>${t('Teacher','مدرس')}</option></select></label>`}
+      <div id="teacherFields" ${teacher?'':'hidden'}>${school.schoolFields(me,!teacher)}<small>${t('Default for new classes. Edit existing schools under Classes.','هاي المدرسة للصفوف الجديدة. تقدر تعدل المدرسة لكل صف من «صفوفي».')}</small></div>
+      <small id="studentHint" ${teacher?'hidden':''}>${t('Your school is set by the class you join.','تظهر مدرستك حسب الصف اللي تنضم له.')}</small>
+      ${inp('password',t('Confirm with current password','كلمة المرور الحالية للتأكيد'),'required minlength="8" maxlength="128" autocomplete="current-password"','','password')}
+      <small>${s.shared?t('Saving signs out other sessions. Use your updated username next time.','الحفظ يغلق الجلسات الأخرى. استخدم معرفك الجديد بالدخول القادم.'):t('Use your updated username next time.','استخدم معرفك الجديد بالدخول القادم.')}</small>
+      <p role="alert" id="authError" class="inlineError" hidden></p>${submit(t('Save profile','حفظ التعديلات'),'save')}</form>`}</section></div>`;
+  }
+  function directory(){
+    return pageHead(t('My classes','صفوفي'),t('Your teacher and section for each subject.','مدرس كل مادة وشعبتك ورمز الصف.'),classAction())+
+      (rooms.length?'<div class="classTiles">'+rooms.map(x=>`<article class="paper classTile">
+      <div class="tileTop"><span>${icon('book')}${bi(x.subject)}</span><bdi class="miniCode">${e(x.code)}</bdi></div>
+      <h2>${school.title(x)}</h2><p>${school.place(x)}</p><p>${icon('teacher')} ${bi(x.teacher)}</p>
+      ${btn('chooseRoom',t('Open class','فتح الصف'),'main','book','data-code="'+e(x.code)+'"')}</article>`).join('')+'</div>':
+      `<section class="paper join8">${joinForm()}</section>${library()}`);
+  }
+  function bookmark(l){
+    const saved=s.marks?.[l.id];
+    const marked=Number.isInteger(saved);
+    return `<div class="bookmark8">
+      ${btn('mark8',t('Save this moment','احفظ هاللحظة'),'outline','flag8')}
+      <span id="saved8" aria-live="polite" ${marked?'':'hidden'}>
+      ${btn('recall8',t('Review','راجع')+' <bdi dir="ltr" id="second8">'+stamp(saved||0)+'</bdi>','lite','play')}
+      ${btn('unmark8',t('Remove','إزالة'),'lite')}</span>
+      <small>${t('One marker per lesson on this device. Find it under Saved.','علامة واحدة لكل حصة على هذا الجهاز. تلكاها ضمن «المحفوظات».')}</small></div>`;
+  }
+  function work(){
+    if(!r)return [];
+    // Keep return-for-revision, absence and question histories independently filterable.
+    return r.lessons.map(l=>{
+      const w=l.mine, n=counts(l), tags=[], lines=[];
+      if(teacher){
+        const names=Object.entries(l.work).filter(([,x])=>x.state==='sent').map(([id])=>bi(r.members[id]));
+        const absent=Object.keys(r.members).filter(id=>l.attendance?.[id]==='absent' && l.work[id]?.state!=='done');
+        const missing=Object.keys(r.members).filter(id=>!l.work[id]||l.work[id].state==='revise');
+        if(names.length){tags.push('todo');lines.push(t('Review','للتصحيح')+' · '+names.join(t(', ','، ')))}
+        if(n.questions){tags.push('ask');lines.push(t('Unanswered','ينتظر ردك')+' · '+bi(l.questions.find(q=>!q.reply).text)+(n.questions>1?' +'+(n.questions-1):''))}
+        if(absent.length){tags.push('miss');lines.push(t('Missed, not caught up','غياب يحتاج تعويض')+' · '+absent.map(id=>bi(r.members[id])).join(t(', ','، ')))}
+        if(missing.length){tags.push('await');lines.push(t('Awaiting hand-in','بانتظار التسليم')+' · '+missing.length)}
+        if(!lines.length)lines.push(n.work?t('All received work reviewed','تمت مراجعة الحلول المستلمة'):t('Share your class card to invite students','شارك بطاقة صفك حتى ينضمون الطلاب'));
+      }else{
+        if(!w||w.state==='revise'){tags.push('todo');lines.push(w?t('Revise and resubmit','عدل الحل وسلمه من جديد'):bi(l.task))}
+        if(l.attendance==='absent'){tags.push('miss');lines.push(w?.state==='done'?t('Missed lesson recovered','تم تعويض الغياب'):t('You missed this lesson','غبت عن هالحصة'))}
+        if(w?.state==='sent'){tags.push('await');lines.push(t('Submitted · Waiting for review','تم التسليم · بانتظار التصحيح'))}
+        if(w?.state==='done'){tags.push('done');lines.push(t('Reviewed','تم التصحيح')+(Number.isInteger(w.score)?' · <bdi dir="ltr">'+w.score+' / 10</bdi>':''))}
+        if(w?.feedback)lines.push(t('Feedback','ملاحظة المدرس')+' · '+bi(w.feedback));
+        if(l.questions.length){
+          tags.push('ask');
+          for (const q of l.questions) lines.push(bi(q.text)+' · '+(q.reply?bi(q.reply):t('Awaiting reply','بانتظار الرد')));
+        }
+      }
+      if(Number.isInteger(s.marks?.[l.id])){
+        tags.push('saved');lines.push(icon('flag8')+' '+t('Saved at ','محفوظة عند ')+'<bdi>'+stamp(s.marks[l.id])+'</bdi>');
+      }
+      return {l,tags,lines,priority:tags.includes('todo')||teacher&&tags.includes('ask')?0:tags.includes('miss')&&w?.state!=='done'?1:2};
+    }).sort((a,b)=>a.priority-b.priority||(a.l.due||'~').localeCompare(b.l.due||'~'));
+  }
+  const due=l=>l.due?' · '+t('Due ','التسليم ')+date(l.due):'';
+  function queue(){
+    const all=work();
+    const filters={all:t('All','الكل'),todo:teacher?t('Review','للتصحيح'):t('To do','مطلوب'),ask:teacher?t('Open questions','أسئلة جديدة'):t('My questions','أسئلتي'),miss:teacher?t('Catch-up','تعويض الغياب'):t('Missed','ما فاتني'),await:teacher?t('Awaiting work','بانتظار التسليم'):t('Sent','سلمتها'),...(!teacher?{done:t('Results','نتائجي')}:{}),saved:t('Saved','المحفوظات')};
+    const list=k=>all.filter(x=>k==='all'||x.tags.includes(k)), selected=Object.hasOwn(filters,s.workFilter)?s.workFilter:'all';
+    const top=pageHead(teacher?t('Class inbox','مركز المتابعة'):t('My assignments','واجباتي ونتائجي'),r?classLabel():teacher?t('Publish your first assignment to start reviewing work.','أضف صف وانشر أول واجب حتى تتابع حلول الطلاب وأسئلتهم.'):t('Join your class to see assignments here.','انضم لصفك حتى تظهر واجباتك هنا.'),r?btn(teacher?'settings':'classes8',t('Classes','صفوفي'),'outline','book'):classAction());
+    if(!all.length)return top+(r?next():'')+library()+extras();
+    return top+`<div class="filters8">${Object.entries(filters).map(([k,v])=>btn('workFilter',v+' <b>'+list(k).length+'</b>','outline','','data-value="'+k+'" aria-pressed="'+(k===selected)+'"')).join('')}</div>
+    <div class="queue8">${list(selected).map(({l,lines,priority})=>`<article class="paper">
+     <i class="level8-${priority}">${icon(priority===0?'homework':priority===1?'clock':'book')}</i>
+     <div><small>${bi(r.subject)}${due(l)}</small><h3>${bi(l.title)}</h3>${lines.map(x=>'<p>'+x+'</p>').join('')}</div>
+     ${btn('lesson',t('Open lesson','فتح الحصة'),'outline','book','data-id="'+e(l.id)+'"')}</article>`).join('')||
+     `<div class="paper empty8">${icon('check')} ${t('Nothing here for this class.','ماكو حصص ضمن هذا الفلتر.')} ${btn('workFilter',t('View all','عرض الكل'),'lite','','data-value="all"')}</div>`}</div>`;
+  }
+  function next(){
+    const first=work()[0];
+    if(!first)return `<div class="first8">${sub(teacher?t('Your card is ready','بطاقة صفك جاهزة'):t('You’re in!','انضميت للصف'),teacher?t('Add your own recording link or adapt a template below.','حضر أول واجب برابط فيديو خاص بيك أو استخدم حصة جاهزة من الأسفل.'):t('Your teacher hasn’t posted yet. Create your student ID or practice below.','المدرس بعده ما نشر حصة. جهز هويتك وجرب حصص التدريب.'))}${btn('notes8',noteName,'outline','edit')}</div>`;
+    const {l,priority}=first;
+    return `<div class="next8">
+      ${action('lesson',priority<2?'clock':'book',(priority===0?(teacher?t('Needs your reply','يحتاج ردك'):t('Next assignment','واجبك التالي')):priority===1?t('Catch up','تعويض الغياب'):t('Review lesson','راجع الحصة'))+' · '+bi(l.title),bi(r.subject)+due(l),'data-id="'+e(l.id)+'"')}
+      ${action('queue','homework',teacher?t('Class inbox','مركز المتابعة'):t('My results','واجباتي ونتائجي'),teacher?t('Questions, work and absences','الأسئلة والتصحيح والغياب'):t('Feedback and questions','الملاحظات وأسئلتي'))}
+      ${action('notes8','edit',noteName,teacher?t('Draft an assignment','حضر واجب جديد'):t('Keep your own notes','احفظ ملاحظاتك'))}</div>`;
+  }
+  function pad(){
+    const pad=s.pad||{};
+    return `<form data-form="notes8"><p>${teacher?t('Plan a lesson before publishing. This private draft stays in this browser.','حضر الحصة قبل النشر. المسودة تنحفظ بهذا المتصفح لحسابك فقط.'):t('Save revision notes in this browser. They are not sent to your teacher.','احفظ ملاحظاتك بهذا المتصفح لحسابك فقط. ما تنرسل للمدرس.')}</p>
+     ${inp('title',teacher?t('Lesson title','عنوان الحصة'):t('Topic','الموضوع'),'maxlength="88" value="'+e(pad.title)+'"')}
+     ${area('body',teacher?t('Explanation','شرح الحصة'):t('What I learned','شنو فهمت؟'),1200,'',pad.body||'',false)}
+     ${area('task',teacher?t('Assignment','سؤال الواجب'):t('What to revisit','شنو أراجع بعد؟'),650,'',pad.task||'',false)}
+     ${submit(t('Save on this device','حفظ على الجهاز'),'save')}
+     ${teacher&&r?btn('usePad8',t('Review for publication','راجع قبل النشر')+' · '+bi(r.subject),'outline','book'):''}
+     ${s.pad?btn('clearPad8',t('Clear this draft','مسح المسودة'),'lite','close'):''}</form>`;
+  }
+  return {bookmark,bar,start,directory,queue,profile,library,next,practice,pad,noteName,extras};
+}
+
+
 
 
 
@@ -20416,6 +20811,9 @@ function qrImage(text, codec) {
   );
 }
 const drawings = {
+  flag8:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+  menu8:'<circle cx="4" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="20" cy="12" r="1.2"/>',
+  home8:'<path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/>',
   settings:
     '<path d="M3 6h6m4 0h8M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="11" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
   edit: '<path d="m3 17 13-13a3 3 0 0 1 4 4L7 21l-5 1zM14 6l4 4"/>',
@@ -20542,8 +20940,8 @@ function screens(s, assets, qr) {
       : btn('help', t('Guide', 'شلون أبدأ؟'), 'outline', 'book')) +
     '</div></nav></header>';
   function help() {
-    return `<div class="explain"><h3>${t('Teacher', 'للمدرّس')}</h3><p>${t('Create an account with your school. Under Settings, create a class, print the class card and add a lesson with a task. Open a lesson to mark attendance and review work.', 'أنشئ حساب وحدد المدرسة ونوعها. من الإعدادات أضف صف، واطبع بطاقة الصف. أضف حصة وواجب، وافتح الحصة حتى تثبّت الحضور وتصحّح الحلول.')}</p>
-    <h3>${t('Student', 'للطالب')}</h3><p>${t('Register a separate student account. Open the teacher’s link, enter the code or read a card photo. Ask at a video timestamp, turn in your work and check the reply.', 'سوّ حساب طالب منفصل. افتح رابط المدرّس أو اكتب رمز الصف أو ارفع صورة البطاقة. اسأل عند أي ثانية، سلّم الواجب وتابع الرد.')}</p>
+    return `<div class="explain"><h3>${t('Teacher', 'للمدرس')}</h3><p>${t('Create an account with your school. Under Classes, create a class, print the class card and add a lesson with a task. Open a lesson to mark attendance and review work.', 'أنشئ حساب وحدد المدرسة ونوعها. من صفوفي أضف صف، واطبع بطاقة الصف. أضف حصة وواجب، وافتح الحصة حتى تثبّت الحضور وتصحّح الحلول.')}</p>
+    <h3>${t('Student', 'للطالب')}</h3><p>${t('Register a separate student account. Open the teacher’s link, enter the code or read a card photo. Ask at a video timestamp, turn in your work and check the reply.', 'سوّ حساب طالب منفصل. افتح رابط المدرس أو اكتب رمز الصف أو ارفع صورة البطاقة. اسأل عند أي ثانية، سلّم الواجب وتابع الرد.')}</p>
     <div class="callout">${s.privateSite ? t('Only your ChatGPT account can open this site. To test both sides, sign out of PocketLesson and use a second username. Refresh the class after switching.', 'هالموقع خاص بحسابك على ChatGPT. لفحص الطرفين، سجّل خروج من PocketLesson، وافتح حساب ثاني باسم مستخدم مختلف. حدّث الصف حتى تشوف التغييرات.') : s.shared ? t('Use two browser profiles on this server.', 'استخدم متصفّحين منفصلين على نفس الخادم.') : t('Use two usernames in this same browser, signing out between them.', 'استعمل حسابين بنفس المتصفح، وسجّل خروج حتى تبدّل بينهم.')}</div></div>`;
   }
   const studentPending = (l) => !l.mine || l.mine.state === 'revise';
@@ -20555,26 +20953,7 @@ function screens(s, assets, qr) {
       work: work.length,
     };
   }
-  function bar() {
-    return (
-      '<section class="profile"><div class="profileUser"><span class="avatar">' +
-      icon(me.role) +
-      '</span><div><strong>' +
-      bi(who(me.name)) +
-      '</strong><small>' +
-      (teacher ? t('Teacher', 'مدرّس') : t('Student', 'طالب')) +
-      (me.username ? ' · <bdi>@' + e(me.username) + '</bdi>' : '') +
-      '</small></div></div><div class="actions">' +
-      (teacher
-        ? btn('settings', t('Settings', 'الإعدادات'), 'outline settingsButton', 'settings')
-        : '') +
-      btn('field',t('Field trial','التجربة الميدانية'),'outline','homework') +
-      btn('tour',t('Interactive tour','العرض التفاعلي'),'lite','play') +
-      btn('help', t('Guide', 'دليل الاستخدام'), 'lite', 'book') +
-      btn('refresh', t('Refresh', 'تحديث'), 'lite refresh', 'refresh') +
-      '</div></section>'
-    );
-  }
+  const desk=workspace(s,assets,{e,t,bi,btn,icon,school,inp,area,submit,date,joinForm,counts,stamp});
   function classHeader() {
     const choices =
       rooms?.length > 1
@@ -20688,7 +21067,7 @@ function screens(s, assets, qr) {
         (c.reviews ? tag(t('To review', 'للتصحيح') + ' ' + c.reviews, 'amber') : '') +
         (c.questions ? tag(t('Questions', 'أسئلة') + ' ' + c.questions, 'blue') : '')
       : badge(l.mine) +
-        (l.questions.some((q) => q.reply) ? tag(t('Teacher replied', 'ردّ المدرّس'), 'blue') : '');
+        (l.questions.some((q) => q.reply) ? tag(t('Teacher replied', 'ردّ المدرس'), 'blue') : '');
     return (
       '<button class="lessonRow paper" type="button" data-collections="' + (l.shelves || ['work','full']).join(' ') + '" data-do="lesson" data-id="' +
       l.id +
@@ -20743,20 +21122,12 @@ function screens(s, assets, qr) {
     );
   }
   function dashboard() {
-    if (teacher && (!r || s.page === 'settings')) return school.settings();
-    if (!r)
-      return (
-        '<section class="paper enrollment"><h1>' +
-        t('Find your classroom', 'افتح صفّك') +
-        '</h1>' +
-        joinForm() +
-        '<p>' +
-        t(
-          'Ask your teacher for the code on the printed card.',
-          'خذ رمز الصف من البطاقة اللي وزّعها المدرّس.',
-        ) +
-        '</p></section>'
-      );
+    if(s.page==='profile')return desk.profile();
+    if(s.page==='queue')return desk.queue();
+    if(s.page==='classes8'&&!teacher)return desk.directory();
+    if(teacher && s.page==='settings')return school.settings();
+    if(!r)return desk.start();
+    if(!r.lessons.length)return classHeader()+campus.toolsRow()+desk.next()+desk.library()+desk.extras();
     let list = r.lessons.filter(
       (l) => !s.filter || (teacher ? counts(l).reviews + counts(l).questions > 0 : studentPending(l)),
     );
@@ -20775,13 +21146,11 @@ function screens(s, assets, qr) {
       ? t('You’re caught up.', 'كلشي مكتمل حالياً.')
       : teacher
         ? t('Publish your first lesson with a video and a task.', 'انشر أول حصة ويا فيديو وواجب.')
-        : t('Your teacher hasn’t published a lesson yet.', 'المدرّس بعده ما نشر حصة.');
+        : t('Your teacher hasn’t published a lesson yet.', 'المدرس بعده ما نشر حصة.');
     return (
       classHeader() +
       campus.toolsRow() +
-      (teacher && !r.lessons.length
-        ? `<section class="journey"><strong>${t('Your first lesson', 'أول حصة')}</strong><span>${t('You can start with the included physics clip. Invite a student with your class card to test an offline return.', 'ابدأ بفيديو الفيزياء المرفق. خلي طالب ينضم ببطاقة الصف حتى تجرب التسليم بدون نت.')}</span>${btn('new', t('Add a lesson', 'إضافة حصة'), 'main', 'plus')}</section>`
-        : '') +
+      desk.next() +
       (r.lessons.length
         ? shelves(false, list) + `<div class="search4">${icon('search' in drawings ? 'search' : 'book')}<input type="search" id="lookup4" placeholder="${t('Find a lesson or assignment', 'ابحث عن حصة أو واجب')}" aria-label="${t('Find a lesson or assignment', 'ابحث عن حصة أو واجب')}"></div>`
         : '') +
@@ -20904,7 +21273,7 @@ function screens(s, assets, qr) {
           (w.feedback || w.previous
             ? '<div class="response"><strong>' +
               (w.feedback
-                ? t('Teacher feedback', 'ملاحظة المدرّس')
+                ? t('Teacher feedback', 'ملاحظة المدرس')
                 : t('Previous feedback', 'الملاحظة السابقة')) +
               '</strong><p>' +
               bi(w.feedback || w.previous) +
@@ -20938,7 +21307,7 @@ function screens(s, assets, qr) {
         '</p>' +
         btn('pin', t('Ask at this moment', 'اسأل بهاللحظة'), 'outline', 'clock') +
         '<form data-form="ask" id="ask" hidden><div class="time" id="time"></div>' +
-        area('text', t('What would you like explained?', 'شنو تحب يوضّح لك المدرّس؟'), 500) +
+        area('text', t('What would you like explained?', 'شنو تحب يوضّح لك المدرس؟'), 500) +
         submit(t('Send question', 'إرسال السؤال'), 'chat') +
         '</form>';
     const items = qs
@@ -20959,7 +21328,7 @@ function screens(s, assets, qr) {
           '</p>' +
           (q.reply
             ? '<div class="response"><strong>' +
-              t('Teacher reply', 'ردّ المدرّس') +
+              t('Teacher reply', 'ردّ المدرس') +
               '</strong><p>' +
               bi(q.reply) +
               '</p></div>'
@@ -21040,6 +21409,7 @@ function screens(s, assets, qr) {
         'تعذّر تشغيل الفيديو. تگدر تقرأ الشرح وتسلّم الواجب.',
       ) +
       '</p>' +
+      desk.bookmark(l) +
       (l.body
         ? '<div class="notes"><strong>' +
           t('Lesson notes', 'شرح الحصة') +
@@ -21065,6 +21435,10 @@ function screens(s, assets, qr) {
             ? t('Trial results', 'قياس التجربة')
             : t('Check this return', 'تأكد من الحل');
       body = fieldPanel(s, current, { t, e, btn, icon, submit });
+    } else if (s.modal === 'notes8') {
+      title=desk.noteName;body=desk.pad();
+    } else if (s.modal === 'practice') {
+      title=school.local(units[s.practice].title);body=desk.practice();
     } else if (s.modal === 'physics') {
       title=t('Same force, different masses','نفس القوة وكتلتين مختلفتين');
       body='<div id="lab6"></div>';
@@ -21167,7 +21541,7 @@ function screens(s, assets, qr) {
     screen: () =>
       ((!me && s.page === 'welcome') ? '' : head()) +
       (me
-        ? '<main class="wrap">' + bar() + (s.page==='field'?door.trial():current ? detail(current) : dashboard()) + '</main>'
+        ? '<main class="wrap">' + desk.bar() + (s.page==='field'?door.trial():current ? detail(current) : dashboard()) + '</main>'
         : s.page==='welcome'?door.overview():s.page==='field'?'<main class="wrap">'+door.trial()+'</main>':school.auth()) +
       '<footer class="wrap"><span>' +
       env +
@@ -21338,12 +21712,12 @@ function launchStudio(assets, lang, startStep, exit) {
       T('One card for', 'بطاقة وحدة'),
       T('each section.', 'لكل شعبة.'),
       T(
-        'Register with a school and its type. In Settings, add the grade, section and subject. Edit this example to see your card change.',
-        'حدد اسم المدرسة ونوعها بالتسجيل. من الإعدادات أضف الصف والشعبة والمادة. عدل الحقول وشوف شلون تتغير بطاقتك.',
+        'Register with a school and its type. Under Classes, add the grade, section and subject. Edit this example to see your card change.',
+        'حدد اسم المدرسة ونوعها بالتسجيل. من «صفوفي» أضف الصف والشعبة والمادة. عدل الحقول وشوف شلون تتغير بطاقتك.',
       ),
       T('Make the card', 'أنشئ البطاقة'),
       T(
-        'Use New class in Settings for another section. A teacher can manage several schools. Editing the room keeps the same invitation and lessons.',
+        'Use New class under Classes for another section. A teacher can manage several schools. Editing the room keeps the same invitation and lessons.',
         'كل شعبة لها رمز مستقل. لتضيف مدرسة ثانية افتح صف جديد وعدل اسم المدرسة. تعديل تفاصيل صف موجود يبقي الرمز والحصص والطلاب بنفس الصف.',
       ),
     ],
@@ -22171,6 +22545,10 @@ function init(assets, shared, privateSite = false) {
   }
   function errorMsg(err) {
     const messages = {
+      wrongRole:['This account has another role. Sign in from Home and check My profile.', 'هذا المعرف مسجل بنوع حساب ثاني. ادخل من الرئيسية وافتح «حسابي» لتصحيح النوع.'],
+      roleLocked:['A class is linked to your account. Use a separate account for the other role.', 'حسابك مرتبط بصف. استخدم حساب ثاني للنوع الآخر.'],
+      noPad:['Local saving unavailable. Keep a copy of your notes.', 'الحفظ المحلي غير متاح. احتفظ بنسخة من ملاحظاتك.'],
+      pickRole:['Choose your account type first.', 'اختار نوع حسابك أولا.'],
       expired: [
         'This return is for another lesson, was cancelled or was already accepted.',
         'هذا الحل لحصة ثانية أو تم إلغاء ملفه أو استلامه من قبل.',
@@ -22371,6 +22749,7 @@ function init(assets, shared, privateSite = false) {
     if (id('toast').parentNode === dialog) document.body.append(id('toast'));
     id('toast').hidden = true;
     s.incoming = null;
+    id('preview8')?.pause();
     s.modal = '';
     dialog.close();
   }
@@ -22419,11 +22798,26 @@ function init(assets, shared, privateSite = false) {
       document.body.removeAttribute('aria-busy');
     }
   }
+  function markKey(){
+    return ['pl.marks.v1',apiRoot||'local',s.me.id,s.room.code].join(':');
+  }
   function apply(data) {
     s.me = data.me;
+    if (typeof data.profileEdit === 'boolean') s.profileEdit = data.profileEdit;
+    if(!s.me) {s.practice='';s.workFilter='all';s.pad=null;}
     s.room = data.room || null;
     s.rooms = data.rooms || [];
     s.volatile = data.volatile;
+    s.marks={};
+    if(s.room && s.me){
+      try{
+        const marks=JSON.parse(memory?.getItem(markKey())||'{}');
+        for(const l of s.room.lessons){
+          const pos=marks[l.id];
+          if(Number.isSafeInteger(pos)&&pos>=0&&pos<=43200)s.marks[l.id]=pos;
+        }
+      }catch{}
+    }
     if (!current()) s.lesson = '';
   }
   async function signed(result) {
@@ -22556,8 +22950,18 @@ function init(assets, shared, privateSite = false) {
       }else if(destination==='field'&&s.me)guarded(()=>act({dataset:{do:'field'}}));
     });
   }
+  const padKey=()=>['pl.draft.v1',apiRoot||'local',s.me.id,s.me.role].join(':');
+  function storePad(data) {
+    try{
+      if(!memory)throw Error();
+      if(data)memory.setItem(padKey(),JSON.stringify(data));
+      else memory.removeItem(padKey());
+      s.pad=data;
+    }catch{throw {code:'noPad'}}
+  }
   async function act(button) {
     const op = button.dataset.do;
+    id('more8')?.removeAttribute('open');
     if(!s.me && s.page==='welcome'){
       const menu = id('links7');
       if(op==='menu7'){
@@ -22667,13 +23071,82 @@ function init(assets, shared, privateSite = false) {
     const unsent = Array.from(root.querySelectorAll('textarea')).some(
       (box) => box.value.trim() !== box.defaultValue.trim(),
     );
-    if (unsent && ['lang', 'field', 'home', 'refresh', 'settings', 'logout', 'chooseRoom'].includes(op)) {
+    if (unsent && ['lang', 'field', 'home', 'refresh', 'settings', 'logout', 'chooseRoom', 'queue', 'profile', 'classes8'].includes(op)) {
       if (
         !window.confirm(
           t('Leave without sending your draft?', 'تريد تغادر بدون ما ترسل النص اللي كتبته؟'),
         )
       )
         return;
+    }
+    if (op==='anyRole8') {s.roleChoice='';s.afterLogin='';draw();return}
+    if (['queue','profile','classes8'].includes(op) && s.me) {
+      s.page=op;s.lesson='';s.filter=false;s.workFilter='all';close();draw();return;
+    }
+    if(op==='workFilter'){
+      s.workFilter=button.dataset.value;draw('keep');return;
+    }
+    if(['mark8','unmark8','recall8'].includes(op) && current()){
+      const video=id('video'), lesson=current().id;
+      if(op==='recall8'){
+        if(Number.isInteger(s.marks[lesson])){
+          video.currentTime=s.marks[lesson];
+          video.scrollIntoView({block:'center'});
+          await video.play().catch(()=>{});
+        }
+        return;
+      }
+      if(op==='mark8' && (!video.readyState||video.error))throw {code:'clip'};
+      const next={...s.marks};
+      if(op==='mark8')next[lesson]=Math.floor(video.currentTime);
+      else delete next[lesson];
+      try{memory.setItem(markKey(),JSON.stringify(next))}catch{throw {code:'noPad'}}
+      s.marks=next;
+      id('saved8').hidden=op==='unmark8';
+      id('second8').textContent=stamp(next[lesson]||0);
+      toast(op==='mark8'?t('Moment saved','انحفظت اللحظة'):t('Marker removed','شلت علامة المراجعة'));
+      return;
+    }
+    if(op==='notes8' && s.me){
+      s.pad=null;
+      try {s.pad=JSON.parse(memory?.getItem(padKey())||'null')} catch{}
+      open('notes8');return;
+    }
+    if(op==='clearPad8'){
+      if(window.confirm(t('Clear this saved draft?', 'تمسح المسودة المحفوظة؟'))){storePad(null);open('notes8')}
+      return;
+    }
+    if(op==='usePad8' && s.room && s.me?.role==='teacher'){
+      const data=Object.fromEntries(new FormData(button.closest('form')));
+      storePad(data);open('new');
+      const f=dialog.querySelector('form[data-form="publish"]');
+      for(const k of ['title','body','task'])f.elements[k].value=data[k];
+      f.elements.media.value='url';
+      f.elements.media.dispatchEvent(new Event('change',{bubbles:true}));
+      return;
+    }
+    if(op==='practice8'){
+      s.practice=button.dataset.unit==='speed'?'speed':'force';
+      open('practice');return;
+    }
+    if(op==='answer8'){
+      const ok=button.dataset.answer==='yes';
+      for(const option of dialog.querySelectorAll('[data-do="answer8"]')) {
+        option.setAttribute('aria-pressed',String(option===button));
+      }
+      id('hint8').hidden=ok;id('correct8').hidden=!ok;
+      return;
+    }
+    if(op==='lab8'){
+      id('preview8')?.pause();open('physics');labStop=cartLab(id('lab6'),t);return;
+    }
+    if(op==='template8' && s.me?.role==='teacher' && s.room){
+      const unit=button.dataset.unit==='speed'?'speed':'force';
+      open('new');
+      const publish=dialog.querySelector('form[data-form="publish"]');
+      publish.elements.media.value=unit;
+      for(const field of ['title','body','task']) publish.elements[field].value=units[unit][field][s.lang==='ar'?1:0];
+      return;
     }
     if(op==='field'){
       if(s.me) apply(await request('state',{code:s.room?.code}));
@@ -22734,11 +23207,14 @@ function init(assets, shared, privateSite = false) {
       return;
     }
     if (op === 'lang') {
+      const previous = id('authForm');
+      const saved = previous?.elements ? ['name','school','kind','username'].map(k=>[k,previous.elements.namedItem(k)?.value]) : [];
       s.lang = s.lang === 'ar' ? 'en' : 'ar';
       try {
         memory?.setItem('pl.language', s.lang);
       } catch {}
       draw('keep');
+      for(const [k,v] of saved) if(v && id('authForm')?.elements?.namedItem(k)) id('authForm').elements.namedItem(k).value=v;
       return;
     }
     if (op === 'clearInvite') {
@@ -22788,6 +23264,7 @@ function init(assets, shared, privateSite = false) {
       return;
     }
     if (op === 'lesson') {
+      s.page='';
       s.lesson = button.dataset.id;
       draw();
       return;
@@ -23009,7 +23486,33 @@ function init(assets, shared, privateSite = false) {
     const op = form.dataset.form,
       d = Object.fromEntries(new FormData(form));
     if (['register', 'login'].includes(op)) {
-      await signed(await request(op, d));
+      const expected = s.pending ? 'student' : s.roleChoice;
+      if (op==='register' && (!['student','teacher'].includes(d.role) || (expected && expected!==d.role))) throw {code:'pickRole'};
+      if(op==='login' && expected) d.expectedRole=expected;
+      const result=await request(op,d);
+      const wanted=op==='register'?d.role:expected;
+      if(wanted && result.me?.role!==wanted){
+        await request('logout');
+        throw {code:'wrongRole'};
+      }
+      await signed(result);
+      return;
+    }
+    if(op==='notes8'){
+      storePad(d);close();toast(t('Notes saved on this device','انحفظت الملاحظات على جهازك'));return;
+    }
+    if (op === 'profile') {
+      const previous=s.room?.code;
+      const result=await request('profile',d);
+      const changed=s.me.role!==result.me.role;
+      apply(result);
+      s.selected=null;s.lesson='';s.member='';s.filter=false;s.workFilter='all';
+      s.page=changed?'':'profile';
+      if(previous && s.room?.code!==previous && s.rooms.some(c=>c.code===previous)){
+        try{apply(await request('state',{code:previous}))}catch{draw();toast(t('Profile saved. Refresh your class.','تم حفظ الحساب. حدث صفك.'),true);return}
+      }
+      draw();
+      toast(t('Profile saved. Sign in with @','حفظنا حسابك. معرف الدخول ')+s.me.username);
       return;
     }
     if (op === 'issue') {
@@ -23059,7 +23562,7 @@ function init(assets, shared, privateSite = false) {
         return;
       }
       apply(await request('join', { code }));
-      s.pending = '';
+      s.pending = '';s.page='';
       s.filter = false;
       s.lesson = '';
       cleanLocation();
@@ -23220,12 +23723,14 @@ function init(assets, shared, privateSite = false) {
     }
   }
   document.addEventListener('keydown', (ev) => {
+    if(ev.key==='Escape')id('more8')?.removeAttribute('open');
     if(ev.key==='Escape' && id('links7')?.classList.contains('is-open')){
       id('links7').classList.remove('is-open');
       const toggle=root.querySelector('.pl7-menu');toggle.setAttribute('aria-expanded','false');toggle.focus();
     }
   });
   document.addEventListener('click', (ev) => {
+    if(!ev.target.closest('.utility8'))id('more8')?.removeAttribute('open');
     if(id('links7')?.classList.contains('is-open') && !ev.target.closest('.pl7-nav')){
       id('links7').classList.remove('is-open');
       root.querySelector('.pl7-menu').setAttribute('aria-expanded','false');
@@ -23268,6 +23773,14 @@ function init(assets, shared, privateSite = false) {
   document.addEventListener('change', (ev) => {
     const a = ev.target;
     if (a.name === 'role') {
+      if (!s.me) {
+        s.roleChoice = s.pending ? 'student' : a.value;
+        const action = id('signup8');
+        if (action) {
+          action.disabled=false;
+          action.querySelector('span').textContent = s.roleChoice==='student' ? t('Create student account','إنشاء حساب طالب') : t('Create teacher account','إنشاء حساب مدرس');
+        }
+      }
       const needed = a.value === 'teacher';
       id('teacherFields').hidden = !needed;
       id('studentHint').hidden = needed;
@@ -23310,7 +23823,7 @@ function init(assets, shared, privateSite = false) {
       !showing && !busy &&
       !dialog.open &&
       !document.hidden &&
-      s.page !== 'settings' &&
+      !['settings','profile','classes8'].includes(s.page) &&
       !root.querySelector('input:focus,select:focus,textarea:focus');
     if (refreshing || !idle()) return;
     const generation = actionId;
