@@ -13,6 +13,9 @@ export function init(assets, shared, privateSite = false) {
   const id = (n) => document.getElementById(n),
     root = id('app'),
     dialog = id('panel');
+  const apiRoot = assets.classroomApi || '';
+  const usesTicket = privateSite || Boolean(apiRoot);
+  const tokenKey = apiRoot ? 'pocketlesson.d1.' + apiRoot : 'pl.profile';
   const params = new URLSearchParams(location.search);
   let memory;
   try {
@@ -29,6 +32,8 @@ export function init(assets, shared, privateSite = false) {
   const s = {
     lang,
     shared,
+    cloud: Boolean(apiRoot),
+    uploads: !apiRoot,
     privateSite,
     page: params.get('join')?'login':'welcome',
     member: '',
@@ -110,6 +115,8 @@ export function init(assets, shared, privateSite = false) {
       ],
       classFirst: ['Choose a class first.', 'اختار الصف أولاً.'],
       school: ['Choose public or private.', 'اختار نوع المدرسة حكومية أو أهلية.'],
+      rate: ['Too many attempts. Try again in a minute.', 'محاولات كثيرة. انتظر دقيقة وجرب مرة ثانية.'],
+      noUpload: ['Choose an included video or a direct link.', 'اختار فيديو مرفق أو رابط مباشر.'],
       server: [
         'Could not reach the class database. Please retry.',
         'تعذّر الوصول لقاعدة الصفوف. جرّب مرّة ثانية.',
@@ -176,11 +183,11 @@ export function init(assets, shared, privateSite = false) {
   }
   let profileTicket = '';
   try {
-    if (privateSite) profileTicket = sessionStorage.getItem('pl.profile') || '';
+    if (usesTicket) profileTicket = sessionStorage.getItem(tokenKey) || '';
   } catch {}
   const profileHeaders = () => ({
     'X-PocketLesson': '1',
-    ...(privateSite && profileTicket ? { 'X-PL-Profile': profileTicket } : {}),
+    ...(usesTicket && profileTicket ? { 'X-PL-Profile': profileTicket } : {}),
   });
   async function request(op, data = {}, clip = null, quiet = false) {
     if (!shared) {
@@ -200,8 +207,9 @@ export function init(assets, shared, privateSite = false) {
     }
     let response, reply;
     try {
-      response = await fetch('/api', { method: 'POST', headers, body, cache: 'no-store' });
+      response = await fetch(apiRoot + '/api', { method: 'POST', headers, body, cache: 'no-store', redirect: 'error', credentials: apiRoot ? 'omit' : 'same-origin' });
       reply = await response.json();
+      if (apiRoot && response.ok && (typeof reply !== 'object' || !reply || !Object.hasOwn(reply,'me'))) throw Error('Invalid classroom response');
     } catch {
       if (!quiet) s.ready = false;
       throw { code: 'server' };
@@ -211,11 +219,12 @@ export function init(assets, shared, privateSite = false) {
       throw { code: reply.error };
     }
     if (!quiet) s.ready = true;
-    if (privateSite && !quiet && reply.profileTicket !== undefined) {
+    if (apiRoot && typeof reply.uploads === 'boolean') s.uploads = reply.uploads;
+    if (usesTicket && !quiet && reply.profileTicket !== undefined) {
       profileTicket = reply.profileTicket;
       try {
-        if (profileTicket) sessionStorage.setItem('pl.profile', profileTicket);
-        else sessionStorage.removeItem('pl.profile');
+        if (profileTicket) sessionStorage.setItem(tokenKey, profileTicket);
+        else sessionStorage.removeItem(tokenKey);
       } catch {}
       delete reply.profileTicket;
     }
@@ -239,13 +248,13 @@ export function init(assets, shared, privateSite = false) {
       };
       v.addEventListener('error', unavailable);
       if (v.error) unavailable();
-      if ((!shared || privateSite) && current()?.media === 'file') {
+      if ((!shared || usesTicket) && current()?.media === 'file') {
         const path = '/media/' + s.room.code + '/' + current().id;
         const lessonId = current().id;
         Promise.resolve()
           .then(async () => {
-            if (!privateSite) return store.get(lessonId);
-            const res = await fetch(path, { headers: profileHeaders(), cache: 'no-store' });
+            if (!usesTicket) return store.get(lessonId);
+            const res = await fetch(apiRoot + path, { headers: profileHeaders(), cache: 'no-store', redirect:'error' });
             if (!res.ok) throw Error('missing');
             return res.blob();
           })
@@ -409,7 +418,8 @@ export function init(assets, shared, privateSite = false) {
         let blob;
         if (!shared) blob = await store.get(l.id);
         else {
-          const result = await fetch('/media/' + (privateSite ? s.room.code + '/' : '') + l.id, {
+          const result = await fetch(apiRoot + '/media/' + (usesTicket ? s.room.code + '/' : '') + l.id, {
+            redirect:'error',
             headers: profileHeaders(),
             cache: 'no-store',
           });

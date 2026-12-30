@@ -61,8 +61,8 @@ export function landing(s, a, { t, icon }) {
       t('Watch on your phone', 'شاهد الدرس على موبايلك'),
       t('The lesson goes home with you.', 'خذ الحصة وياك للبيت.'),
       t(
-        'Your teacher can give you a file containing an uploaded video, notes and homework. Open it in your browser without a connection. External video links still need internet.',
-        'المدرس ينقل إلك ملف بيه التسجيل المرفوع والشرح والواجب. افتحه بالمتصفح حتى لو ما عندك نت بالبيت. روابط الفيديو الخارجية تحتاج اتصال.',
+        'Your teacher can give you a file containing an included video, notes and homework. Open it in your browser without a connection. External video links still need internet.',
+        'المدرس ينقل إلك ملف بيه الفيديو المرفق والشرح والواجب. افتحه بالمتصفح حتى لو ما عندك نت بالبيت. روابط الفيديو الخارجية تحتاج اتصال.',
       ),
       a.pack6,
     ],

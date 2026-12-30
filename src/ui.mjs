@@ -154,6 +154,8 @@ export function screens(s, assets, qr) {
     '<input type="file" id="readQR" accept="image/*"></label></form>';
   const env = s.volatile
     ? t('Temporary preview • Keep this tab open.', 'معاينة مؤقتة · خلّي هالصفحة مفتوحة.')
+    : s.cloud
+      ? t('Shared test class · Use fictional accounts only', 'صف تجريبي مشترك · استخدم حسابات وهمية فقط')
     : s.privateSite
       ? t('Private classroom · ChatGPT', 'مساحة خاصة بحسابك على ChatGPT')
       : s.shared
@@ -660,7 +662,7 @@ export function screens(s, assets, qr) {
       t('Lesson recording', 'فيديو الحصة') +
       '" ' +
       (built ? 'poster="' + assets[l.media + 'Poster'] + '"' : '') +
-      (l.media === 'file' && (!s.shared || s.privateSite)
+      (l.media === 'file' && (!s.shared || s.privateSite || s.cloud)
         ? ''
         : ' src="' +
           (built ? assets[l.media] : l.media === 'file' ? '/media/' + l.id : e(l.media)) +
@@ -742,11 +744,14 @@ export function screens(s, assets, qr) {
         t('Force and mass · included', 'القوة والكتلة · مرفق') +
         '</option><option value="speed">' +
         t('Average speed · included', 'السرعة المتوسطة · مرفق') +
-        '</option><option value="file">' +
-        t('Upload a video · 12 MB', 'رفع فيديو · ١٢ ميغابايت') +
-        '</option><option value="url">' +
+        '</option>' +
+        (s.cloud && !s.uploads ? '' : '<option value="file">' +
+        t('Upload a video · 12 MB', 'رفع فيديو · ١٢ ميغابايت') + '</option>') +
+        '<option value="url">' +
         t('Direct video link', 'رابط فيديو مباشر') +
-        '</option></select></label><div id="clipbox" hidden><label class="field">' +
+        '</option></select></label>' +
+        (s.cloud && !s.uploads ? '<small>' + t('Includes two offline clips. An external link needs internet.', 'الفيديوهين المرفقين يشتغلون بدون نت بملف الحصة. الروابط الخارجية تحتاج إنترنت.') + '</small>' : '') +
+        '<div id="clipbox" hidden><label class="field">' +
         t('A short clip you own', 'فيديو قصير من تصويرك') +
         '<input name="recording" type="file" accept="video/mp4,video/webm,.mp4,.webm"></label><small>MP4 / WebM · 12 MiB</small></div><div id="urlbox" hidden>' +
         inp(
@@ -807,7 +812,7 @@ export function screens(s, assets, qr) {
           (s.ready
             ? icon('check') +
               t('Connected to ', 'متصل بقاعدة البيانات · ') +
-              (s.privateSite ? 'D1' : 'SQLite')
+              (s.privateSite || s.cloud ? 'D1' : 'SQLite')
             : t('Checking connection…', 'جاري فحص الاتصال…')) +
           '</button>'
         : '<span>' + t('Local storage', 'تخزين محلي') + '</span>') +
