@@ -8,6 +8,12 @@ PocketLesson gives each section its own reusable, printable QR card. Every new l
 
 [Arabic instructions • دليل بالعراقي](docs/AR.md) · [Build notes and AI disclosure](docs/BUILD.md)
 
+## Cosmo Hacks 2026 · Middle/High School
+
+[Video walkthrough and submission checks](docs/DEMO.md) · [Field trial instructions](docs/TRIAL.md)
+
+Use **Try the interactive demo** for the isolated presentation. On the home page, press **Physics lesson** to jump to 00:09, try the cart experiment and compare a revision versus approval in the sample report. The software demonstration uses fictional records.
+
 ## Explore PocketLesson
 
 The home page has teacher, student and field-trial entrances. The interactive tour is built into the same client. Its example uses an isolated, in-memory classroom with the same permission, lesson, return and review functions. The tour never issues a real invitation. Open the platform from the tour to work with accounts. Append `?show=1&lang=ar` on a server to open the Arabic tour directly, or use `?show=1&lang=en` for English.

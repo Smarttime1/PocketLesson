@@ -1,45 +1,9 @@
+import { landing } from './landing.mjs';
 import { pilotSummary } from './handoff.mjs';
 import { csvTable } from './campus.mjs';
 
 export function frontDoor(s, assets, { t, btn, icon, bi, e }) {
-  const overview = () => `<main class="wrap doorway">
-  <section class="lessonHero">
-   <div class="heroCopy">
-    <strong class="preline">${icon('book')}${t('From the classroom to home', 'من الصف للبيت')}</strong>
-    <h1>${t('Missed class?', 'فاتتك الحصة؟')}<br><em>${t('Take it home.', 'خذها وياك.')}</em></h1>
-    <p>${t('Join your class with one card. Take a video lesson home without internet, then bring your answer and question back to your teacher.', 'بطاقة وحدة تجمع دروس صفك. تقدر تفتح ملف الحصة بدون نت وترجع حلك وسؤالك للمدرس.')}</p>
-    <div class="heroCtas">${btn('tour', t('Try the interactive story', 'جرب العرض التفاعلي'), 'lime', 'play')}${btn('login', t('Sign in', 'تسجيل الدخول'), 'frontLogin', 'user')}</div>
-   </div>
-   <div class="heroObject" aria-hidden="true"><div class="orbit6"></div><img src="${assets.hero6 || assets.hero || ''}" alt=""></div>
-  </section>
-  <section class="doors" aria-label="${t('Choose your path', 'اختار مسارك')}">
-  ${[
-    [
-      'teacher',
-      'teacher',
-      t('For teachers', 'للمدرسين'),
-      t('Create a class, publish lessons and review work.', 'أنشئ صف، انشر حصة وصحح الواجبات.'),
-    ],
-    [
-      'student',
-      'student',
-      t('For students', 'للطلاب'),
-      t('Join with a code, study and ask at a video moment.', 'انضم بالرمز، تابع الدرس واسأل عند أي ثانية.'),
-    ],
-    [
-      'field',
-      'homework',
-      t('Field trial', 'التجربة الميدانية'),
-      t('Plan an offline trial and check the returned work.', 'خطط لتجربة بدون نت وتابع النتائج.'),
-    ],
-  ]
-    .map(
-      ([action, i, h, p]) =>
-        `<button data-do="${action}" type="button"><span>${icon(i)}</span><div><h2>${h}</h2><p>${p}</p></div></button>`,
-    )
-    .join('')}
-  </section>
- </main>`;
+  const overview = () => landing(s, assets, {t, icon});
   const trial = () => {
     const teacher = s.me?.role === 'teacher',
       room = s.room,

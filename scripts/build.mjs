@@ -8,7 +8,7 @@ const asset = (file, mime) =>
 const strip = (text) =>
   text.replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"];\s*$/gm, '').replace(/^export /gm, '');
 export function buildPage(mode = 'local') {
-  const css = (file('src/base.css') + '\n' + file('src/campus.css') + '\n' + file('src/studio.css')).replace(
+  const css = (file('src/base.css') + '\n' + file('src/campus.css') + '\n' + file('src/studio.css') + '\n' + file('src/landing.css')).replace(
     /url\(assets\/([a-z]+\.woff2)\)/g,
     (_, name) => 'url(' + asset(name, 'font/woff2') + ')',
   );
@@ -22,13 +22,13 @@ export function buildPage(mode = 'local') {
     logo: asset('logo.svg', 'image/svg+xml'),
     mark: asset('mark.svg', 'image/svg+xml'),
   };
-  for(const name of ['hero6','data6','pack6'])assets[name]=asset(name+'.webp','image/webp');
+  for(const name of ['study','hero6','data6','pack6'])assets[name]=asset(name+'.webp','image/webp');
   assets.presentation=mode==='presentation';
   for (const unit of ['speed', 'force']) {
     assets[unit] = asset(unit + '.mp4', 'video/mp4');
     assets[unit + 'Poster'] = asset(unit + '.png', 'image/png');
   }
-  const js = ['core', 'media', 'local', 'school-ui', 'campus', 'pdf-card', 'handoff', 'entry', 'lab', 'ui', 'studio', 'app']
+  const js = ['core', 'media', 'local', 'school-ui', 'campus', 'pdf-card', 'handoff', 'landing', 'entry', 'lab', 'ui', 'studio', 'app']
     .map((n) => strip(file('src/' + n + '.mjs')))
     .join('\n');
   const scripts = ['qr', 'read']
@@ -51,7 +51,7 @@ export function buildPage(mode = 'local') {
     .join('\n')
     .replaceAll('--', '—');
   return (
-    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#005953"><title>PocketLesson</title><link rel="icon" href="' +
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#005953"><meta name="description" content="PocketLesson • One class card for lessons, offline study and feedback. بطاقة واحدة لدروس الصف والواجبات وتصحيحها."><title>PocketLesson</title><link rel="icon" href="' +
     assets.mark +
     '"><style>' +
     css +

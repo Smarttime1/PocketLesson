@@ -793,7 +793,7 @@ export function screens(s, assets, qr) {
     printBody: campus.printBody,
     reportData: campus.reportData,
     screen: () =>
-      head() +
+      ((!me && s.page === 'welcome') ? '' : head()) +
       (me
         ? '<main class="wrap">' + bar() + (s.page==='field'?door.trial():current ? detail(current) : dashboard()) + '</main>'
         : s.page==='welcome'?door.overview():s.page==='field'?'<main class="wrap">'+door.trial()+'</main>':school.auth()) +

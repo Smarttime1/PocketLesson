@@ -39,3 +39,9 @@ The main test suite now covers issuance, duplicate, cancelled and wrong-lesson r
 The interactive presentation and application use the same local build. The presentation flag only chooses the initial screen. Real sign-in, cross-account actions and the on-device lesson are separate from practice memory. The app includes a shared 3D cart experiment, an explicit field-trial entry, per-lesson controls and an anonymous totals export. The experiment is a constant-force model with adjustable mass and time. The standalone classroom uses local browser storage. In the hosted classroom, the server supplies the teacher view. Practice records are never sent there.
 
 The companion film uses views rendered from a disposable SQLite classroom, motion graphics, original instrumental music generated with OpenAI Sound and an embedded physics simulation. There is no spoken narration. Edited views are illustrative. No live pupil measurements or public access are implied. OpenAI ChatGPT and Codex assisted with design, code, testing and visuals.
+
+## Version 7
+
+The rebuilt Arabic and English landing page uses the classroom physics clip and cart model. The two example grading decisions use the classroom follow-up calculation. The voluntary field trial continues to record only real classroom actions. Its synthetic walkthrough supplies no evidence of student outcomes. The example student on the home page is a new, fictional OpenAI-generated illustration.
+
+Read [the demo audit](DEMO.md) for source references, timeline and limitations. The independent classroom edition and its planned assistants are separate work. There is no assistant or bot in this entry.

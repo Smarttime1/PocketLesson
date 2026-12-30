@@ -4,7 +4,7 @@ import { totalsSheet } from './entry.mjs';
 import { units } from './core.mjs';
 import { makeSheet, readReturn, pilotSummary } from './handoff.mjs';
 import { cardPDF } from './pdf-card.mjs';
-import { csvTable } from './campus.mjs';
+import { csvTable, followUp } from './campus.mjs';
 import { clipStore, clipType, clipLimit } from './media.mjs';
 import { portable } from './local.mjs';
 import { screens, inviteTarget, inviteCode, stamp, qrImage } from './ui.mjs';
@@ -451,6 +451,7 @@ export function init(assets, shared, privateSite = false) {
   function present(step=0){
     if(showing)return;
     id('video')?.pause?.();
+    id('snippet7')?.pause?.();
     showing=true;
     launchStudio(assets,s.lang,step,(destination)=>{
       showing=false;
@@ -467,10 +468,55 @@ export function init(assets, shared, privateSite = false) {
   }
   async function act(button) {
     const op = button.dataset.do;
+    if(!s.me && s.page==='welcome'){
+      const menu = id('links7');
+      if(op==='menu7'){
+        button.setAttribute('aria-expanded',String(menu.classList.toggle('is-open')));
+        return;
+      }
+      if(menu){
+        menu.classList.remove('is-open');
+        root.querySelector('.pl7-menu').setAttribute('aria-expanded','false');
+      }
+      const scrollTo7=(target)=>{
+        const el=id(target);
+        if(!el)return;
+        el.scrollIntoView({block:'center',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      };
+      if(op==='section'){scrollTo7(button.dataset.anchor);return}
+      if(op==='stage7'||op==='way7'){
+        const v=button.dataset.way;
+        for(const node of root.querySelectorAll('[data-stage]'))node.hidden=node.dataset.stage!==v;
+        for(const tab of root.querySelectorAll('[data-do="stage7"]'))tab.setAttribute('aria-pressed',String(tab.dataset.way===v));
+        if(op==='way7')scrollTo7('route7');
+        return;
+      }
+      if(op==='decision7'){
+        const yes=button.dataset.n==='1';
+        const sample=followUp({lessons:[{attendance:'absent',mine:{state:yes?'done':'revise'}}]});
+        for(const b of root.querySelectorAll('[data-do="decision7"]'))b.setAttribute('aria-pressed',String(b===button));
+        id('recovered7').textContent=String(sample.recovered);
+        id('note7').textContent=yes?t('Lesson caught up. The original absence is unchanged.','تعوضت الحصة وبقي الغياب مسجل.'):t('Awaiting revision. The absence stays on record.','بانتظار التعديل. الغياب يبقى مسجل.');
+        return;
+      }
+      if(op==='sample'){
+        const clip=id('snippet7');
+        clip.pause();
+        const seek=()=>{clip.currentTime=9};
+        if(clip.readyState>=1)seek();
+        else{clip.addEventListener('loadedmetadata',seek,{once:true});clip.load()}
+        id('reply7').hidden=false;
+        scrollTo7('snippet7');
+        return;
+      }
+      if(op==='tryLab'){
+        id('snippet7').pause();open('physics');labStop=cartLab(id('lab6'),t);return;
+      }
+    }
     if(op==='tour'||op==='trialTour'){present(op==='trialTour'?6:0);return}
     if(op==='teacher'||op==='student'||op==='trialLogin'){
       s.afterLogin=op==='trialLogin'?'field':'';
-      s.page=op==='trialLogin'?'login':'register';s.roleChoice=op==='student'?'student':'teacher';
+      close();s.page=op==='trialLogin'?'login':'register';s.roleChoice=op==='student'?'student':'teacher';
       draw();return;
     }
     if(op==='physics'&&current()?.media==='force'){
@@ -1083,7 +1129,17 @@ export function init(assets, shared, privateSite = false) {
       throw { code: 'qr' };
     }
   }
+  document.addEventListener('keydown', (ev) => {
+    if(ev.key==='Escape' && id('links7')?.classList.contains('is-open')){
+      id('links7').classList.remove('is-open');
+      const toggle=root.querySelector('.pl7-menu');toggle.setAttribute('aria-expanded','false');toggle.focus();
+    }
+  });
   document.addEventListener('click', (ev) => {
+    if(id('links7')?.classList.contains('is-open') && !ev.target.closest('.pl7-nav')){
+      id('links7').classList.remove('is-open');
+      root.querySelector('.pl7-menu').setAttribute('aria-expanded','false');
+    }
     const b = ev.target.closest('button[data-do]');
     if (b) guarded(() => act(b));
     else filterShelf(ev);
