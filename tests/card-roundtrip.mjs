@@ -121,7 +121,12 @@ function session(url) {
     clearTimeout() {},
     FormData: class {
       constructor(el) {
-        return Object.entries(el.values);
+        // Browsers submit one value per checked collection under the same name.
+        const data = new FormData();
+        for (const [key, value] of Object.entries(el.values)) {
+          for (const item of [value].flat()) data.append(key, item);
+        }
+        return data;
       }
     },
     createImageBitmap: async (file) => {
@@ -241,12 +246,15 @@ try {
   const lesson = (
     await T.submit('publish', {
       title: 'التسارع',
+      shelf: ['work', 'full'],
       media: 'force',
       body: '',
       task: 'ماذا يحدث للتسارع عند مضاعفة الكتلة وبقاء القوة ثابتة؟',
       due: '',
     })
   ).room.lessons[0];
+  assert.ok(lesson?.id, 'Publishing should create a lesson in the selected section');
+  assert.deepEqual(lesson.shelves, ['work', 'full']);
   await S.submit('join', { join: S.fields.join.value });
   await S.click('register');
   assert.match(S.screen(), /value="student" checked/);
