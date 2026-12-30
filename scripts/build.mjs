@@ -8,7 +8,7 @@ const asset = (file, mime) =>
 const strip = (text) =>
   text.replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"];\s*$/gm, '').replace(/^export /gm, '');
 export function buildPage(mode = 'local') {
-  const css = (file('src/base.css') + '\n' + file('src/campus.css') + '\n' + file('src/studio.css') + '\n' + file('src/landing.css')).replace(
+  const css = (file('src/base.css') + '\n' + file('src/campus.css') + '\n' + file('src/studio.css') + '\n' + file('src/landing.css') + '\n' + file('src/workspace.css')).replace(
     /url\(assets\/([a-z]+\.woff2)\)/g,
     (_, name) => 'url(' + asset(name, 'font/woff2') + ')',
   );
@@ -31,7 +31,7 @@ export function buildPage(mode = 'local') {
   if (mode === 'cloudflare') {
     assets.classroomApi = 'https://pocketlesson-api.bava600500.workers.dev';
   }
-  const js = ['core', 'media', 'local', 'school-ui', 'campus', 'pdf-card', 'handoff', 'landing', 'entry', 'lab', 'ui', 'studio', 'app']
+  const js = ['core', 'media', 'local', 'school-ui', 'campus', 'pdf-card', 'handoff', 'landing', 'entry', 'lab', 'workspace', 'ui', 'studio', 'app']
     .map((n) => strip(file('src/' + n + '.mjs')))
     .join('\n');
   const scripts = ['qr', 'read']
