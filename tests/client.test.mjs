@@ -282,7 +282,10 @@ test('School belongs to teacher registration, class and section belong in Settin
     };
     const show = (patch) =>
       screens({ ...s, ...patch }, { logo: 'logo', forcePoster: 'still' }, () => '<svg></svg>');
-    const teacher = show({}).screen();
+    const neutral = show({}).screen();
+    assert.doesNotMatch(neutral,/name="role"[^>]*checked/);
+    assert.match(neutral,/id="signup8" disabled/);
+    const teacher = show({roleChoice:'teacher'}).screen();
     assert.match(teacher, /name="school"[^>]+required/);
     assert.match(teacher, /name="kind" required/);
     assert.doesNotMatch(teacher, /name="(grade|section|subject)"/);
