@@ -12,7 +12,7 @@ The class uses one printed invitation all year. The teacher can add lessons with
 
 | Goal | Start here |
 | --- | --- |
-| Explore both roles | **[Download the interactive HTML](https://github.com/Smarttime1/PocketLesson/raw/refs/heads/main/demo/PocketLesson.html)**. Open it in a full browser and select **Try the interactive demo**. No account needed for the tour. |
+| Explore both roles | **[Download the interactive HTML](https://github.com/Smarttime1/PocketLesson/releases/download/v0.7.0/PocketLesson.html)**. Open it in a full browser and select **Try the interactive demo**. No account needed for the tour. |
 | Check the physics | On the home page choose **Physics lesson**. Jump to the question at 00:09. Set the two carts to the same mass and compare their distances. |
 | Run a shared class | Use **Node.js 24** and run `node server/start.mjs` from the repository root. [Create two accounts](#run-a-shared-classroom) in separate browser profiles. SQLite stores this classroom. |
 | Test a disconnected handoff | [Issue a lesson file](#take-a-lesson-home-without-internet), disconnect and prepare a return. Scan the result twice. Only the first return should enter review. |
