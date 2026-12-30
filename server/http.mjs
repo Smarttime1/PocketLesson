@@ -1,7 +1,7 @@
 import { ClassroomError } from '../src/core.mjs';
 import { clipLimit } from '../src/media.mjs';
 
-const types = { auth: 401, access: 403, registered: 403, taken: 409, stale: 409, submitted: 409 };
+const types = { wrongRole: 409, roleLocked: 409, auth: 401, access: 403, registered: 403, taken: 409, stale: 409, submitted: 409 };
 export const policy =
   "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob: https:; font-src data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
@@ -107,7 +107,7 @@ export function handler(school, page, secure = false) {
       typeof req.data !== 'object'
     )
       return json(400, { error: 'invalid' });
-    if (['login', 'register'].includes(req.op) && !rate(ip + '-auth', 16))
+    if (['login', 'register', 'profile'].includes(req.op) && !rate(ip + '-auth', 16))
       return json(429, { error: 'rate' });
     try {
       const { token, value } = await school.act(req.op, req.data, id, clip);

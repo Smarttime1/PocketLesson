@@ -2,7 +2,7 @@ import { clipType } from '../src/media.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, randomUUID, scrypt, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
-import { check, ClassroomError, credentials, account, classroom, randomCode } from '../src/core.mjs';
+import { check, ClassroomError, credentials, account, correctedProfile, classroom, randomCode } from '../src/core.mjs';
 const derive = promisify(scrypt);
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 const LIFE = 7 * 86400 * 1000;
@@ -68,7 +68,32 @@ export function createSchool(path = ':memory:') {
         pair ? JSON.stringify(pair) : null,
         Date.now() + LIFE,
       );
-      return { token, value: classroom(repo, me, 'state') };
+      return { token, value: { ...classroom(repo, me, 'state'), profileEdit:true } };
+    }
+    if (op==='profile') {
+      credentials(p);
+      const row=sql('SELECT identity FROM sessions WHERE token=? AND expiry>? AND pair IS NULL').get(hash,Date.now());
+      check(row,'auth');
+      const actor=JSON.parse(row.identity);
+      const old=sql('SELECT * FROM accounts WHERE login=?').get(actor.username);
+      check(old && JSON.parse(old.identity).id===actor.id,'auth');
+      const key=await derive(p.password,old.salt,64,{N:32768,r:8,p:3,maxmem:64*1024*1024});
+      check(timingSafeEqual(old.verifier,key),'login');
+      return tx(()=>{
+        check(sql('SELECT 1 FROM sessions WHERE token=? AND expiry>? AND identity=?').get(hash,Date.now(),row.identity),'auth');
+        const rooms=repo.list(actor.id);
+        const me=correctedProfile(actor,p,rooms.length>0);
+        check(!sql('SELECT 1 FROM accounts WHERE login=? AND login<>?').get(me.username,actor.username),'taken');
+        const edited=sql('UPDATE accounts SET login=?,identity=? WHERE login=? AND identity=?').run(me.username,JSON.stringify(me),actor.username,old.identity);
+        check(edited.changes===1,'stale');
+        for(const room of rooms){
+          if(me.role==='teacher')room.teacher=me.name;
+          else room.members[me.id]=me.name;
+          repo.put(room);
+        }
+        sql("DELETE FROM sessions WHERE json_extract(identity,'$.id')=?").run(actor.id);
+        return start(me);
+      });
     }
     if (op === 'register' || op === 'login') {
       const login = credentials(p);
@@ -82,7 +107,12 @@ export function createSchool(path = ':memory:') {
       });
       if (op === 'login') {
         check(old && timingSafeEqual(old.verifier, key), 'login');
-        return tx(() => start(JSON.parse(old.identity)));
+        return tx(() => {
+          const me=JSON.parse(old.identity);
+          check(!p.expectedRole||p.expectedRole===me.role,'wrongRole');
+          check(sql('SELECT 1 FROM accounts WHERE login=? AND identity=?').get(login,old.identity),'login');
+          return start(me);
+        });
       }
       return tx(() => {
         check(!sql('SELECT 1 FROM accounts WHERE login=?').get(login), 'taken');
@@ -122,7 +152,7 @@ export function createSchool(path = ':memory:') {
         const { id } = value.room.lessons[0];
         sql('INSERT INTO recordings VALUES(?,?,?,?)').run(id, value.room.code, clipType(clip), clip);
       }
-      return { value };
+      return { value:{...value,profileEdit:true} };
     });
   }
   function recording(lesson, raw = '') {
