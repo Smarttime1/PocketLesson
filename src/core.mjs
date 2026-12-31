@@ -68,6 +68,16 @@ export function account(p, uid) {
   if (me.role === 'teacher') Object.assign(me, schoolDetails(p));
   return { me };
 }
+// A correction keeps the same account ID. No role changes after enrollment or class creation.
+export function correctedProfile(old, p, joined) {
+  check(old && !old.demo, 'auth');
+  const role = p.role ?? old.role;
+  check(role === old.role || !joined, 'roleLocked');
+  const username = credentials(p);
+  const me = account({ ...p, role, username }, old.id).me;
+  check(!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(me.name), 'invalid');
+  return me;
+}
 export function roomKey(r) {
   return JSON.stringify(
     [r.school, r.kind, r.grade, r.section, r.subject].map((x) =>

@@ -13,28 +13,30 @@ export function schoolUI(s, assets, tools) {
   };
   function auth() {
     const reg = s.page === 'register',
-      student = !!s.pending || s.roleChoice==='student';
+      choice = s.pending ? 'student' : s.roleChoice || '',
+      student = choice === 'student', teacher = choice === 'teacher';
     const role = (key, label) =>
-      `<label class="roleOption"><input type="radio" name="role" value="${key}" ${(key === 'student') === student ? 'checked' : ''}><span>${icon(key)}${label}</span></label>`;
+      `<label class="roleOption"><input type="radio" name="role" value="${key}" ${key === choice ? 'checked' : ''} required ${s.pending && key==='teacher' ? 'disabled':''}><span>${icon(key)}${label}</span></label>`;
     return `<main class="wrap entry authGrid paper"><section class="authBody">
    <div class="authback">${btn('home',t('Home','الرئيسية'),'lite','book')}${btn('tour',t('Interactive tour','العرض التفاعلي'),'outline','play')}</div>
-   <div class="authPitch"><span>${icon('book')} ${t('Your classroom, in your pocket', 'صفّك بجيبك')}</span><p>${t('One card for every lesson, assignment and teacher reply. If you miss a class, pick up where you left off.', 'بطاقة واحدة تجمع دروسك وواجباتك وردود المدرّس. إذا غبت، تعرف شنو فاتك وشلون تعوّضه.')}</p></div>
+   <div class="authPitch"><span>${icon('book')} ${t('Your classroom, in your pocket', 'صفّك بجيبك')}</span><p>${t('One card for every lesson, assignment and teacher reply. If you miss a class, pick up where you left off.', 'بطاقة واحدة تجمع دروسك وواجباتك وردود المدرس. إذا غبت، تعرف شنو فاتك وشلون تعوّضه.')}</p></div>
    <nav class="tabs">${btn('login', t('Sign in', 'دخول'), reg ? 'tab' : 'tab active')}${btn('register', t('Create account', 'إنشاء حساب'), reg ? 'tab active' : 'tab')}</nav>
    <h1>${reg ? t('Create your account', 'إنشاء حساب جديد') : t('Sign in to your classroom', 'تسجيل الدخول إلى صفّك')}</h1>
    ${s.pending ? '<p class="callout">' + icon('qr') + ' ' + t('Join as a student with code', 'انضم كطالب برمز') + ' <bdi>' + e(s.pending) + '</bdi></p>' : ''}
    <form data-form="${reg ? 'register' : 'login'}"  id="authForm">
    ${
      reg
-       ? `<div class="roles" role="group" aria-label="${t('Account type', 'نوع الحساب')}">${role('teacher', t('Teacher', 'مدرّس'))}${role('student', t('Student', 'طالب'))}</div>
+       ? `<p class="roleTitle8">${t('Which account do you want?', 'شنو نوع حسابك؟')}</p><div class="roles"  role="group" aria-label="${t('Account type', 'نوع الحساب')}">${role('teacher', t('Teacher', 'مدرس'))}${role('student', t('Student', 'طالب'))}</div>
    ${inp('name', t('Full name', 'الاسم الكامل'), 'required maxlength="48" autocomplete="nickname"', t('Your name in class', 'اسمك داخل الصف'))}
-   <div id="teacherFields" ${student ? 'hidden' : ''}>${schoolFields({}, student)}<small>${t('Add classes and sections in Settings after registration.', 'تضيف الصفوف والشُعب من الإعدادات بعد التسجيل.')}</small></div>
-   <small id="studentHint" ${student ? '' : 'hidden'}>${t('Your teacher’s card supplies the school and section.', 'بطاقة المدرّس تحدّد مدرستك وصفّك وشعبتك.')}</small>`
+   <div id="teacherFields" ${teacher ? '' : 'hidden'}>${schoolFields({}, !teacher)}<small>${t('Add classes and sections under Classes after registration.', 'تضيف الصفوف والشعب من «صفوفي» بعد التسجيل.')}</small></div>
+   <small id="studentHint" ${student ? '' : 'hidden'}>${t('Your teacher’s card supplies the school and section.', 'بطاقة المدرس تحدّد مدرستك وصفّك وشعبتك.')}</small>`
        : ''
    }
    ${inp('username', t('Username', 'اسم المستخدم'), 'required maxlength="32" minlength="3" autocapitalize="none" spellcheck="false" autocomplete="username"', t('English letters or numbers', 'حروف إنكليزية أو أرقام'))}
    <div class="pwd"><label class="field">${t('Password', 'كلمة المرور')}<input id="pass" dir="ltr" type="password" name="password" required minlength="8" maxlength="128" placeholder="${t('8 or more characters', '٨ أحرف أو أكثر')}" autocomplete="${reg ? 'new-password' : 'current-password'}"></label>${btn('reveal', t('Show', 'إظهار'), 'reveal')}</div>
    <p role="alert" id="authError" class="inlineError" hidden></p>
-   ${submit(reg ? t('Create account', 'إنشاء الحساب') : t('Sign in', 'تسجيل الدخول'), 'user')}
+   ${reg ? '<button type="submit" class="btn main" id="signup8" '+(choice?'':'disabled')+'>'+icon('user')+'<span>'+(teacher?t('Create teacher account','إنشاء حساب مدرس'):student?t('Create student account','إنشاء حساب طالب'):t('Choose an account type','اختار نوع الحساب أولا'))+'</span></button>' : submit(choice ? (teacher ? t('Sign in as teacher','دخول كمدرس') : t('Sign in as student','دخول كطالب')) : t('Sign in','تسجيل الدخول'),'user')}
+   ${!reg && choice && !s.pending ? btn('anyRole8',t('Sign in with another role','دخول بنوع حساب آخر'),'link'):''}
    </form>
    <small class="privacy">${s.privateSite ? t('Use test details and a separate PocketLesson password. Do not enter your ChatGPT credentials.', 'استخدم بيانات للفحص وكلمة مرور خاصة بـ PocketLesson. لا تدخل كلمة مرور ChatGPT.') : t('Use fictional names and a password just for this test.', 'للفحص، استخدم أسماء افتراضية وكلمة مرور تخصّ هالتجربة فقط.')}</small>
    <div class="authSwitch">${reg ? t('Already registered?', 'عندك حساب؟') : t('First time here?', 'أول مرة هنا؟')} ${btn(reg ? 'login' : 'register', reg ? t('Sign in', 'دخول') : t('Create a new account', 'أنشئ حساب جديد'), 'link')}</div>
@@ -62,7 +64,7 @@ export function schoolUI(s, assets, tools) {
       })
       .join('');
     return `<div class="manage"><div class="manageHead">
-   <div><p class="manageLabel">${icon('settings')} ${t('Teacher settings', 'إعدادات المدرّس')}</p><h1>${t('My classes', 'صفوفي')} <span>${rooms.length}</span></h1>
+   <div><p class="manageLabel">${icon('settings')} ${t('Teacher settings', 'إعدادات المدرس')}</p><h1>${t('My classes', 'صفوفي')} <span>${rooms.length}</span></h1>
    <p>${me.school ? place(me) : t('Set up your school when creating a class.', 'حدّد مدرستك وأنت تضيف الصف.')}</p></div>
    <div class="actions">${btn('createRoom', t('New class', 'إضافة صف جديد'), 'main', 'plus')}${r ? btn('home', t('Back to class', 'رجوع للصف'), 'outline', 'book') : ''}</div></div>
    ${cards ? '<div class="classTiles">' + cards + '</div>' : `<section class="firstClass"><div><div class="over">${t('Your first classroom', 'صفّك الأول')}</div><h2>${t('Give each section a card of its own.', 'خلّي لكل شعبة بطاقتها.')}</h2><p>${t('Choose the school, grade, section and subject. New recordings and homework stay behind the same code.', 'حدّد المدرسة والصف والشعبة والمادة. كل حصة وواجب تنشره بعدين يبقى بنفس الرمز.')}</p>${btn('createRoom', t('Create first class', 'أنشئ أول صف'), 'lime', 'plus')}</div><div class="cardStack" aria-hidden="true"><div><img src="${assets.logo}" alt=""><b>${t('Grade 11 · A', 'الخامس العلمي · أ')}</b><i>${icon('qr')}</i></div></div></section>`}
@@ -92,5 +94,5 @@ export function schoolUI(s, assets, tools) {
   <div class="actions cardButtons">${btn('pdf', t('Download PDF', 'تنزيل PDF'), 'outline', 'book')}${btn('saveCard', t('Save PNG', 'حفظ صورة'), 'main', 'save')}${btn('print', t('Print card', 'طباعة البطاقة'), 'outline', 'print')}${btn('copy', copy, 'outline', 'copy')}${btn('download', t('QR only', 'الرمز فقط'), 'outline', 'qr')}</div><input id="copyval" dir="ltr" readonly hidden>`)
     );
   }
-  return { title, place, settings, auth, editor, pass, local };
+  return { title, place, schoolFields, settings, auth, editor, pass, local };
 }

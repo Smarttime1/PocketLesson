@@ -18,13 +18,22 @@ Use invented names, an invented school and unique test passwords. Information in
 
 | Goal | Start here |
 | --- | --- |
-| Explore both roles | **[Download the interactive HTML](https://github.com/Smarttime1/PocketLesson/releases/download/v0.7.0/PocketLesson.html)**. Open it in a full browser and select **Try the interactive demo**. No account needed for the tour. |
+| Explore both roles | **[Download the interactive HTML](https://github.com/Smarttime1/PocketLesson/raw/refs/heads/main/demo/PocketLesson.html)**. Open it in a full browser and select **Try the interactive demo**. No account needed for the tour. |
 | Check the physics | On the home page choose **Physics lesson**. Jump to the question at 00:09. Set the two carts to the same mass and compare their distances. |
 | Run a shared class | Use **Node.js 24** and run `node server/start.mjs` from the repository root. [Create two accounts](#run-a-shared-classroom) in separate browser profiles. SQLite stores this classroom. |
 | Test a disconnected handoff | [Issue a lesson file](#take-a-lesson-home-without-internet), disconnect and prepare a return. Scan the result twice. Only the first return should enter review. |
 | Verify the implementation | Run `npm test`. [Inspect the source map](#source-and-verification), [demo timeline](docs/DEMO.md) and [field protocol](docs/TRIAL.md). |
 
 The tour uses fictional records. The downloadable app stores data in one browser. The shared server supports separate sessions. Please use test data only. No classroom impact figures are claimed.
+
+## Your workspace
+
+- **Home** opens a role-specific dashboard. A teacher can prepare notes and preview physics templates before publishing. A student can join with a code or card image. Practice questions never change attendance, grades or class content.
+- **Classes** switches sections. **Inbox** groups work awaiting review, open questions and missed lessons for the current section. **My work** shows a learner their own deadlines, replies, feedback and results.
+- **Profile** lets you change your display name and login username with your current password. You can correct the account type until you create or join a class. Previous class cards remain valid. Teachers can change their default school without renaming existing classes.
+- **More** opens the tour, guide and field trial. Notes and video markers are private to the account in the current browser. Clearing site storage removes them. Avoid sensitive details on shared devices.
+
+The web client, public Worker, SQLite server and single-file demo are built separately. Deploy `hosted/cloudflare.js` to the existing Worker with its `DB` binding intact to enable profile editing. No schema change is needed. Verify `profileEdit` is true on `/health` and refresh the profile. An older Worker or the private preview keeps profiles read-only.
 
 ## How to read the report
 
@@ -42,7 +51,7 @@ A teacher can open **Field trial** after signing in. Choose a section to see tot
 
 Download [PocketLesson.html](demo/PocketLesson.html) and open the saved file in a current browser. Use **Download raw file** on GitHub. English and Arabic are available in the header. The file contains both sample clips, fonts and the QR reader. Keep the same file path and browser for both profiles. Some phone file viewers cannot run scripts. Use the shared server below to test a real database.
 
-1. Choose **For teachers**. Enter a test school, choose public or private, then open **Settings → New class**. Try Grade 11, Section A, Physics. Save the reusable class card and write down the eight-character code.
+1. Choose **For teachers**. Enter a test school, choose public or private, then open **Classes → New class**. Try Grade 11, Section A, Physics. Save the reusable class card and write down the eight-character code.
 2. Select **New lesson**. Use the included force clip and set the task “What happens to acceleration when mass doubles at the same net force?” Publish. The same card now points to the new lesson.
 3. **Sign out**. Choose **For students**. Enter the code, or read the saved class card image. Choose **Join**. Compare the class card with **Create my ID**. The personal QR contains a membership reference only.
 4. Sign back in as the teacher. Open the lesson, choose **Take attendance**, mark that learner absent and save. Check the report before the homework is approved.
@@ -72,7 +81,7 @@ node server/start.mjs
 
 Open [the local classroom](http://127.0.0.1:3000/) in two **separate browser profiles**. A regular window and a private window also work. Two regular tabs usually share a session.
 
-1. In the first profile create a **Teacher** account with a test name, school and school type. In **Settings → New class** choose grade, section and subject. Confirm the school or enter another one. Save the card and note its code.
+1. In the first profile create a **Teacher** account with a test name, school and school type. In **Classes → New class** choose grade, section and subject. Confirm the school or enter another one. Save the card and note its code.
 2. In the other profile create a **Student** account. Enter the code, paste the invitation URL or load a saved PNG of the QR. Press **Join**.
 3. Publish a lesson from the first profile. Choose **Refresh** in the second to see the new assignment. Repeat in reverse for submissions, questions and reviews.
 4. Restart the server from the same directory to verify that registered accounts and the classroom persist in `.data/school.sqlite`.

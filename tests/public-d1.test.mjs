@@ -36,7 +36,7 @@ test('Cloudflare • ready only when DB and all three tables exist, no account d
  const health=env=>worker.fetch(new Request(base+'/'),env).then(r=>r.json());
  assert.equal((await health({})).database,'bind_DB');
  assert.equal((await health({DB:{}})).database,'check_tables');
- assert.deepEqual(await health(env),{service:'PocketLesson',database:'ready',uploads:false});
+ assert.deepEqual(await health(env),{service:'PocketLesson',database:'ready',profileEdit:true,uploads:false});
  const ok=await worker.fetch(new Request(base+'/api',{method:'OPTIONS',headers:{origin}}),env);
  assert.equal(ok.status,204);assert.equal(ok.headers.get('access-control-allow-origin'),origin);
  const no=await worker.fetch(new Request(base+'/api',{method:'OPTIONS',headers:{origin:'https://elsewhere.example'}}),env);
@@ -104,4 +104,44 @@ test('Netlify uses shared sessions and the intended public API. Downloads stay s
  for (const mode of ['local','private','shared','presentation']) {
    assert.ok(!buildPage(mode).includes(base),mode+' should stay independent');
  }
+});
+
+test('Profiles • ID, role, username, school and sessions survive a verified correction',async t=>{
+ const env=testSpace();t.after(()=>env.close());
+ const a=client(env), b=client(env), c=client(env);
+ const h={...person('hussein','teacher'),name:'حسين محمد'};
+ const {me}=await a('register',h);
+ await b('login',h);
+ await assert.rejects(c('login',{...h,expectedRole:'student'}),{code:'wrongRole'});
+ await assert.rejects(a('profile',{...h,role:'student',password:'incorrect'}),{code:'login'});
+ const x={...h,role:'student',username:'learner.25'};
+ const fresh=await a('profile',x);
+ assert.deepEqual(fresh.me,{id:me.id,name:h.name,username:x.username,role:'student',demo:false});
+ assert.equal((await b('state')).me,null);
+ assert.equal((await a('state')).me.id,me.id);
+ await assert.rejects(c('login',h),{code:'login'});
+ assert.equal((await c('login',{...x,expectedRole:'student'})).me.role,'student');
+ await assert.rejects(a('createRoom',group),{code:'access'});
+});
+test('Profiles • maintain roster names, refuse account collisions and preserve member permissions',async t=>{
+ const env=testSpace();t.after(()=>env.close());
+ const a=client(env),b=client(env);
+ const ta=person('classowner','teacher'),sb=person('student44');
+ await a('register',ta);
+ const code=(await a('createRoom',group)).room.code;
+ const {me}=await b('register',sb);
+ await b('join',{code});
+ const lesson=(await a('publish',{...task,code})).room.lessons[0].id;
+ await b('submit',{code,lesson,answer:'my work'});
+ await assert.rejects(a('profile',{...ta,username:sb.username}),{code:'taken'});
+ await assert.rejects(a('profile',{...ta,role:'student'}),{code:'roleLocked'});
+ await assert.rejects(b('profile',{...sb,role:'teacher'}),{code:'roleLocked'});
+ await b('profile',{...sb,username:'student45',name:'طالب جديد'});
+ const actual=await a('profile',{...ta,username:'newname',school:'مدرسة ثانية',name:'مدرس جديد'});
+ assert.equal(actual.room.members[me.id],'طالب جديد');
+ assert.equal(actual.me.school,'مدرسة ثانية');
+ assert.equal(actual.room.school,group.school);
+ const q=await b('state',{code});assert.equal(q.room.teacher,'مدرس جديد');
+ assert.equal(q.room.lessons[0].mine.answer,'my work');
+ assert.equal(q.room.code,code);
 });

@@ -103,8 +103,8 @@ export function landing(s, a, { t, icon }) {
     [
       t('How do I get started?', 'شلون أبدأ؟'),
       t(
-        'Teachers register their school and choose its type. In Settings they add a class, section and subject. Students sign up separately and join with the teacher’s code.',
-        'سجل كمدرس واكتب اسم المدرسة ونوعها. من الإعدادات أضف الصف والشعبة والمادة. الطالب ينشئ حساب منفصل وينضم برمز المدرس.',
+        'Teachers register their school and choose its type. Under Classes they add a class, section and subject. Students sign up separately and join with the teacher’s code.',
+        'سجل كمدرس واكتب اسم المدرسة ونوعها. من «صفوفي» أضف الصف والشعبة والمادة. الطالب ينشئ حساب منفصل وينضم برمز المدرس.',
       ),
     ],
   ];
